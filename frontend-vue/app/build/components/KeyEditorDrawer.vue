@@ -601,7 +601,7 @@ onMounted(() => show(key.value))
             </span>
             <template v-else>{{ $t('dms_lang.drawer.autosave') }}</template>
           </span>
-          <span class="@sm:inline-flex hidden items-center gap-1">
+          <span class="hidden items-center gap-1 @sm:inline-flex">
             <ShortcutKbds :keys="KEY_PANEL_KEYS.saveNext" />
             {{ $t('dms_lang.drawer.save_next') }}
           </span>

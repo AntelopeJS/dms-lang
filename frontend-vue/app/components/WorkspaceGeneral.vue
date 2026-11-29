@@ -146,7 +146,7 @@ usePageHeaderActions(() =>
       :label="$t('dms_lang.workspace.source_label')"
       :description="$t(`dms_lang.workspace.source_help_${kind}`)"
     >
-      <code class="text-muted break-all font-mono text-xs">
+      <code class="text-muted font-mono text-xs break-all">
         {{ $t(`dms_lang.workspace_kinds.${kind}.folder`) }}
       </code>
     </DmsFieldRow>
