@@ -138,7 +138,7 @@ function step(event: KeyboardEvent) {
         v-if="free.length"
         :label="$t('dms_lang.language_add.suggested', free.length)"
         size="xs"
-        class="px-2 pb-1.5 pt-1"
+        class="px-2 pt-1 pb-1.5"
       />
       <button
         v-for="option in free"
@@ -176,7 +176,7 @@ function step(event: KeyboardEvent) {
         <DmsEyebrowLabel
           :label="$t('dms_lang.language_add.already_added')"
           size="xs"
-          class="px-2 pb-1.5 pt-3"
+          class="px-2 pt-3 pb-1.5"
         />
         <div
           v-for="option in added"

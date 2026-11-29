@@ -378,7 +378,7 @@ watch(
             <span
               v-for="code in localeCodes(workspace)"
               :key="code"
-              class="border-default inline-flex items-center gap-1.5 rounded-md border py-0.5 pl-0.5 pr-2 font-mono text-xs"
+              class="border-default inline-flex items-center gap-1.5 rounded-md border py-0.5 pr-2 pl-0.5 font-mono text-xs"
             >
               <LocaleTile
                 :code="code"
@@ -451,7 +451,7 @@ watch(
       <button
         v-if="isLoaded && canCreate"
         type="button"
-        class="border-default text-muted hover:border-primary/50 hover:text-highlighted rounded-(--dms-radius-card) flex min-h-56 flex-col items-center justify-center gap-3 border border-dashed p-6 text-center transition-colors"
+        class="border-default text-muted hover:border-primary/50 hover:text-highlighted flex min-h-56 flex-col items-center justify-center gap-3 rounded-(--dms-radius-card) border border-dashed p-6 text-center transition-colors"
         @click="create"
       >
         <DmsIconWell

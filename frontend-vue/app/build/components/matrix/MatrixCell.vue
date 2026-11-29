@@ -473,7 +473,7 @@ function escapeDraft() {
       class="flex items-center gap-2"
     >
       <span
-        class="text-warning font-mono text-[10px] font-bold uppercase tracking-wider"
+        class="text-warning font-mono text-[10px] font-bold tracking-wider uppercase"
       >
         {{
           props.isBase

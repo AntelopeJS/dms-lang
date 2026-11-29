@@ -167,7 +167,7 @@ const props = defineProps<{
   />
   <div
     v-else
-    class="border-default bg-(--dms-bg-muted) rounded-md border px-3 py-2 text-sm"
+    class="border-default rounded-md border bg-(--dms-bg-muted) px-3 py-2 text-sm"
   >
     <PlaceholderText
       v-if="draftOf(code)"
