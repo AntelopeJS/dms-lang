@@ -56,7 +56,10 @@ const neediestMissing = computed(
 )
 
 function shownCoverage(entry: NamespaceRow, code: string): number {
-  return coveragePercent(entry.keys - (ownValue(entry.missing, code) ?? 0), entry.keys)
+  return coveragePercent(
+    entry.keys - (ownValue(entry.missing, code) ?? 0),
+    entry.keys,
+  )
 }
 
 function cellLink(entry: NamespaceRow, code: string): string {

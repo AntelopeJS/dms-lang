@@ -195,7 +195,10 @@ function pin(key: string) {
 
 function rowValue(row: FlatTranslationRow | undefined, code: string): string {
   return row
-    ? saves.shownValue(at(row.key, code), stringValue(ownValue(row.values, code)))
+    ? saves.shownValue(
+        at(row.key, code),
+        stringValue(ownValue(row.values, code)),
+      )
     : ''
 }
 

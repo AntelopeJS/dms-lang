@@ -255,7 +255,8 @@ function onClosed(context: PanelContext) {
 
 function isOpenable(context: PanelContext, key: string): boolean {
   const { options } = context
-  if (ownValue(context.seeds.value, key) || options.isKnown?.(key) !== false) return true
+  if (ownValue(context.seeds.value, key) || options.isKnown?.(key) !== false)
+    return true
   options.onUnknown?.(key)
   return false
 }

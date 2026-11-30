@@ -161,7 +161,8 @@ function queueFacts(
   checks: RowChecks,
   scoped: ComputedRef<FlatTranslationRow[]>,
 ) {
-  const missingOf = (code: string) => ownValue(flat.value.localeMissing, code) ?? 0
+  const missingOf = (code: string) =>
+    ownValue(flat.value.localeMissing, code) ?? 0
   return {
     isBase: computed(() => locale.value === flat.value.defaultLocale),
     /** The languages to translate besides this one, the least complete first. */
