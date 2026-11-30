@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ownValue } from '../utils/ownValue.ts'
 import { useFirstRun } from '../composables/translation/useFirstRun'
 import { LANG_API } from '../composables/translation/useI18nWorkspaces'
 import { useLangFormat } from '../composables/translation/useLangFormat'
@@ -55,11 +56,14 @@ const neediestMissing = computed(
 )
 
 function shownCoverage(entry: NamespaceRow, code: string): number {
-  return coveragePercent(entry.keys - (entry.missing[code] ?? 0), entry.keys)
+  return coveragePercent(
+    entry.keys - (ownValue(entry.missing, code) ?? 0),
+    entry.keys,
+  )
 }
 
 function cellLink(entry: NamespaceRow, code: string): string {
-  if (!entry.missing[code]) {
+  if (!ownValue(entry.missing, code)) {
     return links.translations({ namespace: entry.namespace })
   }
   return links.translations({
@@ -70,7 +74,7 @@ function cellLink(entry: NamespaceRow, code: string): string {
 }
 
 function cellLabel(entry: NamespaceRow, code: string): string {
-  const missing = entry.missing[code] ?? 0
+  const missing = ownValue(entry.missing, code) ?? 0
   const params = {
     namespace: entry.namespace,
     name: nameAmong(code, targets.value),

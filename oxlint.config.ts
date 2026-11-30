@@ -6,6 +6,10 @@ import {
 
 export default defineConfig({
   extends: [antelopePreset()],
-  ignorePatterns: [...ANTELOPE_IGNORE_PATTERNS, "**/.dms-types/**"],
+  ignorePatterns: [
+    ...ANTELOPE_IGNORE_PATTERNS,
+    "**/.dms-types/**",
+    "**/.dms-types.next/**",
+  ],
   options: { typeAware: true, maxWarnings: 0 },
 });

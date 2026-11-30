@@ -1,4 +1,5 @@
 {
+  "antelopejs": { "editorOnly": true },
   "extends": "./.dms-types/tsconfig.json",
   "compilerOptions": { "allowJs": true, "moduleDetection": "force" },
   "include": ["./**/*.ts", "./**/*.vue", "./eslint.config.mjs"],

@@ -1,3 +1,4 @@
+import { ownValue } from '../../utils/ownValue.ts'
 import type { Ref } from 'vue'
 import type { FlatTranslationRow, KeyRowResponse } from '../../types/lang'
 import {
@@ -280,7 +281,7 @@ export function useBaseClearQuestion() {
 /** The save state of each text of a set, a save flashing "Saved" for a moment. */
 export function useSaveStates(states: Ref<Record<string, SaveState>>) {
   function stateOf(id: string): SaveState {
-    return states.value[id] ?? 'idle'
+    return ownValue(states.value, id) ?? 'idle'
   }
 
   function setState(id: string, state: SaveState) {
@@ -290,7 +291,7 @@ export function useSaveStates(states: Ref<Record<string, SaveState>>) {
   function flashSaved(id: string) {
     setState(id, 'saved')
     setTimeout(() => {
-      if (states.value[id] === 'saved') setState(id, 'idle')
+      if (ownValue(states.value, id) === 'saved') setState(id, 'idle')
     }, SAVED_FLASH_MS)
   }
 
@@ -303,7 +304,7 @@ export function useEditStarts() {
 
   return {
     has: (id: string) => Object.hasOwn(starts.value, id),
-    of: (id: string): ExpectedText => starts.value[id],
+    of: (id: string): ExpectedText => ownValue(starts.value, id),
     /** Remembers what a text shows as its edit begins (once per edit). */
     begin(id: string, text: ExpectedText) {
       if (!Object.hasOwn(starts.value, id))

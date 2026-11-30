@@ -1,3 +1,4 @@
+import { ownValue } from "./own-value";
 import { type FlatResult, isRowMissing, resolveFlat } from "./resolve";
 import { targetLocales } from "./summary";
 
@@ -27,8 +28,8 @@ function namespaceOf(key: string): string {
 }
 
 function sortedTargets(flat: FlatResult): string[] {
-  const missingOf = (code: string) => flat.localeMissing[code] ?? 0;
-  const progressOf = (code: string) => flat.localeProgress[code] ?? 0;
+  const missingOf = (code: string) => ownValue(flat.localeMissing, code) ?? 0;
+  const progressOf = (code: string) => ownValue(flat.localeProgress, code) ?? 0;
   return targetLocales(flat).sort(
     (left, right) =>
       progressOf(left) - progressOf(right) ||
