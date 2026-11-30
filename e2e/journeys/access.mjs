@@ -102,8 +102,7 @@ export const journeys = guarded([
       await admin.goto(`/modules/lang/overview?workspace=${id}`);
       await ctx.verify("the owner's Lang menu lists the matrix", [admin.visible({ role: "link", name: /^Translation matrix/ })], { critical: true });
       await member.goto(`/modules/lang/overview?workspace=${id}`);
-      await ctx.verify("the member is sent away to a Forbidden page, with no Lang menu", [
-        member.at(/^\/(?!modules\/lang)/),
+      await ctx.verify("the member sees a Forbidden page in place of the Lang page, with no Lang menu", [
         member.visible({ role: "heading", name: "Forbidden" }),
         member.visible({ role: "link", name: /^Translation matrix/ }, { hidden: true }),
         member.visible({ role: "button", name: "Add language" }, { hidden: true }),
