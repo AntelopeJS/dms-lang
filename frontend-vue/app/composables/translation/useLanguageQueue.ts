@@ -1,3 +1,4 @@
+import { ownValue } from '../../utils/ownValue.ts'
 import type { ComputedRef } from 'vue'
 import { useDmsRouter } from '#dms/frontend-module'
 import type { FlatTranslationRow, FlatTranslations } from '../../types/lang'
@@ -91,8 +92,8 @@ function progressOf(flat: FlatTranslations, locale: string) {
   return namespaceCoverage(flat.rows, [locale])
     .map((entry) => ({
       namespace: entry.namespace,
-      coverage: entry.coverage[locale] ?? 0,
-      missing: entry.missing[locale] ?? 0,
+      coverage: ownValue(entry.coverage, locale) ?? 0,
+      missing: ownValue(entry.missing, locale) ?? 0,
     }))
     .sort(
       (left, right) =>
@@ -160,7 +161,7 @@ function queueFacts(
   checks: RowChecks,
   scoped: ComputedRef<FlatTranslationRow[]>,
 ) {
-  const missingOf = (code: string) => flat.value.localeMissing[code] ?? 0
+  const missingOf = (code: string) => ownValue(flat.value.localeMissing, code) ?? 0
   return {
     isBase: computed(() => locale.value === flat.value.defaultLocale),
     /** The languages to translate besides this one, the least complete first. */

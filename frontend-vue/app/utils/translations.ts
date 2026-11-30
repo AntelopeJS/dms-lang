@@ -1,3 +1,4 @@
+import { ownValue } from './ownValue.ts'
 import { baseCompile, CompileErrorCodes } from '@intlify/message-compiler'
 import type { FlatTranslationRow, TranslationValue } from '../types/lang'
 
@@ -136,8 +137,8 @@ export function isRowValueMissing(
   locale: string,
 ): boolean {
   return (
-    isLocaleValueMissing(row.values[locale]) &&
-    isLocaleValueMissing(row.inherited?.[locale])
+    isLocaleValueMissing(ownValue(row.values, locale)) &&
+    isLocaleValueMissing(ownValue(row.inherited, locale))
   )
 }
 

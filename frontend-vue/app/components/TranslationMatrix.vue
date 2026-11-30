@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ownValue } from '../utils/ownValue.ts'
 import {
   DEFAULT_WORKSPACE,
   useI18nWorkspaces,
@@ -194,7 +195,7 @@ function pin(key: string) {
 
 function rowValue(row: FlatTranslationRow | undefined, code: string): string {
   return row
-    ? saves.shownValue(at(row.key, code), stringValue(row.values[code]))
+    ? saves.shownValue(at(row.key, code), stringValue(ownValue(row.values, code)))
     : ''
 }
 
@@ -264,7 +265,7 @@ async function overrideKey(row: FlatTranslationRow) {
 
 function inheritedOf(row: FlatTranslationRow, code: string) {
   if (!isDefault.value || !row.inherited) return undefined
-  return stringValue(row.inherited[code]) || undefined
+  return stringValue(ownValue(row.inherited, code)) || undefined
 }
 
 function cellProps(row: FlatTranslationRow, column: LanguageCoverage) {

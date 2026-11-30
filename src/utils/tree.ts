@@ -25,8 +25,12 @@ export function deepMerge(target: JsonObject, source: JsonObject): JsonObject {
 }
 
 /** The own property `key` of an object or an array (an index or `length`), as `node[key]` reads it. */
-function ownMember(node: JsonObject | JsonValue[], key: string): JsonValue {
-  if (!Array.isArray(node)) return node[key];
+function ownMember(
+  node: JsonObject | JsonValue[],
+  key: string,
+): JsonValue | undefined {
+  if (!Array.isArray(node))
+    return Object.hasOwn(node, key) ? node[key] : undefined;
   return key === "length" ? node.length : node[Number(key)];
 }
 

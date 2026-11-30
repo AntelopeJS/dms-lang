@@ -1,3 +1,4 @@
+import { ownValue } from '../../utils/ownValue.ts'
 import type { ComputedRef, Ref } from 'vue'
 import type { FlatTranslationRow } from '../../types/lang'
 import { savedText } from '../../utils/keySaves'
@@ -46,7 +47,7 @@ function passView(
     const key = currentKey(pass.value)
     return key === undefined ? undefined : rowsByKey.value.get(key)
   })
-  const statusOf = (key: string) => pass.value.status[key]
+  const statusOf = (key: string) => ownValue(pass.value.status, key)
   const upNext = computed<QueueEntry[]>(() =>
     pendingAfter(pass.value, pass.value.cursor, isOpen)
       .slice(0, upNextSize)

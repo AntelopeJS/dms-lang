@@ -1,3 +1,4 @@
+import { ownValue } from "./own-value";
 import type { KeyValueListItem } from "@antelopejs/interface-dms/base/key-value-list";
 import type { StatGroupItem } from "@antelopejs/interface-dms/base/stat-group";
 import type {
@@ -201,7 +202,7 @@ function countIssues(flat: FlatResult, locale: string): number {
 }
 
 function localeStatItems(flat: FlatResult, locale: string): StatGroupItem[] {
-  const missing = flat.localeMissing[locale] ?? 0;
+  const missing = ownValue(flat.localeMissing, locale) ?? 0;
   const translated = flat.rows.length - missing;
   const coverage = coveragePercent(translated, flat.rows.length);
   const issues = countIssues(flat, locale);

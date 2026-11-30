@@ -1,3 +1,4 @@
+import { ownValue } from "./own-value";
 import {
   FrontendModulesChanged,
   GetFrontendModules,
@@ -133,7 +134,7 @@ export function getOwnWriteTarget(
   localeCode: string,
   segments: string[],
 ): string | null {
-  const files = (currentRegistry()[localeCode] ?? [])
+  const files = (ownValue(currentRegistry(), localeCode) ?? [])
     .filter((e) => e.origin === "own")
     .map(({ path }) => ({ path, data: readJson(path) }));
   return writeTargetOf(files, segments) ?? null;

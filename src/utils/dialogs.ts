@@ -1,3 +1,4 @@
+import { ownValue } from "./own-value";
 import { serializeConfirmDialog } from "@antelopejs/interface-dms/base/confirm-dialog";
 import type {
   ConfirmDialog,
@@ -42,7 +43,7 @@ function knownLocale(flat: FlatResult, code: string): string {
 }
 
 function countStrings(flat: FlatResult, code: string): number {
-  return flat.totalKeys - (flat.localeMissing[code] ?? 0);
+  return flat.totalKeys - (ownValue(flat.localeMissing, code) ?? 0);
 }
 
 /**
