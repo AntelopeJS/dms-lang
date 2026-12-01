@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.9.2
+
+[compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.9.1...v0.9.2)
+
+### 📦 Build
+
+- **deps:** Move to @antelopejs/dms 0.25.2 ([#188](https://github.com/AntelopeJS/dms-lang/pull/188))
+- **deps:** Move to @antelopejs/tooling-configs 0.10.15 ([#189](https://github.com/AntelopeJS/dms-lang/pull/189))
+- **deps:** Move to tooling-configs 0.10.18, core 1.25 and dms 0.25.7 ([#194](https://github.com/AntelopeJS/dms-lang/pull/194))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.16 ([#191](https://github.com/AntelopeJS/dms-lang/pull/191))
+- **deps:** Update dependency @antelopejs/core to v1.24.12 ([#190](https://github.com/AntelopeJS/dms-lang/pull/190))
+- **deps:** Update non-major dependencies ([#181](https://github.com/AntelopeJS/dms-lang/pull/181))
+- **deps:** Update non-major dependencies ([#193](https://github.com/AntelopeJS/dms-lang/pull/193))
+
+### 🤖 CI
+
+- **e2e:** Balance the three shards by recorded journey time ([#187](https://github.com/AntelopeJS/dms-lang/pull/187))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.9.1
 
 [compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.9.0...v0.9.1)
