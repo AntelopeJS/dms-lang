@@ -52,7 +52,7 @@ const hiddenNamespaces = computed(
 
 const neediest = computed(() => targets.value[0] ?? '')
 const neediestMissing = computed(
-  () => data.value?.localeMissing[neediest.value] ?? 0,
+  () => ownValue(data.value?.localeMissing, neediest.value) ?? 0,
 )
 
 function shownCoverage(entry: NamespaceRow, code: string): number {

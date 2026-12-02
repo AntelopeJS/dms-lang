@@ -1,3 +1,4 @@
+import { ownValue } from '../../utils/ownValue.ts'
 import type { QueueSession } from '../../composables/translation/useQueueSession'
 import {
   checkMessage,
@@ -12,10 +13,10 @@ import {
 export function useQueueEditing(session: QueueSession) {
   const { current, locale, baseLocale, drafts } = session
   const baseText = computed(() =>
-    stringValue(current.value?.values[baseLocale.value]),
+    stringValue(ownValue(current.value?.values, baseLocale.value)),
   )
   const savedText = computed(() =>
-    stringValue(current.value?.values[locale.value]),
+    stringValue(ownValue(current.value?.values, locale.value)),
   )
   const draft = computed<string>({
     get: () => {
@@ -24,7 +25,11 @@ export function useQueueEditing(session: QueueSession) {
     },
     set: (value) => {
       if (!current.value) return
-      drafts.write(current.value.key, value, current.value.values[locale.value])
+      drafts.write(
+        current.value.key,
+        value,
+        ownValue(current.value.values, locale.value),
+      )
     },
   })
   const issues = computed(() => checkMessage(baseText.value, draft.value))

@@ -160,7 +160,7 @@ function propsFor(context: PanelContext, request: PanelRequest) {
     editable: options.editable(),
     manageKeys: options.manageKeys(),
     canOverride: options.canOverride(),
-    seed: context.seeds.value[request.key],
+    seed: ownValue(context.seeds.value, request.key),
     focusLocale: request.focusLocale,
     initialDrafts: request.initialDrafts,
     onNavigate: (key: string) => onNavigate(context, key),

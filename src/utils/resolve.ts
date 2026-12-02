@@ -1,3 +1,4 @@
+import { ownValue } from "./own-value";
 import { createMemo, filesStamp } from "./cache";
 import { modulesBaseLocale, projectBaseLocale } from "./catalog";
 import { coveragePercent } from "./coverage";
@@ -62,7 +63,12 @@ interface FlatContext {
 
 /** The keys of a workspace: the union of its language files, the base language first. */
 function keysOf(context: FlatContext): JsonObject {
-  const { [context.defaultLocale]: base, ...others } = context.presence;
+  const base = ownValue(context.presence, context.defaultLocale);
+  const others = Object.fromEntries(
+    Object.entries(context.presence).filter(
+      ([locale]) => locale !== context.defaultLocale,
+    ),
+  );
   return deepMerge(base ?? {}, unionKeys(others));
 }
 
