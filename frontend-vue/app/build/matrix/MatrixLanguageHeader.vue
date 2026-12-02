@@ -30,7 +30,7 @@ defineProps<{
     />
     <span
       v-else
-      class="text-dimmed ml-auto font-mono text-[10.5px] whitespace-nowrap"
+      class="text-dimmed ml-auto font-mono text-2xs whitespace-nowrap"
     >
       {{
         $t(

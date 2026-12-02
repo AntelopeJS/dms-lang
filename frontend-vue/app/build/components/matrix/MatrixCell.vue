@@ -235,7 +235,7 @@ function escapeDraft() {
     />
     <p
       v-if="props.changedElsewhere !== undefined"
-      class="text-warning flex items-start gap-1 px-1 text-[10.5px]"
+      class="text-warning flex items-start gap-1 px-1 text-2xs"
       role="status"
     >
       <UIcon
@@ -264,7 +264,7 @@ function escapeDraft() {
       <li
         v-for="issue in issues"
         :key="issue.kind"
-        class="flex items-start gap-1 text-[10.5px]"
+        class="flex items-start gap-1 text-2xs"
         :class="issue.severity === 'error' ? 'text-error' : 'text-warning'"
       >
         <UIcon
@@ -299,7 +299,7 @@ function escapeDraft() {
       />
     </div>
     <div
-      class="text-dimmed flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[10.5px]"
+      class="text-dimmed flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-2xs"
     >
       <span class="inline-flex items-center gap-1">
         <ShortcutKbds :keys="MATRIX_KEYS.saveDown" />
@@ -459,7 +459,7 @@ function escapeDraft() {
         {{ props.inherited }}
       </span>
       <span
-        class="text-dimmed flex items-center gap-1 font-mono text-[10px] uppercase"
+        class="text-dimmed flex items-center gap-1 font-mono text-3xs uppercase"
       >
         <UIcon
           name="i-ph-puzzle-piece"
@@ -473,7 +473,7 @@ function escapeDraft() {
       class="flex items-center gap-2"
     >
       <span
-        class="text-warning font-mono text-[10px] font-bold tracking-wider uppercase"
+        class="text-warning font-mono text-3xs font-bold tracking-wider uppercase"
       >
         {{
           props.isBase
@@ -522,7 +522,7 @@ function escapeDraft() {
     <span
       v-for="issue in issues"
       :key="issue.kind"
-      class="mt-1 flex items-start gap-1 font-mono text-[10.5px]"
+      class="mt-1 flex items-start gap-1 font-mono text-2xs"
       :class="issue.severity === 'error' ? 'text-error' : 'text-warning'"
     >
       <UIcon
@@ -533,7 +533,7 @@ function escapeDraft() {
     </span>
     <span
       v-if="props.isOutdated && !isMissing"
-      class="text-info mt-1 flex items-center gap-1 font-mono text-[10.5px]"
+      class="text-info mt-1 flex items-center gap-1 font-mono text-2xs"
       :title="$t('dms_lang.drawer.outdated')"
     >
       <UIcon
