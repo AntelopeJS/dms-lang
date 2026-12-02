@@ -179,7 +179,7 @@ usePageHeaderActions(() => [
             <span class="text-highlighted truncate font-mono text-xs">
               {{ entry.namespace }}
             </span>
-            <span class="text-dimmed font-mono text-2xs">
+            <span class="text-dimmed text-2xs font-mono">
               {{ formatCount(entry.keys) }}
             </span>
           </span>

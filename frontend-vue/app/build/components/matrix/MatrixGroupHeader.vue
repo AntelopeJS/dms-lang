@@ -32,7 +32,7 @@ const { formatCount } = useLangFormat()
     <span class="text-highlighted font-mono text-xs font-semibold uppercase">
       {{ props.namespace }}
     </span>
-    <span class="text-dimmed font-mono text-2xs">
+    <span class="text-dimmed text-2xs font-mono">
       {{
         $t(
           'dms_lang.matrix.group_keys',
