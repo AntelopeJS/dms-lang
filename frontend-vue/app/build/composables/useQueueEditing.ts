@@ -25,7 +25,11 @@ export function useQueueEditing(session: QueueSession) {
     },
     set: (value) => {
       if (!current.value) return
-      drafts.write(current.value.key, value, ownValue(current.value.values, locale.value))
+      drafts.write(
+        current.value.key,
+        value,
+        ownValue(current.value.values, locale.value),
+      )
     },
   })
   const issues = computed(() => checkMessage(baseText.value, draft.value))
