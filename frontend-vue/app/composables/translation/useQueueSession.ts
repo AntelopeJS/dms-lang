@@ -99,7 +99,7 @@ function isStaleDraft(
   row: FlatTranslationRow,
 ): boolean {
   const start = drafts.startOf(row.key)
-  return start !== undefined && start !== savedText(row.values[locale.value])
+  return start !== undefined && start !== savedText(ownValue(row.values, locale.value))
 }
 
 /**

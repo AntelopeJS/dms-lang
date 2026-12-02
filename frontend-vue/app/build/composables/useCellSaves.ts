@@ -1,3 +1,4 @@
+import { ownValue } from '../../utils/ownValue.ts'
 import type { Ref } from 'vue'
 import { useDmsState } from '#dms/frontend-module'
 import type { FlatTranslationRow } from '../../types/lang'
@@ -100,7 +101,7 @@ function failureExpected(
     kind === 'conflict' && Object.hasOwn(current, address.code)
   return isOverwritable
     ? savedText(current[address.code])
-    : outcome.expected[address.code]
+    : ownValue(outcome.expected, address.code)
 }
 
 function recordFailure(
@@ -236,7 +237,7 @@ function useCellStarts(
     const typed = store.pending.value[id]
     if (typed !== undefined) return storedText(typed)
     const row = rowOf(address)
-    return row ? savedText(row.values[address.code]) : undefined
+    return row ? savedText(ownValue(row.values, address.code)) : undefined
   }
 
   function take(address: CellAddress): ExpectedText {
@@ -258,7 +259,7 @@ function changedElsewhere(
   const id = idOfCell(address)
   if (!starts.has(id) || Object.hasOwn(store.pending.value, id) || !row)
     return undefined
-  const current = savedText(row.values[address.code])
+  const current = savedText(ownValue(row.values, address.code))
   return current === starts.of(id) ? undefined : (current ?? '')
 }
 

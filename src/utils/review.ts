@@ -42,7 +42,7 @@ function recordTexts(
 
 function moveKey(sources: TranslationSources, change: KeyChange): void {
   for (const records of Object.values(sources)) {
-    const hash = records[change.path];
+    const hash = ownValue(records, change.path);
     delete records[change.path];
     if (change.newPath !== undefined && hash !== undefined)
       records[change.newPath] = hash;

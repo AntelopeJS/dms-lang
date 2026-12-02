@@ -1,3 +1,4 @@
+import { ownValue } from "./own-value";
 import {
   existsSync,
   mkdirSync,
@@ -404,7 +405,10 @@ export function writeNewWorkspace(rawId: string, seed: WorkspaceSeed): string {
     ...cleanDetails(seed),
   });
   for (const locale of seed.locales) {
-    writeJson(localeFile(dir, locale.code), seed.messages[locale.code] ?? {});
+    writeJson(
+      localeFile(dir, locale.code),
+      ownValue(seed.messages, locale.code) ?? {},
+    );
   }
   return id;
 }

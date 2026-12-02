@@ -1,3 +1,4 @@
+import { ownValue } from "./own-value";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 import { markWritten } from "./cache";
@@ -296,7 +297,7 @@ export function deleteAtPath(obj: JsonObject, segments: string[]): void {
   for (let i = stack.length - 1; i >= 0; i--) {
     const frame = stack[i];
     if (frame === undefined) break;
-    const child = frame.parent[frame.key];
+    const child = ownValue(frame.parent, frame.key);
     if (isJsonObject(child) && Object.keys(child).length === 0) {
       Reflect.deleteProperty(frame.parent, frame.key);
     } else {
