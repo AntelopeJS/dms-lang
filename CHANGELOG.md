@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.9.3
+
+[compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.9.2...v0.9.3)
+
+### 🩹 Fixes
+
+- **lint:** Satisfy antelopejs(no-inherited-key-lookup) ([#197](https://github.com/AntelopeJS/dms-lang/pull/197))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.19 ([#192](https://github.com/AntelopeJS/dms-lang/pull/192))
+- **deps:** Update antelopejs packages ([#196](https://github.com/AntelopeJS/dms-lang/pull/196))
+
+### 🤖 CI
+
+- Run the e2e suite through the shared ci-node workflow ([#195](https://github.com/AntelopeJS/dms-lang/pull/195))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.9.2
 
 [compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.9.1...v0.9.2)
