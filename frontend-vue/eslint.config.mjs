@@ -1,4 +1,4 @@
-import dms from '@antelopejs/dms/eslint-plugin'
+import dms from '@antelopejs/dms-eslint-plugin'
 import { antelopeNuxtConfig } from '@antelopejs/tooling-configs/eslint'
 import dmsGlobals from '@antelopejs/dms/eslint-globals'
 import rendererGlobals from '@antelopejs/dms-frontend/eslint-globals'
