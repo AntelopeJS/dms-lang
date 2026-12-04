@@ -30,6 +30,13 @@ A release that raises the DMS floor is breaking. List it under `### ⚠️ Break
 
 `pnpm test` builds once, then runs the `src/test` suites against an in-memory MongoDB and the `tests` suites. `pnpm run checks` runs it. It does not run `pnpm test:frontend`, which builds and typechecks `frontend-vue` against the DMS layer and has its own CI job. Run it when you change the Vue layer.
 
+## Design-system lint
+
+`frontend-vue` lints with the `dms/*` rules of `@antelopejs/dms-eslint-plugin`. `frontend-vue/eslint-suppressions.json` lists the cases the layer had when the rules arrived, so it is a budget that only shrinks.
+
+- A new finding fails `pnpm run lint`. Use the atom, token or class that its message names. Never add the finding to the budget.
+- When you fix a case that the budget lists, ESLint exits 2 until you run `pnpm --dir frontend-vue exec eslint . --prune-suppressions`. Commit the pruned file with the fix.
+
 <!-- antelopejs-guardrails:start -->
 <!-- Managed by @antelopejs/tooling-configs. `antelopejs-sync` rewrites everything between these markers; write repository-specific guidance outside them. -->
 
