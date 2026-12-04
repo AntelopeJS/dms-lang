@@ -48,6 +48,7 @@
     "e2e": "playwright test -c e2e",
     "lint:fix": "oxlint --fix --max-warnings=1000000 && oxfmt . && pnpm --dir frontend-vue lint:fix",
     "lint": "ajs dms prepare-types --out frontend-vue/.dms-types --quiet && oxlint && pnpm --dir frontend-vue lint && node node_modules/@antelopejs/dms/frontend-vue/scripts/check-api-error-presentation.mjs frontend-vue/app playground/frontend-vue && node scripts/check-locales.mts && node scripts/check-dms-versions.mjs",
+    "lint:design": "ajs dms prepare-types --out frontend-vue/.dms-types --quiet && pnpm --dir frontend-vue exec eslint .",
     "typecheck": "tsc --noEmit && tsc --noEmit -p e2e && tsc --noEmit -p docs/tsconfig.json && tsc --noEmit -p e2e/playground/tsconfig.json && tsc --noEmit -p playground/tsconfig.config.json && tsc --noEmit -p tests/key-writes/tsconfig.json && tsc --noEmit -p tests/key-writes/product/tsconfig.json",
     "format": "oxfmt . && pnpm --dir frontend-vue format",
     "test": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && DMS_PREBUILT=1 ajs module test . --timeout 30000 && node --test tests/*.test.mjs",
