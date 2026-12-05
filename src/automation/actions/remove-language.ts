@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { removeLanguageService } from "../../services/workspaces";
 import { resolveWorkspaceId } from "../../utils/catalog";
+import { ownValue } from "../../utils/own-value";
 import { resolveFlat } from "../../utils/resolve";
 import {
   LOCALE_PORT,
@@ -37,7 +38,7 @@ export const removeLanguageAction = writeAction({
       workspace: removed.workspace,
       code: removed.code,
       textsRemoved:
-        before.totalKeys - (before.localeMissing[removed.code] ?? 0),
+        before.totalKeys - (ownValue(before.localeMissing, removed.code) ?? 0),
     };
   },
 });

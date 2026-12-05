@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { resolveWorkspaceId } from "../../utils/catalog";
 import { validateKeyPath } from "../../utils/json";
+import { ownValue } from "../../utils/own-value";
 import { isRowMissing, lookupTexts, resolveFlat } from "../../utils/resolve";
 import { isMissing, type TranslationValue } from "../../utils/tree";
 import {
@@ -63,7 +64,7 @@ export const getKeyAction = readAction({
       key,
       workspace,
       baseLocale: flat.defaultLocale,
-      baseText: lookup.texts[flat.defaultLocale] ?? "",
+      baseText: ownValue(lookup.texts, flat.defaultLocale) ?? "",
       values: present(row?.values),
       inherited: present(row?.inherited),
       overridden: row?.overridden === true,

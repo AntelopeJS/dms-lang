@@ -157,7 +157,7 @@ export function getOwnWriteTarget(
 
 /** How many project files of a locale define the key at `segments`: more than one keeps it shown when one loses it. */
 export function ownDefinitions(localeCode: string, segments: string[]): number {
-  return (currentRegistry()[localeCode] ?? [])
+  return (ownValue(currentRegistry(), localeCode) ?? [])
     .filter((e) => e.origin === "own")
     .filter(({ path }) => nodeKindAt(readJson(path), segments) === "leaf")
     .length;

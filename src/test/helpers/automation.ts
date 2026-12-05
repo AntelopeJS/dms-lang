@@ -8,6 +8,7 @@ import type {
 } from "@antelopejs/interface-dms-automation";
 import { getTranslationConfig, setTranslationConfig } from "../../utils/config";
 import { isString } from "../../utils/guards";
+import { ownValue } from "../../utils/own-value";
 import {
   isJsonObject,
   isJsonValue,
@@ -85,14 +86,14 @@ export async function withEditable<T>(
 
 /** The object at `field` of a step's output; a test that expects one fails loudly on anything else. */
 export function objectField(output: JsonObject, field: string): UtilJsonObject {
-  const value: unknown = output[field];
+  const value: unknown = ownValue(output, field);
   if (isJsonValue(value) && isJsonObject(value)) return value;
   throw new TypeError(`${field} is not an object`);
 }
 
 /** The text at `field` of a step's output, or an empty text when it is not one. */
 export function textField(output: JsonObject, field: string): string {
-  const value = output[field];
+  const value = ownValue(output, field);
   return isString(value) ? value : "";
 }
 
@@ -101,7 +102,7 @@ export function objectsField(
   output: JsonObject,
   field: string,
 ): UtilJsonObject[] {
-  const value: unknown = output[field];
+  const value: unknown = ownValue(output, field);
   if (!isJsonValue(value) || !Array.isArray(value)) return [];
   return value.filter(isJsonObject);
 }

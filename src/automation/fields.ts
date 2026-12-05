@@ -2,6 +2,7 @@ import type { JsonSchema } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
 import { type FlatResult, isRowMissing } from "../utils/resolve";
 import { coveragePercent } from "../utils/coverage";
+import { ownValue } from "../utils/own-value";
 
 export const MAX_WORKSPACE_LENGTH = 64;
 export const MAX_KEY_LENGTH = 512;
@@ -85,7 +86,7 @@ export function figuresOf(
   keysDelta = 0,
 ): LocaleFigures {
   const total = flat.totalKeys + keysDelta;
-  const missing = (flat.localeMissing[locale] ?? 0) + missingDelta;
+  const missing = (ownValue(flat.localeMissing, locale) ?? 0) + missingDelta;
   return { coverage: coveragePercent(total - missing, total), missing };
 }
 

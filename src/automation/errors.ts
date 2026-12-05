@@ -1,4 +1,4 @@
-import { HTTPResult } from "@antelopejs/interface-api";
+import { type HTTPResult, IsHTTPResult } from "@antelopejs/interface-api";
 import { isString } from "../utils/guards";
 import { isJsonObject, isJsonValue, type JsonObject } from "../utils/json";
 
@@ -96,7 +96,7 @@ function bodyOf(result: HTTPResult): Details {
  * code, e.g. `Lang: key "a.b" not found (key_not_found)`.
  */
 export function stepError(error: Error | HTTPResult, nodeId?: string): Error {
-  if (!(error instanceof HTTPResult)) return error;
+  if (!IsHTTPResult(error)) return error;
   const details = bodyOf(error);
   const rawCode = detail(details, "code");
   const message = detail(details, "message");

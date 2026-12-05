@@ -17,6 +17,7 @@ import { findLocale } from "./locale-codes";
 import { assertMessageSyntax } from "./message-syntax";
 import { getValueAtPath, isMissing, type LocaleMessages } from "./tree";
 import { isString } from "./guards";
+import { ownValue } from "./own-value";
 
 /** Texts by locale: a string is written, `null` removes the value. */
 export type LocaleTexts = Record<string, string | null>;
@@ -261,8 +262,8 @@ function effectiveBase(
   path: string,
 ): string {
   return (
-    currentText(messages[store.baseLocale], path) ??
-    currentText(store.reference[store.baseLocale], path) ??
+    currentText(ownValue(messages, store.baseLocale), path) ??
+    currentText(ownValue(store.reference, store.baseLocale), path) ??
     ""
   );
 }
@@ -485,7 +486,7 @@ export function markReviewed(
     if (locale !== store.baseLocale && text !== null) texts[locale] = text;
   }
   const reviewed =
-    currentText(store.messages[store.baseLocale], key) === null
+    currentText(ownValue(store.messages, store.baseLocale), key) === null
       ? []
       : Object.keys(texts);
   store.track?.({ path: key, texts, messages: store.messages });

@@ -5,7 +5,7 @@ import type {
   JsonObject,
   JsonSchema,
 } from "@antelopejs/interface-dms-automation";
-import { HTTPResult } from "@antelopejs/interface-api";
+import { IsHTTPResult } from "@antelopejs/interface-api";
 import type { ZodType } from "zod";
 import type { AutomationWriter, WriteOptions } from "../services/writer";
 import {
@@ -92,7 +92,7 @@ async function asStep<T>(
     return await work();
   } catch (error) {
     throw stepError(
-      error instanceof Error || error instanceof HTTPResult
+      error instanceof Error || IsHTTPResult(error)
         ? error
         : new Error(String(error)),
       nodeId,

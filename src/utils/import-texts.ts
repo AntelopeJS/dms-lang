@@ -19,6 +19,7 @@ import {
   textOf,
 } from "./keys";
 import { messageIssues } from "./message-syntax";
+import { ownValue } from "./own-value";
 import { leafPaths } from "./tree";
 
 /** How an import treats the texts a language already has. */
@@ -57,9 +58,10 @@ function clearedKeys(
   locale: string,
   texts: Map<string, string>,
 ): string[] {
-  const cleared = leafPaths(store.messages[locale] ?? {}).filter(
+  const cleared = leafPaths(ownValue(store.messages, locale) ?? {}).filter(
     (key) =>
-      !texts.has(key) && currentText(store.messages[locale], key) !== null,
+      !texts.has(key) &&
+      currentText(ownValue(store.messages, locale), key) !== null,
   );
   const last = cleared.filter(
     (key) =>
@@ -97,10 +99,11 @@ function trackPlanned(
   planned: PlannedText[],
 ): void {
   const next = structuredClone(store.messages);
-  next[locale] ??= {};
+  const target = ownValue(next, locale) ?? {};
+  next[locale] = target;
   for (const [key, text] of planned) {
-    if (text === null) deleteAtPath(next[locale], key.split("."));
-    else setAtPath(next[locale], key.split("."), text);
+    if (text === null) deleteAtPath(target, key.split("."));
+    else setAtPath(target, key.split("."), text);
   }
   const changes = planned.map(([path, text]): KeyChange => ({
     path,
