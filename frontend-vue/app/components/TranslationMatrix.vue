@@ -546,7 +546,7 @@ onBeforeUnmount(() => {
         <thead class="sticky top-0 z-20 bg-(--dms-surface-card)">
           <tr>
             <th
-              class="border-default sticky left-0 z-10 border-r border-b bg-(--dms-surface-card) px-4 py-2.5 text-left shadow-[4px_0_6px_-4px_rgb(0_0_0/0.25)]"
+              class="border-default shadow-edge sticky left-0 z-10 border-r border-b bg-(--dms-surface-card) px-4 py-2.5 text-left"
             >
               <DmsEyebrowLabel
                 :label="$t('dms_lang.matrix.key')"
@@ -592,7 +592,7 @@ onBeforeUnmount(() => {
             class="group/row align-top"
           >
             <td
-              class="border-default group-hover/row:bg-elevated/30 sticky left-0 z-10 border-r border-b bg-(--dms-surface-card) px-4 py-2.5 shadow-[4px_0_6px_-4px_rgb(0_0_0/0.25)]"
+              class="border-default group-hover/row:bg-elevated/30 shadow-edge sticky left-0 z-10 border-r border-b bg-(--dms-surface-card) px-4 py-2.5"
             >
               <MatrixKeyCell
                 :row-key="row.key"

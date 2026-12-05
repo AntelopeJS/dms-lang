@@ -2,9 +2,6 @@
   "app/components/TranslationMatrix.vue": {
     "dms/no-raw-control": {
       "count": 1
-    },
-    "dms/no-raw-shadow": {
-      "count": 2
     }
   }
 }
