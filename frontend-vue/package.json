@@ -15,12 +15,13 @@
     "prepare-frontend": "ajs dms prepare",
     "format": "prettier --write .",
     "format:check": "prettier --check --log-level warn .",
-    "lint": "eslint . --max-warnings=0 && node --input-type=module -e \"import { assertDmsComponents } from '@antelopejs/dms/checks/dms-components'; await assertDmsComponents({ layer: '.', sources: ['../src'] });\"",
+    "lint": "eslint . --max-warnings=0 && dms-no-suppressions && node --input-type=module -e \"import { assertDmsComponents } from '@antelopejs/dms/checks/dms-components'; await assertDmsComponents({ layer: '.', sources: ['../src'] });\"",
     "lint:fix": "eslint . --fix"
   },
   "devDependencies": {
     "@antelopejs/core": "~1.25.0",
     "@antelopejs/dms": "~0.25.7",
+    "@antelopejs/dms-eslint-plugin": "~0.1.0",
     "@antelopejs/dms-frontend": "~0.11.16",
     "@antelopejs/tooling-configs": "~0.10.21",
     "@nuxt/eslint-config": "^1.17.0",

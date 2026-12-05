@@ -140,19 +140,14 @@ function step(event: KeyboardEvent) {
         size="xs"
         class="px-2 pt-1 pb-1.5"
       />
-      <button
+      <DmsRowButton
         v-for="option in free"
         :id="optionId(option.code)"
         :key="option.code"
-        type="button"
         role="option"
         :aria-selected="option.code === code"
-        class="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors"
-        :class="
-          option.code === code
-            ? 'bg-primary/10 text-highlighted'
-            : 'hover:bg-elevated/60'
-        "
+        class="rounded-md px-2 py-1.5"
+        :class="option.code === code ? 'bg-primary/10 text-highlighted' : ''"
         @click="code = option.code"
         @dblclick="emit('submit')"
       >
@@ -171,7 +166,7 @@ function step(event: KeyboardEvent) {
           name="i-ph-check"
           class="text-primary size-4"
         />
-      </button>
+      </DmsRowButton>
       <template v-if="added.length">
         <DmsEyebrowLabel
           :label="$t('dms_lang.language_add.already_added')"

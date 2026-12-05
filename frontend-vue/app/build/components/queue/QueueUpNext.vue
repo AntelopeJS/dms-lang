@@ -22,9 +22,10 @@ const { upNext, drafts, baseLocale } = session
         size="xs"
       />
       <span v-else />
-      <button
-        type="button"
-        class="hover:text-primary flex min-w-0 items-center gap-1.5 text-left font-mono text-xs"
+      <UButton
+        color="neutral"
+        variant="link"
+        class="hover:text-primary text-default flex min-w-0 gap-1.5 p-0 text-left font-mono text-xs font-normal no-underline"
         @click="session.goTo(entry.index)"
       >
         <span class="truncate">{{ entry.row.key }}</span>
@@ -49,7 +50,7 @@ const { upNext, drafts, baseLocale } = session
           tone="warning"
           :label="$t('dms_lang.queue.status_outdated')"
         />
-      </button>
+      </UButton>
       <span class="text-muted truncate text-sm">
         {{ stringValue(entry.row.values[baseLocale]) }}
       </span>
