@@ -23,9 +23,10 @@ const split = computed(() => props.rowKey.lastIndexOf(NAMESPACE_SEPARATOR) + 1)
 
 <template>
   <div class="flex items-start gap-1.5">
-    <button
-      type="button"
-      class="hover:text-primary min-w-0 flex-1 text-left font-mono text-xs break-all"
+    <UButton
+      color="neutral"
+      variant="link"
+      class="hover:text-primary text-default block min-w-0 flex-1 p-0 text-left font-mono text-xs font-normal break-all"
       :title="$t('dms_lang.matrix.open_key')"
       @click="emit('open')"
     >
@@ -33,7 +34,7 @@ const split = computed(() => props.rowKey.lastIndexOf(NAMESPACE_SEPARATOR) + 1)
       <span class="text-primary font-semibold">
         {{ props.rowKey.slice(split) }}
       </span>
-    </button>
+    </UButton>
     <UIcon
       v-if="props.isDone"
       name="i-ph-check-circle-fill"
@@ -65,9 +66,10 @@ const split = computed(() => props.rowKey.lastIndexOf(NAMESPACE_SEPARATOR) + 1)
     />
   </div>
   <div v-if="props.isModules && props.isOverridden">
-    <button
-      type="button"
-      class="mt-1"
+    <UButton
+      color="neutral"
+      variant="link"
+      class="mt-1 p-0"
       :title="$t('dms_lang.matrix.edit_override')"
       @click="emit('override')"
     >
@@ -78,6 +80,6 @@ const split = computed(() => props.rowKey.lastIndexOf(NAMESPACE_SEPARATOR) + 1)
         icon="i-ph-check"
         :label="$t('dms_lang.override.overridden')"
       />
-    </button>
+    </UButton>
   </div>
 </template>

@@ -56,37 +56,36 @@ function scope(target: string) {
         v-for="entry in namespaceProgress"
         :key="entry.namespace"
       >
-        <button
-          type="button"
-          class="grid w-full grid-cols-[minmax(0,1fr)_5rem_3rem_3rem] items-center gap-3 px-4 py-2.5 text-left transition-colors"
-          :class="
-            namespace === entry.namespace
-              ? 'bg-primary/10'
-              : 'hover:bg-elevated/50'
-          "
+        <DmsRowButton
+          class="px-4 py-2.5"
+          :class="namespace === entry.namespace ? 'bg-primary/10' : ''"
           :aria-pressed="namespace === entry.namespace"
           @click="scope(entry.namespace)"
         >
-          <span class="text-highlighted truncate font-mono text-xs">
-            {{ entry.namespace }}
-          </span>
-          <DmsMeterBar
-            :value="entry.coverage"
-            :max="100"
-            format="none"
-            size="xs"
-            :tone="coverageTone(entry.coverage)"
-          />
-          <span class="text-muted text-right font-mono text-xs">
-            {{ entry.coverage }}%
-          </span>
           <span
-            class="text-right font-mono text-xs font-semibold"
-            :class="entry.missing ? 'text-warning' : 'text-dimmed'"
+            class="grid flex-1 grid-cols-[minmax(0,1fr)_5rem_3rem_3rem] items-center gap-3"
           >
-            {{ formatCount(entry.missing) }}
+            <span class="text-highlighted truncate font-mono text-xs">
+              {{ entry.namespace }}
+            </span>
+            <DmsMeterBar
+              :value="entry.coverage"
+              :max="100"
+              format="none"
+              size="xs"
+              :tone="coverageTone(entry.coverage)"
+            />
+            <span class="text-muted text-right font-mono text-xs">
+              {{ entry.coverage }}%
+            </span>
+            <span
+              class="text-right font-mono text-xs font-semibold"
+              :class="entry.missing ? 'text-warning' : 'text-dimmed'"
+            >
+              {{ formatCount(entry.missing) }}
+            </span>
           </span>
-        </button>
+        </DmsRowButton>
       </li>
     </ul>
     <template

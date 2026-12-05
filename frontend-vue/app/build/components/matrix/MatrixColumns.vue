@@ -111,19 +111,17 @@ function onDrop(target: string) {
             @dragover.prevent
             @drop.prevent="onDrop(row.code)"
           >
-            <button
-              type="button"
-              class="text-dimmed cursor-grab rounded focus-visible:outline"
+            <UButton
+              color="neutral"
+              variant="link"
+              size="sm"
+              icon="i-ph-dots-six-vertical"
+              class="text-dimmed cursor-grab rounded-sm p-0"
               :class="row.shown ? undefined : 'invisible'"
               :aria-label="$t('dms_lang.matrix.reorder', { name: row.name })"
               @keydown.up.prevent="move(row.code, -1)"
               @keydown.down.prevent="move(row.code, 1)"
-            >
-              <UIcon
-                name="i-ph-dots-six-vertical"
-                class="size-4"
-              />
-            </button>
+            />
             <UCheckbox
               :model-value="row.shown"
               :aria-label="row.name"

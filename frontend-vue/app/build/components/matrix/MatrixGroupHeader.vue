@@ -18,9 +18,10 @@ const { formatCount } = useLangFormat()
 </script>
 
 <template>
-  <button
-    type="button"
-    class="flex items-center gap-2"
+  <UButton
+    color="neutral"
+    variant="link"
+    class="gap-2 p-0"
     :aria-expanded="!props.collapsed"
     @click="emit('toggle')"
   >
@@ -54,5 +55,5 @@ const { formatCount } = useLangFormat()
         )
       "
     />
-  </button>
+  </UButton>
 </template>

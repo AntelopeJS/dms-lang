@@ -229,9 +229,10 @@ watch(
             "
           />
         </template>
-        <button
-          type="button"
-          class="hover:bg-elevated/60 hover:border-default flex h-11 items-center gap-2.5 rounded-md border border-transparent pr-2.5 pl-1.5 text-left transition-colors"
+        <UButton
+          color="neutral"
+          variant="ghost"
+          class="hover:bg-elevated/60 hover:border-default flex h-11 gap-2.5 rounded-md border border-transparent py-0 pr-2.5 pl-1.5 text-left font-normal"
           :aria-label="$t('dms_lang.scope.switch')"
         >
           <DmsIconWell
@@ -259,7 +260,7 @@ watch(
             name="i-ph-caret-up-down"
             class="text-dimmed ml-1 size-4"
           />
-        </button>
+        </UButton>
       </UDropdownMenu>
 
       <span class="bg-border hidden h-7 w-px sm:block" />

@@ -55,34 +55,31 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-    <LocaleTile
-      :code="code"
-      size="sm"
-      :is-base="code === base"
-    />
-    <label
-      v-if="props.editable"
-      :for="fieldIdOf(code)"
-      class="text-highlighted font-medium"
-    >
-      {{ nativeName(code) }}
-    </label>
-    <span
-      v-else
-      class="text-highlighted font-medium"
-    >
-      {{ nativeName(code) }}
-    </span>
-    <span class="text-dimmed font-mono text-xs">{{ code }}</span>
-    <DmsStatusPill
-      v-if="code === base"
-      dot="none"
-      tone="neutral"
-      size="sm"
-      :label="$t('dms_lang.common.base')"
-    />
-    <span class="ml-auto inline-flex items-center gap-1.5 text-xs">
+  <UFormField
+    :ui="{
+      labelWrapper: 'flex-wrap justify-start gap-x-2 gap-y-1',
+      label: 'flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-normal',
+      hint: 'text-default ml-auto inline-flex items-center gap-1.5 text-xs',
+      container: 'mt-1.5',
+    }"
+  >
+    <template #label>
+      <LocaleTile
+        :code="code"
+        size="sm"
+        :is-base="code === base"
+      />
+      <span class="text-highlighted font-medium">{{ nativeName(code) }}</span>
+      <span class="text-dimmed font-mono text-xs">{{ code }}</span>
+      <DmsStatusPill
+        v-if="code === base"
+        dot="none"
+        tone="neutral"
+        size="sm"
+        :label="$t('dms_lang.common.base')"
+      />
+    </template>
+    <template #hint>
       <span
         v-if="hasConflict(code)"
         class="text-error inline-flex items-center gap-1 font-medium"
@@ -148,48 +145,48 @@ const props = defineProps<{
         name="i-ph-check"
         class="text-success size-4"
       />
-    </span>
-  </div>
-  <UTextarea
-    v-if="props.editable"
-    :id="fieldIdOf(code)"
-    :model-value="draftOf(code)"
-    autoresize
-    :rows="1"
-    :maxrows="10"
-    class="w-full"
-    :color="issuesOf(code).length ? 'error' : undefined"
-    :highlight="issuesOf(code).length > 0"
-    @update:model-value="(value: string) => setDraft(code, value)"
-    @blur="onFieldBlur(code)"
-    @keydown.meta.enter.prevent="saveAndNext"
-    @keydown.ctrl.enter.prevent="saveAndNext"
-  />
-  <div
-    v-else
-    class="border-default rounded-md border bg-(--dms-bg-muted) px-3 py-2 text-sm"
-  >
-    <PlaceholderText
-      v-if="draftOf(code)"
-      :text="draftOf(code)"
+    </template>
+    <UTextarea
+      v-if="props.editable"
+      :id="fieldIdOf(code)"
+      :model-value="draftOf(code)"
+      autoresize
+      :rows="1"
+      :maxrows="10"
+      class="w-full"
+      :color="issuesOf(code).length ? 'error' : undefined"
+      :highlight="issuesOf(code).length > 0"
+      @update:model-value="(value: string) => setDraft(code, value)"
+      @blur="onFieldBlur(code)"
+      @keydown.meta.enter.prevent="saveAndNext"
+      @keydown.ctrl.enter.prevent="saveAndNext"
     />
-    <span
+    <div
       v-else
-      class="text-dimmed"
+      class="border-default rounded-md border bg-(--dms-bg-muted) px-3 py-2 text-sm"
     >
-      —
-    </span>
-    <p
-      v-if="row.overrides?.[code]"
-      class="text-dimmed border-default mt-2 border-t pt-2 text-xs"
-    >
-      {{ $t('dms_lang.drawer.project_value') }}
       <PlaceholderText
-        :text="row.overrides[code]"
-        class="text-default"
+        v-if="draftOf(code)"
+        :text="draftOf(code)"
       />
-    </p>
-  </div>
+      <span
+        v-else
+        class="text-dimmed"
+      >
+        —
+      </span>
+      <p
+        v-if="row.overrides?.[code]"
+        class="text-dimmed border-default mt-2 border-t pt-2 text-xs"
+      >
+        {{ $t('dms_lang.drawer.project_value') }}
+        <PlaceholderText
+          :text="row.overrides[code]"
+          class="text-default"
+        />
+      </p>
+    </div>
+  </UFormField>
   <div
     v-if="hasConflict(code)"
     class="border-error/40 space-y-1.5 rounded-md border px-3 py-2 text-xs"
