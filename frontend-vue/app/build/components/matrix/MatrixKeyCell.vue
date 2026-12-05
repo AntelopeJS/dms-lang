@@ -26,7 +26,7 @@ const split = computed(() => props.rowKey.lastIndexOf(NAMESPACE_SEPARATOR) + 1)
     <UButton
       color="neutral"
       variant="link"
-      class="hover:text-primary text-default block min-w-0 flex-1 p-0 text-left font-mono text-xs font-normal break-all"
+      class="hover:text-primary text-default block min-w-0 flex-1 p-0 text-left font-mono text-xs font-normal break-all no-underline"
       :title="$t('dms_lang.matrix.open_key')"
       @click="emit('open')"
     >
@@ -69,7 +69,7 @@ const split = computed(() => props.rowKey.lastIndexOf(NAMESPACE_SEPARATOR) + 1)
     <UButton
       color="neutral"
       variant="link"
-      class="mt-1 p-0"
+      class="mt-1 p-0 no-underline"
       :title="$t('dms_lang.matrix.edit_override')"
       @click="emit('override')"
     >

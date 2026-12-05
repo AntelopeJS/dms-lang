@@ -59,7 +59,7 @@ const props = defineProps<{
     :ui="{
       labelWrapper: 'flex-wrap justify-start gap-x-2 gap-y-1',
       label: 'flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-normal',
-      hint: 'text-default ml-auto inline-flex items-center gap-1.5 text-xs',
+      hint: 'text-default ml-auto inline-flex items-center gap-1.5 font-sans text-xs font-normal',
       container: 'mt-1.5',
     }"
   >

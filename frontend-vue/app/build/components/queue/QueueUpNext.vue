@@ -25,7 +25,7 @@ const { upNext, drafts, baseLocale } = session
       <UButton
         color="neutral"
         variant="link"
-        class="hover:text-primary text-default flex min-w-0 gap-1.5 p-0 text-left font-mono text-xs font-normal"
+        class="hover:text-primary text-default flex min-w-0 gap-1.5 p-0 text-left font-mono text-xs font-normal no-underline"
         @click="session.goTo(entry.index)"
       >
         <span class="truncate">{{ entry.row.key }}</span>

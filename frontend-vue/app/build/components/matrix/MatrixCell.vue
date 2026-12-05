@@ -364,7 +364,7 @@ function escapeDraft() {
       data-matrix-cell
       :data-key="props.rowKey"
       :data-code="props.code"
-      class="border-error/40 bg-error/5 text-default hover:bg-error/5 line-clamp-3 block h-auto w-full rounded-md border px-2.5 py-1.5 text-left text-sm font-normal"
+      class="border-error/40 bg-error/5 text-default hover:bg-error/5 active:bg-error/5 hover:text-default line-clamp-3 h-auto w-full rounded-md border px-2.5 py-1.5 text-left text-sm font-normal active:scale-100"
       :aria-label="ariaLabel"
       :disabled="!props.editable"
       @click="emit('edit', props.rowKey, props.code)"

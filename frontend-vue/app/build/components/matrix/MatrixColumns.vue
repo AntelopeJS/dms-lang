@@ -116,6 +116,7 @@ function onDrop(target: string) {
               variant="link"
               size="sm"
               icon="i-ph-dots-six-vertical"
+              :ui="{ leadingIcon: 'size-4' }"
               class="text-dimmed cursor-grab rounded-sm p-0"
               :class="row.shown ? undefined : 'invisible'"
               :aria-label="$t('dms_lang.matrix.reorder', { name: row.name })"

@@ -21,7 +21,7 @@ const { formatCount } = useLangFormat()
   <UButton
     color="neutral"
     variant="link"
-    class="gap-2 p-0"
+    class="gap-2 p-0 font-normal no-underline"
     :aria-expanded="!props.collapsed"
     @click="emit('toggle')"
   >
