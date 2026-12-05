@@ -32,7 +32,9 @@ A release that raises the DMS floor is breaking. List it under `### ⚠️ Break
 
 ## Design-system lint
 
-`frontend-vue` lints with the `dms/*` rules of `@antelopejs/dms-eslint-plugin`. A finding fails `pnpm run lint`: use the atom, token or class that its message names. The same script runs the plugin's `dms-no-suppressions`, which fails while an `eslint-suppressions.json` exists, so no finding can be suppressed.
+`frontend-vue` lints with the `dms/*` rules of `@antelopejs/dms-eslint-plugin`. A finding fails `pnpm run lint`: use the atom, token or class that its message names.
+
+A design-lint finding is fixed, never recorded: no `eslint-suppressions.json` exists in this repository, and `pnpm run lint` runs `dms-no-suppressions`, which reads the whole repository and fails when one does. Never run `eslint --suppress-all` or `--prune-suppressions`, and never add an `eslint-disable` for a `dms/*` rule.
 
 <!-- antelopejs-guardrails:start -->
 <!-- Managed by @antelopejs/tooling-configs. `antelopejs-sync` rewrites everything between these markers; write repository-specific guidance outside them. -->
