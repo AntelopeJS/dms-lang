@@ -1,4 +1,3 @@
 i18n/locales/*.json
 .dms-types
 .dms-types.next
-eslint-suppressions.json

@@ -287,7 +287,9 @@ async function submit() {
                 :rows="code === props.baseLocale ? 2 : 1"
                 autoresize
                 class="w-full"
-                @update:model-value="(value: string) => setValue(code, value)"
+                @update:model-value="
+                  (value) => setValue(code, String(value ?? ''))
+                "
                 @keydown.meta.enter.prevent="submit"
                 @keydown.ctrl.enter.prevent="submit"
               />

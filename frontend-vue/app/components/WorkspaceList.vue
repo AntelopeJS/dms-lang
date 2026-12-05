@@ -448,10 +448,11 @@ watch(
         </template>
       </DmsCardPanel>
 
-      <button
+      <UButton
         v-if="isLoaded && canCreate"
-        type="button"
-        class="border-default text-muted hover:border-primary/50 hover:text-highlighted flex min-h-56 flex-col items-center justify-center gap-3 rounded-(--dms-radius-card) border border-dashed p-6 text-center transition-colors"
+        color="neutral"
+        variant="ghost"
+        class="border-default text-muted hover:border-primary/50 hover:text-highlighted flex h-auto min-h-56 flex-col items-center justify-center gap-3 rounded-(--dms-radius-card) border border-dashed p-6 text-center font-normal hover:bg-transparent"
         @click="create"
       >
         <DmsIconWell
@@ -465,7 +466,7 @@ watch(
         <span class="max-w-xs text-xs">
           {{ $t('dms_lang.workspaces.new_hint') }}
         </span>
-      </button>
+      </UButton>
     </div>
   </div>
 </template>

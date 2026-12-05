@@ -528,25 +528,17 @@ onBeforeUnmount(() => {
       ref="scroller"
       class="max-h-[70vh] overflow-auto"
     >
-      <table
+      <DmsGridTable
         role="grid"
         :aria-rowcount="rows.length"
         class="w-full table-fixed border-separate border-spacing-0 text-sm"
         :style="{ minWidth: tableMinWidth }"
         @keydown="onGridKeydown"
       >
-        <colgroup>
-          <col class="w-44 sm:w-64" />
-          <col
-            v-for="column in columns"
-            :key="column.code"
-            :class="todoLanguage ? 'w-[28rem]' : 'w-60'"
-          />
-        </colgroup>
-        <thead class="sticky top-0 z-20 bg-(--dms-surface-card)">
+        <template #thead>
           <tr>
             <th
-              class="border-default sticky left-0 z-10 border-r border-b bg-(--dms-surface-card) px-4 py-2.5 text-left shadow-[4px_0_6px_-4px_rgb(0_0_0/0.25)]"
+              class="border-default shadow-edge sticky top-0 left-0 z-30 w-44 border-r border-b bg-(--dms-surface-card) px-4 py-2.5 sm:w-64"
             >
               <DmsEyebrowLabel
                 :label="$t('dms_lang.matrix.key')"
@@ -556,80 +548,87 @@ onBeforeUnmount(() => {
             <th
               v-for="column in columns"
               :key="column.code"
-              class="border-default border-b border-l px-3 pt-2.5 pb-0 text-left font-normal"
+              class="border-default sticky top-0 z-20 border-b border-l bg-(--dms-surface-card) px-3 pt-2.5 pb-0"
+              :class="todoLanguage ? 'w-[28rem]' : 'w-60'"
             >
-              <MatrixLanguageHeader
-                :column="column"
-                :column-siblings="columnSiblings"
-                :format-count="formatCount"
-              />
-            </th>
-          </tr>
-        </thead>
-        <tbody
-          v-for="group in view.rendered.value"
-          :key="group.namespace"
-        >
-          <tr>
-            <td
-              :colspan="columns.length + 1"
-              class="border-default border-b bg-(--dms-bg-muted) py-1.5"
-            >
-              <div class="sticky left-0 inline-block px-4">
-                <MatrixGroupHeader
-                  :namespace="group.namespace"
-                  :keys="group.keys"
-                  :missing="group.missing"
-                  :collapsed="group.collapsed"
-                  @toggle="view.toggle(group.namespace)"
+              <div
+                class="font-sans text-sm font-normal tracking-normal normal-case"
+              >
+                <MatrixLanguageHeader
+                  :column="column"
+                  :column-siblings="columnSiblings"
+                  :format-count="formatCount"
                 />
               </div>
-            </td>
+            </th>
           </tr>
-          <tr
-            v-for="row in group.shown"
-            :key="row.key"
-            class="group/row align-top"
+        </template>
+        <template #tbody>
+          <template
+            v-for="group in view.rendered.value"
+            :key="group.namespace"
           >
-            <td
-              class="border-default group-hover/row:bg-elevated/30 sticky left-0 z-10 border-r border-b bg-(--dms-surface-card) px-4 py-2.5 shadow-[4px_0_6px_-4px_rgb(0_0_0/0.25)]"
+            <tr>
+              <td
+                :colspan="columns.length + 1"
+                class="border-default border-b bg-(--dms-bg-muted) py-1.5"
+              >
+                <div class="sticky left-0 inline-block px-4">
+                  <MatrixGroupHeader
+                    :namespace="group.namespace"
+                    :keys="group.keys"
+                    :missing="group.missing"
+                    :collapsed="group.collapsed"
+                    @toggle="view.toggle(group.namespace)"
+                  />
+                </div>
+              </td>
+            </tr>
+            <tr
+              v-for="row in group.shown"
+              :key="row.key"
+              class="group/row align-top"
             >
-              <MatrixKeyCell
-                :row-key="row.key"
-                :is-done="isRowFinished(row)"
-                :is-modules="isModules"
-                :is-overridden="row.overridden === true"
-                :can-override="serverEditable"
-                @open="editor.openKey(row.key)"
-                @override="overrideKey(row)"
-              />
-            </td>
-            <td
-              v-for="(column, columnIndex) in columns"
-              :key="column.code"
-              :data-row="rowIndex.get(row.key)"
-              :data-col="columnIndex"
-              :data-editing="
-                editor.isEditing(row.key, column.code) || undefined
-              "
-              class="border-default group-hover/row:bg-elevated/30 border-b border-l px-1.5 py-1"
-            >
-              <MatrixCell
-                v-bind="cellProps(row, column)"
-                @edit="editor.startEdit"
-                @commit="editor.commitCell"
-                @cancel="editor.cancelEdit"
-                @retry="editor.retryCell"
-                @discard="discardCell"
-                @escape="editor.escapeFailure"
-                @open-panel="editor.openFromCell"
-                @review="reviewCell"
-                @draft="editor.trackDraft"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
+              <td
+                class="border-default group-hover/row:bg-elevated/30 shadow-edge sticky left-0 z-10 border-r border-b bg-(--dms-surface-card) px-4 py-2.5"
+              >
+                <MatrixKeyCell
+                  :row-key="row.key"
+                  :is-done="isRowFinished(row)"
+                  :is-modules="isModules"
+                  :is-overridden="row.overridden === true"
+                  :can-override="serverEditable"
+                  @open="editor.openKey(row.key)"
+                  @override="overrideKey(row)"
+                />
+              </td>
+              <td
+                v-for="(column, columnIndex) in columns"
+                :key="column.code"
+                :data-row="rowIndex.get(row.key)"
+                :data-col="columnIndex"
+                :data-editing="
+                  editor.isEditing(row.key, column.code) || undefined
+                "
+                class="border-default group-hover/row:bg-elevated/30 border-b border-l px-1.5 py-1"
+              >
+                <MatrixCell
+                  v-bind="cellProps(row, column)"
+                  @edit="editor.startEdit"
+                  @commit="editor.commitCell"
+                  @cancel="editor.cancelEdit"
+                  @retry="editor.retryCell"
+                  @discard="discardCell"
+                  @escape="editor.escapeFailure"
+                  @open-panel="editor.openFromCell"
+                  @review="reviewCell"
+                  @draft="editor.trackDraft"
+                />
+              </td>
+            </tr>
+          </template>
+        </template>
+      </DmsGridTable>
       <div
         v-if="view.hasMore.value"
         ref="sentinel"
