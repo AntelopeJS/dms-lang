@@ -1,3 +1,4 @@
+import { ownValue } from "./own-value";
 import type {
   ComposedText,
   ComposedTextCountParam,
@@ -157,7 +158,7 @@ function targetDetail({
 
 function countsOf(flat: FlatResult, code: string): LanguageCounts {
   const total = flat.rows.length;
-  const missing = flat.localeMissing[code] ?? 0;
+  const missing = ownValue(flat.localeMissing, code) ?? 0;
   return {
     code,
     isBase: code === flat.defaultLocale,

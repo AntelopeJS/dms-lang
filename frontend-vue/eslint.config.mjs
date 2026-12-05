@@ -8,7 +8,7 @@ import globals from 'globals'
  * elements self-close the way Prettier writes them.
  */
 export default antelopeNuxtConfig()
-  .append({ ignores: ['.dms-types/**'] })
+  .append({ ignores: ['.dms-types/**', '.dms-types.next/**'] })
   .append({
     files: ['**/*.{js,mjs,cjs,ts,vue}'],
     languageOptions: {

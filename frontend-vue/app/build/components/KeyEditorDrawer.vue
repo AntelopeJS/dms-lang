@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ownValue } from '../../utils/ownValue.ts'
 import { useKeyActions } from '../../composables/translation/useKeyActions'
 import { useLocaleNames } from '../../composables/translation/useLocaleNames'
 import { useMutationToast } from '../../composables/translation/useMutationToast'
@@ -165,13 +166,13 @@ const hasNext = computed(
 useUnsavedChanges({ dirty: () => changedCodes.value.length > 0 })
 
 function ownOf(code: string): string {
-  return isStored.value ? stringValue(row.value.values[code]) : ''
+  return isStored.value ? stringValue(ownValue(row.value.values, code)) : ''
 }
 
 function inheritedOf(code: string): string {
-  const inherited = row.value.inherited?.[code]
+  const inherited = ownValue(row.value.inherited, code)
   if (!isLocaleValueMissing(inherited)) return stringValue(inherited)
-  return isStored.value ? '' : stringValue(row.value.values[code])
+  return isStored.value ? '' : stringValue(ownValue(row.value.values, code))
 }
 
 function baselineOf(code: string): string {
@@ -179,11 +180,11 @@ function baselineOf(code: string): string {
 }
 
 function draftOf(code: string): string {
-  return drafts.value[code] ?? baselineOf(code)
+  return ownValue(drafts.value, code) ?? baselineOf(code)
 }
 
 function isChanged(code: string): boolean {
-  const draft = drafts.value[code]
+  const draft = ownValue(drafts.value, code)
   if (draft === undefined || draft === baselineOf(code)) return false
   return Boolean(draft.trim()) || Boolean(ownOf(code))
 }
@@ -207,13 +208,13 @@ function hasConflict(code: string): boolean {
 function isWaiting(code: string): boolean {
   return (
     hasConflict(code) ||
-    fieldStates.value[code] === 'error' ||
-    blocked.value[code] === true
+    ownValue(fieldStates.value, code) === 'error' ||
+    ownValue(blocked.value, code) === true
   )
 }
 
 function saveStateOf(code: string): SaveState {
-  return blocked.value[code] ? 'error' : states.stateOf(code)
+  return ownValue(blocked.value, code) ? 'error' : states.stateOf(code)
 }
 
 function startEdit(code: string) {
@@ -251,7 +252,7 @@ function block(code: string) {
 function setDraft(code: string, value: string) {
   startEdit(code)
   drafts.value = { ...drafts.value, [code]: value }
-  if (blocked.value[code]) setFieldState(code, 'idle')
+  if (ownValue(blocked.value, code)) setFieldState(code, 'idle')
 }
 
 function discardDraft(code: string) {
@@ -422,7 +423,7 @@ function holdOf(code: string): CellHold {
   const target = { workspace: workspace.value, key: key.value, code }
   const message = isConflict
     ? t('dms_lang.drawer.conflict')
-    : fieldErrors.value[code] || blockingText(code)
+    : ownValue(fieldErrors.value, code) || blockingText(code)
   const expected = isConflict ? storedOf(code) : expectedOf(code)
   return { ...target, draft: draftOf(code), message, isConflict, expected }
 }
@@ -601,7 +602,7 @@ onMounted(() => show(key.value))
             </span>
             <template v-else>{{ $t('dms_lang.drawer.autosave') }}</template>
           </span>
-          <span class="@sm:inline-flex hidden items-center gap-1">
+          <span class="hidden items-center gap-1 @sm:inline-flex">
             <ShortcutKbds :keys="KEY_PANEL_KEYS.saveNext" />
             {{ $t('dms_lang.drawer.save_next') }}
           </span>

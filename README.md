@@ -48,12 +48,12 @@ Restart the backend, then the frontend, and open **Modules › Translations** (`
 
 <!-- antelopejs-docs-compat:start -->
 
-| Package                                | Supported          | Tested with |
-| -------------------------------------- | ------------------ | ----------- |
-| `@antelopejs/interface-api`            | `>=0.3.3 <0.4.0`   | `0.3.3`     |
-| `@antelopejs/interface-core`           | `>=0.5.2 <0.6.0`   | `0.5.2`     |
-| `@antelopejs/interface-dms`            | `>=0.16.0 <0.17.0` | `0.16.0`    |
-| `@antelopejs/interface-dms-automation` | `>=0.7.0 <0.8.0`   | `0.7.0`     |
+| Package                                | Supported | Tested with |
+| -------------------------------------- | --------- | ----------- |
+| `@antelopejs/interface-api`            | `~0.3.5`  | `0.3.5`     |
+| `@antelopejs/interface-core`           | `~0.5.2`  | `0.5.4`     |
+| `@antelopejs/interface-dms`            | `~0.17.4` | `0.17.7`    |
+| `@antelopejs/interface-dms-automation` | `~0.7.4`  | `0.7.4`     |
 
 <!-- antelopejs-docs-compat:end -->
 
@@ -100,18 +100,19 @@ This module installs into [AntelopeJS DMS](https://github.com/AntelopeJS/dms), t
 
 <!-- antelopejs-dms-modules:start -->
 
-| Module                                                           | What it adds                                                                             |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [`dms-assistant`](https://github.com/AntelopeJS/dms-assistant)   | An assistant chat in the dashboard and its onboarding, on your own Claude Code or Codex  |
-| [`dms-database`](https://github.com/AntelopeJS/dms-database)     | Schemas, relation diagrams, a data browser and a query console                           |
-| [`dms-api`](https://github.com/AntelopeJS/dms-api)               | API health, request logs, per-route statistics and a request tester                      |
-| [`dms-automation`](https://github.com/AntelopeJS/dms-automation) | Node-graph automations on schedules, webhooks and DMS events, with a trace for every run |
-| [`dms-mailing`](https://github.com/AntelopeJS/dms-mailing)       | E-mail templates in a block editor, versions, a send log and delivery metrics            |
-| [`dms-lang`](https://github.com/AntelopeJS/dms-lang)             | Translation coverage, a translation matrix and a translation queue                       |
-| [`dms-media`](https://github.com/AntelopeJS/dms-media)           | A media library with folders, per-folder permissions, image sizes and light editing      |
-| [`dms-saas`](https://github.com/AntelopeJS/dms-saas)             | Self-service sign-up, plans that gate features, and Stripe billing                       |
-| [`dms-marketing`](https://github.com/AntelopeJS/dms-marketing)   | Traffic, conversion funnels with A/B splits and click heatmaps, without cookies          |
-| [`dms-frontend`](https://github.com/AntelopeJS/dms-frontend)     | The `ajs dms` CLI, the Vue renderer and the SDK every frontend module builds on          |
+| Module                                                                   | What it adds                                                                             |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| [`dms-assistant`](https://github.com/AntelopeJS/dms-assistant)           | An assistant chat in the dashboard and its onboarding, on your own Claude Code or Codex  |
+| [`dms-database`](https://github.com/AntelopeJS/dms-database)             | Schemas, relation diagrams, a data browser and a query console                           |
+| [`dms-api`](https://github.com/AntelopeJS/dms-api)                       | API health, request logs, per-route statistics and a request tester                      |
+| [`dms-automation`](https://github.com/AntelopeJS/dms-automation)         | Node-graph automations on schedules, webhooks and DMS events, with a trace for every run |
+| [`dms-mailing`](https://github.com/AntelopeJS/dms-mailing)               | E-mail templates in a block editor, versions, a send log and delivery metrics            |
+| [`dms-lang`](https://github.com/AntelopeJS/dms-lang)                     | Translation coverage, a translation matrix and a translation queue                       |
+| [`dms-media`](https://github.com/AntelopeJS/dms-media)                   | A media library with folders, per-folder permissions, image sizes and light editing      |
+| [`dms-saas`](https://github.com/AntelopeJS/dms-saas)                     | Self-service sign-up, plans that gate features, and Stripe billing                       |
+| [`dms-marketing`](https://github.com/AntelopeJS/dms-marketing)           | Traffic, conversion funnels with A/B splits and click heatmaps, without cookies          |
+| [`dms-antelope-cloud`](https://github.com/AntelopeJS/dms-antelope-cloud) | Publishes a project to Antelope Cloud                                                    |
+| [`dms-frontend`](https://github.com/AntelopeJS/dms-frontend)             | The `ajs dms` CLI, the Vue renderer and the SDK every frontend module builds on          |
 
 <!-- antelopejs-dms-modules:end -->
 

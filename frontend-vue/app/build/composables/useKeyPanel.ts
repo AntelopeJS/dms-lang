@@ -1,3 +1,4 @@
+import { ownValue } from '../../utils/ownValue.ts'
 import type { Ref } from 'vue'
 import { useDmsRouter, useDmsState } from '#dms/frontend-module'
 import type { DrawerRowHeader } from '#dms-ui/app/composables/containers/types'
@@ -142,8 +143,10 @@ function seed(
 }
 
 function dropSeed(context: PanelContext, key: string) {
-  const { [key]: dropped, ...rest } = context.seeds.value
-  if (dropped) context.seeds.value = rest
+  if (!ownValue(context.seeds.value, key)) return
+  context.seeds.value = Object.fromEntries(
+    Object.entries(context.seeds.value).filter(([seed]) => seed !== key),
+  )
 }
 
 function propsFor(context: PanelContext, request: PanelRequest) {
@@ -157,7 +160,7 @@ function propsFor(context: PanelContext, request: PanelRequest) {
     editable: options.editable(),
     manageKeys: options.manageKeys(),
     canOverride: options.canOverride(),
-    seed: context.seeds.value[request.key],
+    seed: ownValue(context.seeds.value, request.key),
     focusLocale: request.focusLocale,
     initialDrafts: request.initialDrafts,
     onNavigate: (key: string) => onNavigate(context, key),
@@ -252,7 +255,8 @@ function onClosed(context: PanelContext) {
 
 function isOpenable(context: PanelContext, key: string): boolean {
   const { options } = context
-  if (context.seeds.value[key] || options.isKnown?.(key) !== false) return true
+  if (ownValue(context.seeds.value, key) || options.isKnown?.(key) !== false)
+    return true
   options.onUnknown?.(key)
   return false
 }

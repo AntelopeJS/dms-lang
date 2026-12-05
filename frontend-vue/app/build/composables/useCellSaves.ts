@@ -1,3 +1,4 @@
+import { ownValue } from '../../utils/ownValue.ts'
 import type { Ref } from 'vue'
 import { useDmsState } from '#dms/frontend-module'
 import type { FlatTranslationRow } from '../../types/lang'
@@ -96,10 +97,11 @@ function failureExpected(
   outcome: KeyWriteFailed,
 ): ExpectedText {
   const { current, kind } = outcome.failure
-  const isOverwritable = kind === 'conflict' && address.code in current
+  const isOverwritable =
+    kind === 'conflict' && Object.hasOwn(current, address.code)
   return isOverwritable
     ? savedText(current[address.code])
-    : outcome.expected[address.code]
+    : ownValue(outcome.expected, address.code)
 }
 
 function recordFailure(
@@ -209,7 +211,10 @@ function useCellView(
       store.failures.value[idOfCell(address)],
     isPending(address: CellAddress): boolean {
       const id = idOfCell(address)
-      return id in store.pending.value || id in store.failures.value
+      return (
+        Object.hasOwn(store.pending.value, id) ||
+        Object.hasOwn(store.failures.value, id)
+      )
     },
     /** A text of the row that could not be saved: the row is not done. */
     hasRowFailure: (workspace: string, key: string): boolean =>
@@ -232,7 +237,7 @@ function useCellStarts(
     const typed = store.pending.value[id]
     if (typed !== undefined) return storedText(typed)
     const row = rowOf(address)
-    return row ? savedText(row.values[address.code]) : undefined
+    return row ? savedText(ownValue(row.values, address.code)) : undefined
   }
 
   function take(address: CellAddress): ExpectedText {
@@ -252,8 +257,9 @@ function changedElsewhere(
   row: FlatTranslationRow | undefined,
 ): string | undefined {
   const id = idOfCell(address)
-  if (!starts.has(id) || id in store.pending.value || !row) return undefined
-  const current = savedText(row.values[address.code])
+  if (!starts.has(id) || Object.hasOwn(store.pending.value, id) || !row)
+    return undefined
+  const current = savedText(ownValue(row.values, address.code))
   return current === starts.of(id) ? undefined : (current ?? '')
 }
 

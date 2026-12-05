@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ownValue } from '../../../utils/ownValue.ts'
 import { useI18nWorkspaces } from '../../../composables/translation/useI18nWorkspaces'
 import { useLangFormat } from '../../../composables/translation/useLangFormat'
 import { useLangLinks } from '../../../composables/translation/useLangLinks'
@@ -56,7 +57,7 @@ function draftCountOf(code: string): number {
 
 function languageStatus(code: string): string {
   if (code === baseLocale.value) return t('dms_lang.common.base')
-  const missing = flat.value.localeMissing[code] ?? 0
+  const missing = ownValue(flat.value.localeMissing, code) ?? 0
   const status = countLabel('dms_lang.queue.language_missing', missing)
   const count = draftCountOf(code)
   if (!count) return status

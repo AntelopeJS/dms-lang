@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ownValue } from '../../../utils/ownValue.ts'
 import { useLangFormat } from '../../../composables/translation/useLangFormat'
 import { useLangLinks } from '../../../composables/translation/useLangLinks'
 import { useWorkspaceFlat } from '../../../composables/translation/useWorkspaceFlat'
@@ -31,7 +32,7 @@ const { session, languageName, nameOf } = useQueue()
 const { mode, namespace, counts, missingTotal, queue, otherLanguages } = session
 
 function missingOf(code: string): number {
-  return flat.value.localeMissing[code] ?? 0
+  return ownValue(flat.value.localeMissing, code) ?? 0
 }
 
 const missingElsewhere = computed(

@@ -1,3 +1,4 @@
+import { ownValue } from '../../utils/ownValue.ts'
 import type { ComputedRef, Ref } from 'vue'
 import type { FlatTranslationRow } from '../../types/lang'
 import type { QueueSession } from '../../composables/translation/useQueueSession'
@@ -257,7 +258,7 @@ function saveActions(context: QueueSaveContext) {
     overwrite: () => {
       const row = current()
       if (!row) return
-      session.drafts.rebase(row.key, row.values[session.locale.value])
+      session.drafts.rebase(row.key, ownValue(row.values, session.locale.value))
       void save(context, true)
     },
     markReviewed: () => markReviewed(context),

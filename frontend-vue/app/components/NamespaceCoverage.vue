@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ownValue } from '../utils/ownValue.ts'
 import { useFirstRun } from '../composables/translation/useFirstRun'
 import { LANG_API } from '../composables/translation/useI18nWorkspaces'
 import { useLangFormat } from '../composables/translation/useLangFormat'
@@ -51,15 +52,18 @@ const hiddenNamespaces = computed(
 
 const neediest = computed(() => targets.value[0] ?? '')
 const neediestMissing = computed(
-  () => data.value?.localeMissing[neediest.value] ?? 0,
+  () => ownValue(data.value?.localeMissing, neediest.value) ?? 0,
 )
 
 function shownCoverage(entry: NamespaceRow, code: string): number {
-  return coveragePercent(entry.keys - (entry.missing[code] ?? 0), entry.keys)
+  return coveragePercent(
+    entry.keys - (ownValue(entry.missing, code) ?? 0),
+    entry.keys,
+  )
 }
 
 function cellLink(entry: NamespaceRow, code: string): string {
-  if (!entry.missing[code]) {
+  if (!ownValue(entry.missing, code)) {
     return links.translations({ namespace: entry.namespace })
   }
   return links.translations({
@@ -70,7 +74,7 @@ function cellLink(entry: NamespaceRow, code: string): string {
 }
 
 function cellLabel(entry: NamespaceRow, code: string): string {
-  const missing = entry.missing[code] ?? 0
+  const missing = ownValue(entry.missing, code) ?? 0
   const params = {
     namespace: entry.namespace,
     name: nameAmong(code, targets.value),
@@ -148,7 +152,7 @@ usePageHeaderActions(() => [
 
     <div
       v-else
-      class="overflow-x-auto px-4 pb-4 pt-3"
+      class="overflow-x-auto px-4 pt-3 pb-4"
     >
       <div
         class="grid items-center gap-1.5"
@@ -183,7 +187,7 @@ usePageHeaderActions(() => [
             v-for="code in locales"
             :key="code"
             :to="cellLink(entry, code)"
-            class="grid h-8 place-items-center rounded-md font-mono text-xs font-semibold ring-1 ring-inset transition-opacity hover:opacity-80"
+            class="grid h-8 place-items-center rounded-md font-mono text-xs font-semibold ring-1 transition-opacity ring-inset hover:opacity-80"
             :class="HEAT_CLASSES[coverageTone(shownCoverage(entry, code))]"
             :title="cellLabel(entry, code)"
             :aria-label="cellLabel(entry, code)"

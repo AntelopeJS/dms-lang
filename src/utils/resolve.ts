@@ -1,3 +1,4 @@
+import { ownValue } from "./own-value";
 import { createMemo, filesStamp } from "./cache";
 import { modulesBaseLocale, projectBaseLocale } from "./catalog";
 import { coveragePercent } from "./coverage";
@@ -62,7 +63,12 @@ interface FlatContext {
 
 /** The keys of a workspace: the union of its language files, the base language first. */
 function keysOf(context: FlatContext): JsonObject {
-  const { [context.defaultLocale]: base, ...others } = context.presence;
+  const base = ownValue(context.presence, context.defaultLocale);
+  const others = Object.fromEntries(
+    Object.entries(context.presence).filter(
+      ([locale]) => locale !== context.defaultLocale,
+    ),
+  );
   return deepMerge(base ?? {}, unionKeys(others));
 }
 
@@ -144,12 +150,21 @@ function addOverrides(row: FlatRow, context: FlatContext): void {
   if (row.overridden) row.overrides = overrides;
 }
 
+function own<T>(
+  table: Record<string, T> | undefined,
+  key: string,
+): T | undefined {
+  return table !== undefined && Object.hasOwn(table, key)
+    ? table[key]
+    : undefined;
+}
+
 function issueLocales(context: FlatContext, row: FlatRow): string[] {
-  const base = row.values[context.defaultLocale];
+  const base = own(row.values, context.defaultLocale);
   return context.locales.filter((locale) =>
     hasMessageIssue(
       locale === context.defaultLocale ? "" : base,
-      row.values[locale],
+      own(row.values, locale),
     ),
   );
 }
@@ -188,7 +203,9 @@ export function needsReview(row: FlatRow, locale: string): boolean {
 }
 
 export function isRowMissing(row: FlatRow, locale: string): boolean {
-  return isMissing(row.values[locale]) && isMissing(row.inherited?.[locale]);
+  return (
+    isMissing(own(row.values, locale)) && isMissing(own(row.inherited, locale))
+  );
 }
 
 function countMissing(rows: FlatRow[], locale: string): number {

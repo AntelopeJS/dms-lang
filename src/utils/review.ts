@@ -1,3 +1,4 @@
+import { ownValue } from "./own-value";
 import { createHash } from "node:crypto";
 import type { KeyChange, KeyStore } from "./keys";
 import { getValueAtPath, isMissing, type LocaleMessages } from "./tree";
@@ -20,7 +21,7 @@ function baseText(
   base: string,
   path: string,
 ): string | undefined {
-  const value = getValueAtPath(messages[base], path);
+  const value = getValueAtPath(ownValue(messages, base), path);
   return isString(value) && !isMissing(value) ? value : undefined;
 }
 
@@ -41,7 +42,7 @@ function recordTexts(
 
 function moveKey(sources: TranslationSources, change: KeyChange): void {
   for (const records of Object.values(sources)) {
-    const hash = records[change.path];
+    const hash = ownValue(records, change.path);
     delete records[change.path];
     if (change.newPath !== undefined && hash !== undefined)
       records[change.newPath] = hash;
@@ -80,7 +81,7 @@ export function outdatedLocales(
   const current = fingerprint(source);
   return Object.entries(sources)
     .filter(([locale, records]) => {
-      const recorded = records[path];
+      const recorded = ownValue(records, path);
       return (
         recorded !== undefined &&
         recorded !== current &&

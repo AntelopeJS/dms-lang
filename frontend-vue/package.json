@@ -5,7 +5,7 @@
   "type": "module",
   "main": "./dms.frontend.ts",
   "license": "Apache-2.0",
-  "packageManager": "pnpm@10.6.5",
+  "packageManager": "pnpm@10.34.9",
   "engines": {
     "@antelopejs/dms-frontend": ">=0.11.4 <0.12.0"
   },
@@ -19,21 +19,21 @@
     "lint:fix": "eslint . --fix"
   },
   "devDependencies": {
-    "@antelopejs/core": "~1.24.7",
-    "@antelopejs/dms": ">=0.23.0 <0.24.0",
-    "@antelopejs/dms-frontend": ">=0.11.8 <0.12.0",
-    "@antelopejs/tooling-configs": ">=0.10.0 <0.11.0",
+    "@antelopejs/core": "~1.25.0",
+    "@antelopejs/dms": "~0.25.7",
+    "@antelopejs/dms-frontend": "~0.11.16",
+    "@antelopejs/tooling-configs": "~0.10.21",
     "@nuxt/eslint-config": "^1.17.0",
-    "@vueuse/core": "^14.4.0",
-    "eslint": "^9",
+    "@vueuse/core": "^15.0.0",
+    "eslint": "^10.0.0",
     "globals": "^15",
     "prettier": "^3.5.3",
-    "prettier-plugin-tailwindcss": "^0.6.11",
+    "prettier-plugin-tailwindcss": "^0.8.0",
     "typescript": "^6.0.3",
     "vue": "^3.5.0"
   },
   "peerDependencies": {
-    "@nuxt/ui": "4.10.0",
+    "@nuxt/ui": "4.13.1",
     "@vueuse/core": "^14.4.0",
     "vue": "^3.5.0"
   },

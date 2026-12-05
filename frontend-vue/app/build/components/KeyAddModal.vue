@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ownValue } from '../../utils/ownValue.ts'
 import { useI18nWorkspaces } from '../../composables/translation/useI18nWorkspaces'
 import { useLocaleNames } from '../../composables/translation/useLocaleNames'
 import { useMutationToast } from '../../composables/translation/useMutationToast'
@@ -159,11 +160,11 @@ function conflictText(
 }
 
 function moduleTextOf(code: string): string {
-  return stringValue(moduleRow.value?.values[code])
+  return stringValue(ownValue(moduleRow.value?.values, code))
 }
 
 function valueOf(code: string): string {
-  return values.value[code] ?? moduleTextOf(code)
+  return ownValue(values.value, code) ?? moduleTextOf(code)
 }
 
 function setValue(code: string, value: string) {

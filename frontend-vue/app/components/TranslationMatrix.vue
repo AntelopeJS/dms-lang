@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ownValue } from '../utils/ownValue.ts'
 import {
   DEFAULT_WORKSPACE,
   useI18nWorkspaces,
@@ -194,7 +195,10 @@ function pin(key: string) {
 
 function rowValue(row: FlatTranslationRow | undefined, code: string): string {
   return row
-    ? saves.shownValue(at(row.key, code), stringValue(row.values[code]))
+    ? saves.shownValue(
+        at(row.key, code),
+        stringValue(ownValue(row.values, code)),
+      )
     : ''
 }
 
@@ -264,7 +268,7 @@ async function overrideKey(row: FlatTranslationRow) {
 
 function inheritedOf(row: FlatTranslationRow, code: string) {
   if (!isDefault.value || !row.inherited) return undefined
-  return stringValue(row.inherited[code]) || undefined
+  return stringValue(ownValue(row.inherited, code)) || undefined
 }
 
 function cellProps(row: FlatTranslationRow, column: LanguageCoverage) {
@@ -463,7 +467,7 @@ onBeforeUnmount(() => {
         v-for="group in view.rendered.value"
         :key="group.namespace"
       >
-        <div class="border-default bg-(--dms-bg-muted) border-b px-4 py-2">
+        <div class="border-default border-b bg-(--dms-bg-muted) px-4 py-2">
           <MatrixGroupHeader
             :namespace="group.namespace"
             :keys="group.keys"
@@ -539,10 +543,10 @@ onBeforeUnmount(() => {
             :class="todoLanguage ? 'w-[28rem]' : 'w-60'"
           />
         </colgroup>
-        <thead class="bg-(--dms-surface-card) sticky top-0 z-20">
+        <thead class="sticky top-0 z-20 bg-(--dms-surface-card)">
           <tr>
             <th
-              class="border-default bg-(--dms-surface-card) sticky left-0 z-10 border-b border-r px-4 py-2.5 text-left shadow-[4px_0_6px_-4px_rgb(0_0_0/0.25)]"
+              class="border-default sticky left-0 z-10 border-r border-b bg-(--dms-surface-card) px-4 py-2.5 text-left shadow-[4px_0_6px_-4px_rgb(0_0_0/0.25)]"
             >
               <DmsEyebrowLabel
                 :label="$t('dms_lang.matrix.key')"
@@ -552,7 +556,7 @@ onBeforeUnmount(() => {
             <th
               v-for="column in columns"
               :key="column.code"
-              class="border-default border-b border-l px-3 pb-0 pt-2.5 text-left font-normal"
+              class="border-default border-b border-l px-3 pt-2.5 pb-0 text-left font-normal"
             >
               <MatrixLanguageHeader
                 :column="column"
@@ -569,7 +573,7 @@ onBeforeUnmount(() => {
           <tr>
             <td
               :colspan="columns.length + 1"
-              class="border-default bg-(--dms-bg-muted) border-b py-1.5"
+              class="border-default border-b bg-(--dms-bg-muted) py-1.5"
             >
               <div class="sticky left-0 inline-block px-4">
                 <MatrixGroupHeader
@@ -588,7 +592,7 @@ onBeforeUnmount(() => {
             class="group/row align-top"
           >
             <td
-              class="border-default group-hover/row:bg-elevated/30 bg-(--dms-surface-card) sticky left-0 z-10 border-b border-r px-4 py-2.5 shadow-[4px_0_6px_-4px_rgb(0_0_0/0.25)]"
+              class="border-default group-hover/row:bg-elevated/30 sticky left-0 z-10 border-r border-b bg-(--dms-surface-card) px-4 py-2.5 shadow-[4px_0_6px_-4px_rgb(0_0_0/0.25)]"
             >
               <MatrixKeyCell
                 :row-key="row.key"
