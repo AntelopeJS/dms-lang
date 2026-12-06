@@ -14,9 +14,9 @@ interface Props {
 }
 
 const SIZE_CLASSES: Record<LocaleTileSize, string> = {
-  sm: 'h-[18px] min-w-5 rounded-[5px] text-[9px]',
-  md: 'h-7 min-w-7 rounded-[7px] text-[10.5px]',
-  lg: 'h-10 min-w-10 rounded-[10px] text-[13px]',
+  sm: 'h-4.5 min-w-5 rounded-sm text-3xs',
+  md: 'h-7 min-w-7 rounded-md text-2xs',
+  lg: 'h-10 min-w-10 rounded-lg text-md',
 }
 const WIDE_PADDING: Record<LocaleTileSize, string> = {
   sm: 'px-1',
@@ -38,7 +38,7 @@ const letters = computed(() => tileOf(props.code, props.siblings))
 
 <template>
   <span
-    class="inline-grid shrink-0 place-items-center font-mono font-bold tracking-[0.04em]"
+    class="inline-grid shrink-0 place-items-center font-mono font-bold tracking-wider"
     :class="[
       SIZE_CLASSES[props.size],
       letters.length > SHORT_TILE_LENGTH ? WIDE_PADDING[props.size] : '',

@@ -309,14 +309,29 @@ void test("J and K are the DMS row header's, not the panel's own", async () => {
   assert.deepEqual(listened, []);
 });
 
+/**
+ * Nuxt UI's form field as far as the panel uses it: its label slot, then the
+ * field it labels. Nuxt UI points the label at the field's `id`.
+ */
+const FormField = vue.defineComponent({
+  setup:
+    (_props, { slots }) =>
+    () =>
+      vue.h("UFormField", [
+        vue.h("span", { "data-form-label": "" }, slots.label?.()),
+        slots.default?.(),
+      ]),
+});
+
 /** The server render of the panel's body showing `KEYS[1]`, and the headers it reported. */
 async function renderBody() {
   /** @type {Header[]} */
   const headers = [];
   const render = await serverRender(
     () => {
-      vue.getCurrentInstance().appContext.config.globalProperties.$t =
-        translate;
+      const { appContext } = vue.getCurrentInstance();
+      appContext.config.globalProperties.$t = translate;
+      appContext.app.component("UFormField", FormField);
       useWorkspaceFlatSync();
       return () =>
         vue.h(KeyEditorDrawer, {
@@ -335,12 +350,29 @@ async function renderBody() {
 
 void test("every language field of the key panel is labelled by its name", async () => {
   const { html } = await renderBody();
-  const labels = [...html.matchAll(/<label for="([^"]+)"/g)].map((m) => m[1]);
-  const fields = [...html.matchAll(/<UTextarea id="([^"]+)"/g)].map(
-    (m) => m[1],
+  const fields = [
+    ...html.matchAll(
+      /<UFormField><span data-form-label>(.*?)<\/span>(?:<!--\[-->)?<UTextarea id="([^"]+)"/gs,
+    ),
+  ].map((m) => ({
+    label: m[1]
+      .replaceAll(/<[^>]*>/g, " ")
+      .trim()
+      .split(/\s+/),
+    id: m[2],
+  }));
+  assert.equal(
+    new Set(fields.map(({ id }) => id)).size,
+    2,
+    "one field per language",
   );
-  assert.equal(new Set(labels).size, 2, "one label per language");
-  assert.deepEqual(labels, fields);
+  assert.deepEqual(
+    fields.map(({ label }) => label),
+    [
+      ["EN", "English", "en"],
+      ["FR", "Français", "fr"],
+    ],
+  );
 });
 
 void test("the key panel's body hands the DMS row header the key's place among the keys", async () => {
