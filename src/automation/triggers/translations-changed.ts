@@ -114,10 +114,8 @@ export const translationsChangedTrigger: TriggerType<
   async activate(config, emit) {
     const stop = changeChannel.subscribe((change) => {
       if (!matches(config, change)) return;
-      const subject =
-        change.keys.length === 1 ? (change.keys[0] ?? "") : change.operation;
-      if (!admits(ID, change, config.includeAutomationWrites, subject)) return;
-      emit(payloadOf(change));
+      if (!admits(change, config.includeAutomationWrites)) return;
+      emit(payloadOf(change), change.procedureOrigin);
     });
     return { stop };
   },

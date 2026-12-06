@@ -82,9 +82,8 @@ export const baseTextChangedTrigger: TriggerType<
       const workspace = watchedWorkspace(config.workspace);
       if (workspace !== "" && workspace !== event.change.workspace) return;
       if (!matchesPrefix(event.key, config.keyPrefix ?? "")) return;
-      if (!admits(ID, event.change, config.includeAutomationWrites, event.key))
-        return;
-      emit(payloadOf(event));
+      if (!admits(event.change, config.includeAutomationWrites)) return;
+      emit(payloadOf(event), event.change.procedureOrigin);
     });
     return { stop };
   },

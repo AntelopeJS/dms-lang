@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { internal } from "@antelopejs/interface-dms-automation";
 import type {
   ActionType,
   ExecutionCtx,
   JsonObject,
   JsonValue,
+  ProcedureOrigin,
   TriggerType,
 } from "@antelopejs/interface-dms-automation";
 import { getTranslationConfig, setTranslationConfig } from "../../utils/config";
@@ -38,7 +40,11 @@ export async function step(
     if (!action.dryRun) throw new Error(`${action.id} has no dry run`);
     return action.dryRun(input, stepCtx(true));
   }
-  return action.execute(input, stepCtx());
+  const ctx = stepCtx();
+  return internal.RunAsProcedureOrigin(
+    { procedureId: ctx.procedureId, runId: ctx.runId, chain: [] },
+    () => action.execute(input, ctx),
+  );
 }
 
 /** The message `work` fails with, or `"no failure"` when it succeeds. */
@@ -54,6 +60,8 @@ export async function failureOf(work: Promise<unknown>): Promise<string> {
 /** What an armed trigger received, its handle, and how to disarm it. */
 export interface Capture<TPayload, THandle> {
   received: TPayload[];
+  /** The origin each payload was emitted with, in the order of `received`. */
+  origins: (ProcedureOrigin | undefined)[];
   handle: THandle;
   stop: () => Promise<void>;
 }
@@ -64,10 +72,12 @@ export async function capture<TConfig, TPayload extends JsonValue, THandle>(
   config: TConfig,
 ): Promise<Capture<TPayload, THandle>> {
   const received: TPayload[] = [];
-  const handle = await trigger.activate(config, (payload) => {
+  const origins: (ProcedureOrigin | undefined)[] = [];
+  const handle = await trigger.activate(config, (payload, origin) => {
     received.push(payload);
+    origins.push(origin);
   });
-  return { received, handle, stop: () => trigger.deactivate(handle) };
+  return { received, origins, handle, stop: () => trigger.deactivate(handle) };
 }
 
 /** Runs `work` with Lang editing switched to `editable`, then switches it back. */

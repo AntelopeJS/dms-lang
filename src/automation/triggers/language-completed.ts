@@ -83,7 +83,7 @@ export const languageCompletedTrigger: TriggerType<
       const locale = config.locale?.trim() ?? "";
       if (locale !== "" && findLocale([event.locale], locale) === undefined)
         return;
-      emit(payloadOf(event));
+      emit(payloadOf(event), event.change.procedureOrigin);
     });
     return { stop };
   },
