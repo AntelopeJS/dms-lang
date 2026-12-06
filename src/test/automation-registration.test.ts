@@ -1,7 +1,6 @@
 import { internal } from "@antelopejs/interface-dms-automation";
 import { expect } from "chai";
 import {
-  isMissingAutomationInterface,
   LANG_ACTIONS,
   LANG_DATA_NODES,
   LANG_READ_ACTIONS,
@@ -10,6 +9,7 @@ import {
   registerAutomationNodes,
   unregisterAutomationNodes,
 } from "../automation";
+import { isMissingAutomationInterface } from "../automation/interface";
 import { localeTextKeys } from "./helpers/files";
 
 /** The `$dms_lang.*` texts a value names, keys without the `$`. */
