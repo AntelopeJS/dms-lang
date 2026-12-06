@@ -348,15 +348,16 @@ describe("[integration] lang.base-text-changed and lang.language-completed", fun
       });
       await lang("DELETE", "/key", { workspace: "done", path: "c" });
       expect(
-        watch.received.map((event) => [
+        watch.received.map((event, index) => [
           event.locale,
           event.operation,
           event.origin,
+          watch.origins[index]?.procedureId,
         ]),
       ).to.deep.equal([
-        ["fr", "key-updated", "automation"],
-        ["de", "language-imported", "automation"],
-        ["de", "key-deleted", "user"],
+        ["fr", "key-updated", "automation", PROCEDURE_ID],
+        ["de", "language-imported", "automation", PROCEDURE_ID],
+        ["de", "key-deleted", "user", undefined],
       ]);
       expect(watch.received[0]?.originProcedureId).to.equal(PROCEDURE_ID);
       expect(watch.received[0]?.deliveryId).to.match(/:fr$/);
