@@ -7,7 +7,6 @@ import { addLanguageAction } from "../automation/actions/add-language";
 import { createWorkspaceAction } from "../automation/actions/create-workspace";
 import { importLanguageAction } from "../automation/actions/import-language";
 import { setTranslationAction } from "../automation/actions/set-translation";
-import { automationLoopGuard } from "../automation/loop-guard";
 import { baseTextChangedTrigger } from "../automation/triggers/base-text-changed";
 import { coverageBelowTrigger } from "../automation/triggers/coverage-below";
 import { languageCompletedTrigger } from "../automation/triggers/language-completed";
@@ -16,17 +15,22 @@ import { translationsChangedTrigger } from "../automation/triggers/translations-
 import { countsBeforeWrite } from "../services/writer";
 import { lang } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
-import { capture, failureOf, step, withEditable } from "./helpers/automation";
+import {
+  capture,
+  failureOf,
+  PROCEDURE_ID,
+  step,
+  withEditable,
+} from "./helpers/automation";
 import { useProjectFiles } from "./helpers/project";
 
 const TIMEOUT_MS = 30_000;
 
-describe("[integration] trigger cases: the circuit breaker and lang.base-text-changed", function () {
+describe("[integration] trigger cases: the procedure origin and lang.base-text-changed", function () {
   this.timeout(TIMEOUT_MS);
   useWorkspaceStorage(true);
-  beforeEach(() => automationLoopGuard.reset());
 
-  it("breaker-per-write: two procedures listening each receive the first five procedure writes of one key, whatever their order", async () => {
+  it("origin-per-write: two procedures listening each receive every procedure write of one key with the run that made it", async () => {
     await seed("pair", { locales: ["en", "fr"], keys: { k: { en: "K" } } });
     const first = await capture(translationsChangedTrigger, {
       includeAutomationWrites: true,
@@ -43,8 +47,12 @@ describe("[integration] trigger cases: the circuit breaker and lang.base-text-ch
           text: `K${index}`,
         });
       expect([first.received.length, second.received.length]).to.deep.equal([
-        5, 5,
+        6, 6,
       ]);
+      expect(first.origins).to.deep.equal(second.origins);
+      expect(
+        first.origins.every((origin) => origin?.procedureId === PROCEDURE_ID),
+      ).to.equal(true);
       expect(first.received.map((event) => event.deliveryId)).to.deep.equal(
         second.received.map((event) => event.deliveryId),
       );
