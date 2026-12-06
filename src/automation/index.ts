@@ -27,21 +27,13 @@ import { checkMessageData } from "./data/check-message";
 import { formatMessageData } from "./data/format-message";
 import { languageNameData } from "./data/language-name";
 import { clearLangChannels } from "./events";
+import { type AutomationInterface, getAutomationInterface } from "./interface";
 import { AutomationRegistrationLifecycle } from "./registration-lifecycle";
 import { baseTextChangedTrigger } from "./triggers/base-text-changed";
 import { coverageBelowTrigger } from "./triggers/coverage-below";
 import { languageCompletedTrigger } from "./triggers/language-completed";
 import { moduleTextsChangedTrigger } from "./triggers/module-texts-changed";
 import { translationsChangedTrigger } from "./triggers/translations-changed";
-
-const AUTOMATION_INTERFACE_PACKAGE = "@antelopejs/interface-dms-automation";
-
-type AutomationInterface =
-  typeof import("@antelopejs/interface-dms-automation");
-
-interface ModuleLoadError extends Error {
-  code?: string;
-}
 
 export const LANG_TRIGGERS = [
   translationsChangedTrigger,
@@ -90,37 +82,7 @@ export const LANG_DATA_NODES = [
   languageNameData,
 ];
 
-let automationInterfacePromise: Promise<AutomationInterface | undefined>;
 const automationLifecycle = new AutomationRegistrationLifecycle();
-
-/** Whether a load error says the optional automation interface package is not installed, and nothing else. */
-export function isMissingAutomationInterface(error: ModuleLoadError): boolean {
-  const firstLine = error.message.split("\n", 1)[0] ?? "";
-  return (
-    ["MODULE_NOT_FOUND", "ERR_MODULE_NOT_FOUND"].includes(error.code ?? "") &&
-    (firstLine === `Cannot find module '${AUTOMATION_INTERFACE_PACKAGE}'` ||
-      firstLine.startsWith(
-        `Cannot find package '${AUTOMATION_INTERFACE_PACKAGE}' imported from `,
-      ))
-  );
-}
-
-async function loadAutomationInterface(): Promise<
-  AutomationInterface | undefined
-> {
-  try {
-    return await import("@antelopejs/interface-dms-automation");
-  } catch (error) {
-    if (error instanceof Error && isMissingAutomationInterface(error))
-      return undefined;
-    throw error;
-  }
-}
-
-function getAutomationInterface(): Promise<AutomationInterface | undefined> {
-  automationInterfacePromise ??= loadAutomationInterface();
-  return automationInterfacePromise;
-}
 
 function collectErrors(operations: (() => void)[]): unknown[] {
   const errors: unknown[] = [];

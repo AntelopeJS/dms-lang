@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { internal } from "@antelopejs/interface-dms-automation";
 import { AddFrontendModule } from "@antelopejs/interface-dms/page";
 import { expect } from "chai";
 import { addLanguageAction } from "../automation/actions/add-language";
@@ -124,6 +125,10 @@ describe("[integration] trigger cases: the procedure origin and lang.base-text-c
         ).to.match(/\(read_only\)$/);
       });
       expect(all.received).to.have.length(2);
+      expect(all.origins.map((origin) => origin?.procedureId)).to.deep.equal([
+        undefined,
+        PROCEDURE_ID,
+      ]);
     } finally {
       await users.stop();
       await all.stop();
@@ -260,6 +265,59 @@ describe("[integration] trigger cases: pollers", function () {
       });
     } finally {
       await prefixed.stop();
+    }
+  });
+});
+
+describe("[integration] trigger cases: lang.module-texts-changed origin", function () {
+  this.timeout(TIMEOUT_MS);
+  useWorkspaceStorage(true);
+  let directory = "";
+  before(() => {
+    directory = mkdtempSync(join(tmpdir(), "dms-lang-module-origin-"));
+  });
+  after(() => rmSync(directory, { recursive: true, force: true }));
+
+  it("module-origin: a module a procedure step registers starts a run caused by that step, even when a later change re-arms the window; the next window starts uncaused", async () => {
+    const watch = await capture(moduleTextsChangedTrigger, {
+      intervalSeconds: 0,
+    });
+    const register = (name: string) =>
+      AddFrontendModule({
+        name,
+        sourcePath: directory,
+        renderer: { name: "vue", version: "3" },
+        priority: 10,
+      });
+    const settled = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      watch.handle.settle();
+    };
+    const origin = {
+      procedureId: PROCEDURE_ID,
+      runId: "run-module",
+      chain: [],
+    };
+    try {
+      watch.handle.settle();
+      await internal.RunAsProcedureOrigin(origin, () =>
+        register("dms-lang-test-by-step"),
+      );
+      await register("dms-lang-test-after-step");
+      await settled();
+      await register("dms-lang-test-no-step");
+      await settled();
+      expect(watch.received).to.have.length(2);
+      expect(watch.received[0]?.modulesAdded).to.have.members([
+        "dms-lang-test-by-step",
+        "dms-lang-test-after-step",
+      ]);
+      expect(watch.received[1]?.modulesAdded).to.deep.equal([
+        "dms-lang-test-no-step",
+      ]);
+      expect(watch.origins).to.deep.equal([origin, undefined]);
+    } finally {
+      await watch.stop();
     }
   });
 });

@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { GetProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import type { User } from "@antelopejs/interface-dms/auth/db";
 import {
   baseTextChannel,
@@ -9,6 +8,7 @@ import {
   type LangChange,
   type LangOperation,
 } from "../automation/events";
+import { currentProcedureOrigin } from "../automation/interface";
 import { announce } from "../utils/announce";
 import type { BaseTextChange } from "../utils/keys";
 import {
@@ -107,7 +107,7 @@ export function recordChange(
   before?: FlatCounts,
 ): LangChange {
   const kind = workspaceKind(workspace) === "default" ? "default" : "added";
-  const procedureOrigin = GetProcedureOrigin();
+  const procedureOrigin = currentProcedureOrigin();
   const change: LangChange = {
     writeId: randomUUID(),
     workspace,
