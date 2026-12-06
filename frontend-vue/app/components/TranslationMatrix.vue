@@ -549,7 +549,7 @@ onBeforeUnmount(() => {
               v-for="column in columns"
               :key="column.code"
               class="border-default sticky top-0 z-20 border-b border-l bg-(--dms-surface-card) px-3 pt-2.5 pb-0"
-              :class="todoLanguage ? 'w-[28rem]' : 'w-60'"
+              :class="todoLanguage ? 'w-112' : 'w-60'"
             >
               <div
                 class="font-sans text-sm font-normal tracking-normal normal-case"

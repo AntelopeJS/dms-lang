@@ -14,7 +14,7 @@ interface Props {
 }
 
 const SIZE_CLASSES: Record<LocaleTileSize, string> = {
-  sm: 'h-[18px] min-w-5 rounded-sm text-3xs',
+  sm: 'h-4.5 min-w-5 rounded-sm text-3xs',
   md: 'h-7 min-w-7 rounded-md text-2xs',
   lg: 'h-10 min-w-10 rounded-lg text-md',
 }
