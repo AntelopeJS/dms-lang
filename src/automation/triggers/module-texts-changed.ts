@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
-import type { TriggerType } from "@antelopejs/interface-dms-automation";
+import type {
+  ProcedureOrigin,
+  TriggerType,
+} from "@antelopejs/interface-dms-automation";
 import { Logging } from "@antelopejs/interface-core/logging";
 import {
   frontendModuleNames,
@@ -9,6 +12,7 @@ import {
 import { resolveFlat } from "../../utils/resolve";
 import { MODULES_WORKSPACE } from "../../utils/workspaces";
 import { KEY_PREFIX_PORT, matchesPrefix } from "../fields";
+import { currentProcedureOrigin } from "../interface";
 import { nodeTexts, objectSchema } from "../support";
 import { capped, MAX_PAYLOAD_KEYS } from "./shared";
 
@@ -135,7 +139,9 @@ const STRING_LIST = {
  * reports, and a stat-only poll of their files. After a change, it waits
  * until nothing changed for 5 s (startup registers modules in a burst), then
  * diffs the modules catalog against its baseline. The first settled state
- * is the baseline and fires nothing.
+ * is the baseline and fires nothing. A run whose step changed the module
+ * list during the window causes the run it starts, the latest such run when
+ * several did.
  */
 export const moduleTextsChangedTrigger: TriggerType<
   ModuleTextsChangedConfig,
@@ -191,14 +197,17 @@ export const moduleTextsChangedTrigger: TriggerType<
     let lastStamp = "";
     let stopped = false;
     let settleTimer: NodeJS.Timeout | undefined;
+    let windowOrigin: ProcedureOrigin | undefined;
     const settle = () => {
       if (stopped) return;
+      const origin = windowOrigin;
+      windowOrigin = undefined;
       try {
         const current = snapshot();
         lastStamp = current.stamp;
         if (baseline !== undefined && baseline.stamp !== current.stamp) {
           const payload = diffOf(baseline, current, prefix);
-          if (payload) emit(payload);
+          if (payload) emit(payload, origin);
         }
         baseline = current;
       } catch (error) {
@@ -210,7 +219,10 @@ export const moduleTextsChangedTrigger: TriggerType<
       clearTimeout(settleTimer);
       settleTimer = setTimeout(settle, SETTLE_MS);
     };
-    const unsubscribe = onRegistryChanged(schedule);
+    const unsubscribe = onRegistryChanged(() => {
+      windowOrigin = currentProcedureOrigin() ?? windowOrigin;
+      schedule();
+    });
     const seconds = config.intervalSeconds ?? DEFAULT_INTERVAL_SECONDS;
     const pollTimer =
       seconds === 0

@@ -1,13 +1,13 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { internal } from "@antelopejs/interface-dms-automation";
 import { AddFrontendModule } from "@antelopejs/interface-dms/page";
 import { expect } from "chai";
 import { addLanguageAction } from "../automation/actions/add-language";
 import { createWorkspaceAction } from "../automation/actions/create-workspace";
 import { importLanguageAction } from "../automation/actions/import-language";
 import { setTranslationAction } from "../automation/actions/set-translation";
-import { automationLoopGuard } from "../automation/loop-guard";
 import { baseTextChangedTrigger } from "../automation/triggers/base-text-changed";
 import { coverageBelowTrigger } from "../automation/triggers/coverage-below";
 import { languageCompletedTrigger } from "../automation/triggers/language-completed";
@@ -16,17 +16,22 @@ import { translationsChangedTrigger } from "../automation/triggers/translations-
 import { countsBeforeWrite } from "../services/writer";
 import { lang } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
-import { capture, failureOf, step, withEditable } from "./helpers/automation";
+import {
+  capture,
+  failureOf,
+  PROCEDURE_ID,
+  step,
+  withEditable,
+} from "./helpers/automation";
 import { useProjectFiles } from "./helpers/project";
 
 const TIMEOUT_MS = 30_000;
 
-describe("[integration] trigger cases: the circuit breaker and lang.base-text-changed", function () {
+describe("[integration] trigger cases: the procedure origin and lang.base-text-changed", function () {
   this.timeout(TIMEOUT_MS);
   useWorkspaceStorage(true);
-  beforeEach(() => automationLoopGuard.reset());
 
-  it("breaker-per-write: two procedures listening each receive the first five procedure writes of one key, whatever their order", async () => {
+  it("origin-per-write: two procedures listening each receive every procedure write of one key with the run that made it", async () => {
     await seed("pair", { locales: ["en", "fr"], keys: { k: { en: "K" } } });
     const first = await capture(translationsChangedTrigger, {
       includeAutomationWrites: true,
@@ -43,8 +48,12 @@ describe("[integration] trigger cases: the circuit breaker and lang.base-text-ch
           text: `K${index}`,
         });
       expect([first.received.length, second.received.length]).to.deep.equal([
-        5, 5,
+        6, 6,
       ]);
+      expect(first.origins).to.deep.equal(second.origins);
+      expect(
+        first.origins.every((origin) => origin?.procedureId === PROCEDURE_ID),
+      ).to.equal(true);
       expect(first.received.map((event) => event.deliveryId)).to.deep.equal(
         second.received.map((event) => event.deliveryId),
       );
@@ -116,6 +125,10 @@ describe("[integration] trigger cases: the circuit breaker and lang.base-text-ch
         ).to.match(/\(read_only\)$/);
       });
       expect(all.received).to.have.length(2);
+      expect(all.origins.map((origin) => origin?.procedureId)).to.deep.equal([
+        undefined,
+        PROCEDURE_ID,
+      ]);
     } finally {
       await users.stop();
       await all.stop();
@@ -252,6 +265,59 @@ describe("[integration] trigger cases: pollers", function () {
       });
     } finally {
       await prefixed.stop();
+    }
+  });
+});
+
+describe("[integration] trigger cases: lang.module-texts-changed origin", function () {
+  this.timeout(TIMEOUT_MS);
+  useWorkspaceStorage(true);
+  let directory = "";
+  before(() => {
+    directory = mkdtempSync(join(tmpdir(), "dms-lang-module-origin-"));
+  });
+  after(() => rmSync(directory, { recursive: true, force: true }));
+
+  it("module-origin: a module a procedure step registers starts a run caused by that step, even when a later change re-arms the window; the next window starts uncaused", async () => {
+    const watch = await capture(moduleTextsChangedTrigger, {
+      intervalSeconds: 0,
+    });
+    const register = (name: string) =>
+      AddFrontendModule({
+        name,
+        sourcePath: directory,
+        renderer: { name: "vue", version: "3" },
+        priority: 10,
+      });
+    const settled = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      watch.handle.settle();
+    };
+    const origin = {
+      procedureId: PROCEDURE_ID,
+      runId: "run-module",
+      chain: [],
+    };
+    try {
+      watch.handle.settle();
+      await internal.RunAsProcedureOrigin(origin, () =>
+        register("dms-lang-test-by-step"),
+      );
+      await register("dms-lang-test-after-step");
+      await settled();
+      await register("dms-lang-test-no-step");
+      await settled();
+      expect(watch.received).to.have.length(2);
+      expect(watch.received[0]?.modulesAdded).to.have.members([
+        "dms-lang-test-by-step",
+        "dms-lang-test-after-step",
+      ]);
+      expect(watch.received[1]?.modulesAdded).to.deep.equal([
+        "dms-lang-test-no-step",
+      ]);
+      expect(watch.origins).to.deep.equal([origin, undefined]);
+    } finally {
+      await watch.stop();
     }
   });
 });

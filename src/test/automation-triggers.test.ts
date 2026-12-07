@@ -7,7 +7,6 @@ import { createKeyAction } from "../automation/actions/create-key";
 import { importLanguageAction } from "../automation/actions/import-language";
 import { setTranslationAction } from "../automation/actions/set-translation";
 import { changeChannel } from "../automation/events";
-import { automationLoopGuard } from "../automation/loop-guard";
 import { baseTextChangedTrigger } from "../automation/triggers/base-text-changed";
 import { coverageBelowTrigger } from "../automation/triggers/coverage-below";
 import { languageCompletedTrigger } from "../automation/triggers/language-completed";
@@ -23,7 +22,6 @@ const TIMEOUT_MS = 30_000;
 describe("[integration] lang.translations-changed", function () {
   this.timeout(TIMEOUT_MS);
   const storage = useWorkspaceStorage(true);
-  beforeEach(() => automationLoopGuard.reset());
 
   it("every-route-write: each write through the API fires once, in order, with its operation, keys and the user who wrote", async () => {
     const watch = await capture(translationsChangedTrigger, {});
@@ -145,7 +143,6 @@ describe("[integration] lang.translations-changed", function () {
 describe("[integration] lang.translations-changed: filters and loop protection", function () {
   this.timeout(TIMEOUT_MS);
   useWorkspaceStorage(true);
-  beforeEach(() => automationLoopGuard.reset());
 
   it("filters-and-caps: workspace, operations and keyPrefix filters, a 600-key import capped at 500 keys, and deactivate stops delivery", async () => {
     await seed("filters", { locales: ["en", "fr"] });
@@ -220,7 +217,7 @@ describe("[integration] lang.translations-changed: filters and loop protection",
     await created.stop();
   });
 
-  it("listener-failure-and-breaker: a throwing listener never fails the write; a sixth procedure write on one key within a minute is dropped", async () => {
+  it("listener-failure-and-origin: a throwing listener never fails the write; every procedure write reaches emit with the origin of the run that made it", async () => {
     await seed("loop", { locales: ["en", "fr"], keys: { k: { en: "K" } } });
     const stopThrowing = changeChannel.subscribe(() => {
       throw new Error("listener failure");
@@ -236,7 +233,13 @@ describe("[integration] lang.translations-changed: filters and loop protection",
           locale: "fr",
           text: `K${index}`,
         });
-      expect(watch.received).to.have.length(5);
+      expect(watch.received).to.have.length(6);
+      expect(watch.origins).to.have.length(6);
+      for (const origin of watch.origins)
+        expect(origin).to.deep.include({
+          procedureId: PROCEDURE_ID,
+          chain: [],
+        });
     } finally {
       stopThrowing();
       await watch.stop();
@@ -248,7 +251,6 @@ describe("[integration] lang.base-text-changed and lang.language-completed", fun
   this.timeout(TIMEOUT_MS);
   useWorkspaceStorage(true);
   const project = useProjectFiles();
-  beforeEach(() => automationLoopGuard.reset());
 
   it("base-text: a base change fires with the outdated languages; a target change, the same text and a key creation do not", async () => {
     await seed("base", {
@@ -346,15 +348,16 @@ describe("[integration] lang.base-text-changed and lang.language-completed", fun
       });
       await lang("DELETE", "/key", { workspace: "done", path: "c" });
       expect(
-        watch.received.map((event) => [
+        watch.received.map((event, index) => [
           event.locale,
           event.operation,
           event.origin,
+          watch.origins[index]?.procedureId,
         ]),
       ).to.deep.equal([
-        ["fr", "key-updated", "automation"],
-        ["de", "language-imported", "automation"],
-        ["de", "key-deleted", "user"],
+        ["fr", "key-updated", "automation", PROCEDURE_ID],
+        ["de", "language-imported", "automation", PROCEDURE_ID],
+        ["de", "key-deleted", "user", undefined],
       ]);
       expect(watch.received[0]?.originProcedureId).to.equal(PROCEDURE_ID);
       expect(watch.received[0]?.deliveryId).to.match(/:fr$/);

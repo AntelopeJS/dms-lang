@@ -8,6 +8,7 @@ import {
   type LangChange,
   type LangOperation,
 } from "../automation/events";
+import { currentProcedureOrigin } from "../automation/interface";
 import { announce } from "../utils/announce";
 import type { BaseTextChange } from "../utils/keys";
 import {
@@ -106,6 +107,7 @@ export function recordChange(
   before?: FlatCounts,
 ): LangChange {
   const kind = workspaceKind(workspace) === "default" ? "default" : "added";
+  const procedureOrigin = currentProcedureOrigin();
   const change: LangChange = {
     writeId: randomUUID(),
     workspace,
@@ -116,6 +118,7 @@ export function recordChange(
     origin: originOf(writer),
     at: new Date().toISOString(),
   };
+  if (procedureOrigin !== undefined) change.procedureOrigin = procedureOrigin;
   if (details.previousKey !== undefined)
     change.previousKey = details.previousKey;
   if (details.previousWorkspace !== undefined)

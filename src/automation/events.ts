@@ -1,3 +1,4 @@
+import type { ProcedureOrigin } from "@antelopejs/interface-dms-automation";
 import { Logging } from "@antelopejs/interface-core/logging";
 
 /** What a write through Lang did, as `lang.translations-changed` reports it. */
@@ -40,6 +41,8 @@ export interface LangChange {
   previousWorkspace?: string;
   locales: string[];
   origin: ChangeOrigin;
+  /** The procedure run whose step made the write, handed to a trigger's `emit` so the automation module can stop a loop. */
+  procedureOrigin?: ProcedureOrigin;
   at: string;
 }
 
