@@ -20,9 +20,13 @@ import {
 /** The procedure a test step runs in. */
 export const PROCEDURE_ID = "procedure-lang-test";
 
+/** The name of the procedure a test step runs in. */
+export const PROCEDURE_NAME = "Lang test procedure";
+
 export function stepCtx(dryRun = false): ExecutionCtx {
   return {
     procedureId: PROCEDURE_ID,
+    procedureName: PROCEDURE_NAME,
     runId: `run-${randomUUID()}`,
     nodeId: "node-1",
     dryRun,
@@ -42,7 +46,12 @@ export async function step(
   }
   const ctx = stepCtx();
   return internal.RunAsProcedureOrigin(
-    { procedureId: ctx.procedureId, runId: ctx.runId, chain: [] },
+    {
+      procedureId: ctx.procedureId,
+      procedureName: PROCEDURE_NAME,
+      runId: ctx.runId,
+      chain: [],
+    },
     () => action.execute(input, ctx),
   );
 }
