@@ -7,7 +7,7 @@
   "license": "Apache-2.0",
   "packageManager": "pnpm@10.34.9",
   "engines": {
-    "@antelopejs/dms-frontend": ">=0.11.4 <0.12.0"
+    "@antelopejs/dms-frontend": ">=0.11.19-0 <0.12.0"
   },
   "scripts": {
     "build": "pnpm --dir ../playground exec ajs dms build",
@@ -15,13 +15,14 @@
     "prepare-frontend": "ajs dms prepare",
     "format": "prettier --write .",
     "format:check": "prettier --check --log-level warn .",
-    "lint": "eslint . --max-warnings=0 && node --input-type=module -e \"import { assertDmsComponents } from '@antelopejs/dms/checks/dms-components'; await assertDmsComponents({ layer: '.', sources: ['../src'] });\"",
+    "lint": "eslint . --max-warnings=0 && dms-no-suppressions && node --input-type=module -e \"import { assertDmsComponents } from '@antelopejs/dms/checks/dms-components'; await assertDmsComponents({ layer: '.', sources: ['../src'] });\"",
     "lint:fix": "eslint . --fix"
   },
   "devDependencies": {
     "@antelopejs/core": "~1.25.0",
-    "@antelopejs/dms": "~0.25.7",
-    "@antelopejs/dms-frontend": "~0.11.16",
+    "@antelopejs/dms": "0.25.11-next.1323.gb7fb007",
+    "@antelopejs/dms-eslint-plugin": "0.0.1-next.1323.gb7fb007",
+    "@antelopejs/dms-frontend": "0.11.19-next.381.geffe3bd",
     "@antelopejs/tooling-configs": "~0.10.21",
     "@nuxt/eslint-config": "^1.17.0",
     "@vueuse/core": "^15.0.0",

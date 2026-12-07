@@ -48,12 +48,12 @@ Restart the backend, then the frontend, and open **Modules › Translations** (`
 
 <!-- antelopejs-docs-compat:start -->
 
-| Package                                | Supported                 | Tested with               |
-| -------------------------------------- | ------------------------- | ------------------------- |
-| `@antelopejs/interface-api`            | `~0.3.5`                  | `0.3.5`                   |
-| `@antelopejs/interface-core`           | `~0.5.2`                  | `0.5.4`                   |
-| `@antelopejs/interface-dms`            | `~0.17.4`                 | `0.17.7`                  |
-| `@antelopejs/interface-dms-automation` | `0.7.5-next.265.gf36c2eb` | `0.7.5-next.265.gf36c2eb` |
+| Package                                | Supported                   | Tested with                 |
+| -------------------------------------- | --------------------------- | --------------------------- |
+| `@antelopejs/interface-api`            | `0.3.6-next.144.gd69ab66`   | `0.3.6-next.144.gd69ab66`   |
+| `@antelopejs/interface-core`           | `~0.5.2`                    | `0.5.4`                     |
+| `@antelopejs/interface-dms`            | `0.17.8-next.1323.gb7fb007` | `0.17.8-next.1323.gb7fb007` |
+| `@antelopejs/interface-dms-automation` | `0.7.5-next.265.gf36c2eb`   | `0.7.5-next.265.gf36c2eb`   |
 
 <!-- antelopejs-docs-compat:end -->
 

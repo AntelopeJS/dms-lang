@@ -18,9 +18,10 @@ const { formatCount } = useLangFormat()
 </script>
 
 <template>
-  <button
-    type="button"
-    class="flex items-center gap-2"
+  <UButton
+    color="neutral"
+    variant="link"
+    class="gap-2 p-0 font-normal no-underline"
     :aria-expanded="!props.collapsed"
     @click="emit('toggle')"
   >
@@ -32,7 +33,7 @@ const { formatCount } = useLangFormat()
     <span class="text-highlighted font-mono text-xs font-semibold uppercase">
       {{ props.namespace }}
     </span>
-    <span class="text-dimmed font-mono text-[10.5px]">
+    <span class="text-dimmed text-2xs font-mono">
       {{
         $t(
           'dms_lang.matrix.group_keys',
@@ -54,5 +55,5 @@ const { formatCount } = useLangFormat()
         )
       "
     />
-  </button>
+  </UButton>
 </template>

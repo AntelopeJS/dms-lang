@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { createReusableTemplate } from '@vueuse/core'
 import PlaceholderText from '../PlaceholderText.vue'
 import ShortcutKbds from '../ShortcutKbds.vue'
 import { MATRIX_KEYS } from '../../../utils/shortcuts'
@@ -87,6 +88,7 @@ const isCommitted = ref(false)
 const textarea = useTemplateRef<TextareaHandle>('textarea')
 
 const isMissing = computed(() => props.value === '')
+const [DefineCellBody, CellBody] = createReusableTemplate()
 const shown = computed(() => (props.isEditing ? draft.value : props.value))
 /** Checked here only while it is typed or not stored yet; a stored text, only when the server flagged it. */
 const isChecked = computed(
@@ -207,6 +209,106 @@ function escapeDraft() {
 </script>
 
 <template>
+  <DefineCellBody>
+    <span
+      v-if="isMissing && props.inherited"
+      class="block space-y-0.5"
+    >
+      <span class="text-dimmed line-clamp-3 italic">
+        {{ props.inherited }}
+      </span>
+      <span
+        class="text-dimmed text-3xs flex items-center gap-1 font-mono uppercase"
+      >
+        <UIcon
+          name="i-ph-puzzle-piece"
+          class="size-3"
+        />
+        {{ $t('dms_lang.matrix.inherited') }}
+      </span>
+    </span>
+    <span
+      v-else-if="isMissing && (props.editable || props.isBase)"
+      class="flex items-center gap-2"
+    >
+      <span
+        class="text-warning text-3xs font-mono font-bold tracking-wider uppercase"
+      >
+        {{
+          props.isBase
+            ? $t('dms_lang.matrix.source_missing')
+            : $t('dms_lang.matrix.missing')
+        }}
+      </span>
+      <span
+        v-if="props.editable"
+        class="text-dimmed min-w-0 truncate text-xs italic"
+      >
+        {{ $t('dms_lang.matrix.translate') }}
+      </span>
+    </span>
+    <span
+      v-else-if="isMissing"
+      class="text-dimmed italic"
+    >
+      —
+    </span>
+    <span
+      v-else-if="props.override"
+      class="block space-y-0.5"
+    >
+      <PlaceholderText
+        :text="props.override"
+        class="text-default line-clamp-3"
+      />
+      <span
+        class="text-dimmed line-clamp-2 text-xs line-through"
+        :title="$t('dms_lang.matrix.module_text')"
+      >
+        {{ props.value }}
+      </span>
+    </span>
+    <span
+      v-else
+      class="line-clamp-3"
+      :title="props.value.length > LONG_TEXT ? props.value : undefined"
+    >
+      <PlaceholderText
+        :text="props.value"
+        class="text-default"
+      />
+    </span>
+    <span
+      v-for="issue in issues"
+      :key="issue.kind"
+      class="text-2xs mt-1 flex items-start gap-1 font-mono"
+      :class="issue.severity === 'error' ? 'text-error' : 'text-warning'"
+    >
+      <UIcon
+        name="i-ph-warning"
+        class="mt-px size-3 shrink-0"
+      />
+      {{ messageIssueText(issue, t) }}
+    </span>
+    <span
+      v-if="props.isOutdated && !isMissing"
+      class="text-info text-2xs mt-1 flex items-center gap-1 font-mono"
+      :title="$t('dms_lang.drawer.outdated')"
+    >
+      <UIcon
+        name="i-ph-clock-counter-clockwise"
+        class="size-3"
+      />
+      {{ $t('dms_lang.matrix.outdated') }}
+    </span>
+    <span
+      v-if="props.state !== 'idle'"
+      class="mt-1 flex"
+    >
+      <DmsSaveStatus :state="props.state" />
+    </span>
+  </DefineCellBody>
+
   <div
     v-if="isEditing"
     class="space-y-1"
@@ -235,7 +337,7 @@ function escapeDraft() {
     />
     <p
       v-if="props.changedElsewhere !== undefined"
-      class="text-warning flex items-start gap-1 px-1 text-[10.5px]"
+      class="text-warning text-2xs flex items-start gap-1 px-1"
       role="status"
     >
       <UIcon
@@ -264,7 +366,7 @@ function escapeDraft() {
       <li
         v-for="issue in issues"
         :key="issue.kind"
-        class="flex items-start gap-1 text-[10.5px]"
+        class="text-2xs flex items-start gap-1"
         :class="issue.severity === 'error' ? 'text-error' : 'text-warning'"
       >
         <UIcon
@@ -299,7 +401,7 @@ function escapeDraft() {
       />
     </div>
     <div
-      class="text-dimmed flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[10.5px]"
+      class="text-dimmed text-2xs flex flex-wrap items-center gap-x-2 gap-y-1 px-1"
     >
       <span class="inline-flex items-center gap-1">
         <ShortcutKbds :keys="MATRIX_KEYS.saveDown" />
@@ -358,12 +460,13 @@ function escapeDraft() {
     v-else-if="props.failure"
     class="space-y-1"
   >
-    <button
-      type="button"
+    <UButton
+      color="neutral"
+      variant="ghost"
       data-matrix-cell
       :data-key="props.rowKey"
       :data-code="props.code"
-      class="border-error/40 bg-error/5 text-default line-clamp-3 w-full rounded-md border px-2.5 py-1.5 text-left text-sm"
+      class="border-error/40 bg-error/5 text-default hover:bg-error/5 active:bg-error/5 hover:text-default line-clamp-3 w-full rounded-md border px-2.5 py-1.5 text-left text-sm font-normal"
       :aria-label="ariaLabel"
       :disabled="!props.editable"
       @click="emit('edit', props.rowKey, props.code)"
@@ -378,7 +481,7 @@ function escapeDraft() {
       >
         —
       </span>
-    </button>
+    </UButton>
     <p class="text-error flex items-start gap-1 text-xs">
       <UIcon
         name="i-ph-warning-circle"
@@ -431,122 +534,35 @@ function escapeDraft() {
     </div>
   </div>
 
-  <component
-    :is="props.editable ? 'button' : 'div'"
+  <UButton
+    v-else-if="props.editable"
+    color="neutral"
+    variant="ghost"
+    :aria-label="isMissing ? ariaLabel : undefined"
+    data-matrix-cell
+    :data-key="props.rowKey"
+    :data-code="props.code"
+    class="group/cell hover:bg-elevated/70 active:bg-elevated/70 hover:text-default block w-full cursor-text rounded-md px-2.5 py-1.5 text-left text-sm font-normal"
+    :class="[
+      issues.length ? 'ring-warning/50 bg-warning/5 ring-1 ring-inset' : '',
+      isMissing && !props.inherited
+        ? 'border-warning/40 bg-warning/5 hover:bg-warning/10 border border-dashed'
+        : '',
+    ]"
+    @click="emit('edit', props.rowKey, props.code)"
+  >
+    <CellBody />
+  </UButton>
+  <div
     v-else
-    :type="props.editable ? 'button' : undefined"
-    :aria-label="props.editable && isMissing ? ariaLabel : undefined"
     data-matrix-cell
     :data-key="props.rowKey"
     :data-code="props.code"
     class="group/cell block w-full rounded-md px-2.5 py-1.5 text-left text-sm"
-    :class="[
-      props.editable
-        ? 'hover:bg-elevated/70 cursor-text transition-colors'
-        : '',
-      issues.length ? 'ring-warning/50 bg-warning/5 ring-1 ring-inset' : '',
-      isMissing && !props.inherited && props.editable
-        ? 'border-warning/40 bg-warning/5 hover:bg-warning/10 border border-dashed'
-        : '',
-    ]"
-    @click="props.editable && emit('edit', props.rowKey, props.code)"
+    :class="
+      issues.length ? 'ring-warning/50 bg-warning/5 ring-1 ring-inset' : ''
+    "
   >
-    <span
-      v-if="isMissing && props.inherited"
-      class="block space-y-0.5"
-    >
-      <span class="text-dimmed line-clamp-3 italic">
-        {{ props.inherited }}
-      </span>
-      <span
-        class="text-dimmed flex items-center gap-1 font-mono text-[10px] uppercase"
-      >
-        <UIcon
-          name="i-ph-puzzle-piece"
-          class="size-3"
-        />
-        {{ $t('dms_lang.matrix.inherited') }}
-      </span>
-    </span>
-    <span
-      v-else-if="isMissing && (props.editable || props.isBase)"
-      class="flex items-center gap-2"
-    >
-      <span
-        class="text-warning font-mono text-[10px] font-bold tracking-wider uppercase"
-      >
-        {{
-          props.isBase
-            ? $t('dms_lang.matrix.source_missing')
-            : $t('dms_lang.matrix.missing')
-        }}
-      </span>
-      <span
-        v-if="props.editable"
-        class="text-dimmed min-w-0 truncate text-xs italic"
-      >
-        {{ $t('dms_lang.matrix.translate') }}
-      </span>
-    </span>
-    <span
-      v-else-if="isMissing"
-      class="text-dimmed italic"
-    >
-      —
-    </span>
-    <span
-      v-else-if="props.override"
-      class="block space-y-0.5"
-    >
-      <PlaceholderText
-        :text="props.override"
-        class="text-default line-clamp-3"
-      />
-      <span
-        class="text-dimmed line-clamp-2 text-xs line-through"
-        :title="$t('dms_lang.matrix.module_text')"
-      >
-        {{ props.value }}
-      </span>
-    </span>
-    <span
-      v-else
-      class="line-clamp-3"
-      :title="props.value.length > LONG_TEXT ? props.value : undefined"
-    >
-      <PlaceholderText
-        :text="props.value"
-        class="text-default"
-      />
-    </span>
-    <span
-      v-for="issue in issues"
-      :key="issue.kind"
-      class="mt-1 flex items-start gap-1 font-mono text-[10.5px]"
-      :class="issue.severity === 'error' ? 'text-error' : 'text-warning'"
-    >
-      <UIcon
-        name="i-ph-warning"
-        class="mt-px size-3 shrink-0"
-      />
-      {{ messageIssueText(issue, t) }}
-    </span>
-    <span
-      v-if="props.isOutdated && !isMissing"
-      class="text-info mt-1 flex items-center gap-1 font-mono text-[10.5px]"
-      :title="$t('dms_lang.drawer.outdated')"
-    >
-      <UIcon
-        name="i-ph-clock-counter-clockwise"
-        class="size-3"
-      />
-      {{ $t('dms_lang.matrix.outdated') }}
-    </span>
-    <span
-      v-if="props.state !== 'idle'"
-      class="mt-1 flex"
-    >
-      <DmsSaveStatus :state="props.state" />
-    </span>
-  </component>
+    <CellBody />
+  </div>
 </template>
