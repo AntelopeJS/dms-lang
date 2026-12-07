@@ -20,6 +20,7 @@ import {
   capture,
   failureOf,
   PROCEDURE_ID,
+  PROCEDURE_NAME,
   step,
   withEditable,
 } from "./helpers/automation";
@@ -295,6 +296,7 @@ describe("[integration] trigger cases: lang.module-texts-changed origin", functi
     };
     const origin = {
       procedureId: PROCEDURE_ID,
+      procedureName: PROCEDURE_NAME,
       runId: "run-module",
       chain: [],
     };
