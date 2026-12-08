@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.10.0
+
+[compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.9.3...v0.10.0)
+
+### 🚀 Enhancements
+
+- Automation triggers, actions and data nodes for translation workspaces ([#170](https://github.com/AntelopeJS/dms-lang/pull/170))
+
+### 🩹 Fixes
+
+- Promote work/2026-12-06-fix-the-bugs-and-gaps-found-in-the-2026-93556d1c to main ([#215](https://github.com/AntelopeJS/dms-lang/pull/215))
+- **automation:** Pin interface-dms-automation 0.7.5-next.265.gf36c2eb and name test procedure origins ([#216](https://github.com/AntelopeJS/dms-lang/pull/216))
+- **playground:** Pin dms-automation 0.12.1-next.266.g77ac820 ([#217](https://github.com/AntelopeJS/dms-lang/pull/217))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#200](https://github.com/AntelopeJS/dms-lang/pull/200))
+- **deps:** Update antelopejs packages ([#201](https://github.com/AntelopeJS/dms-lang/pull/201))
+- **deps:** Update antelopejs tooling configs to 0.10.20 ([#203](https://github.com/AntelopeJS/dms-lang/pull/203))
+- **deps:** Update antelopejs tooling configs to 0.10.21 ([#204](https://github.com/AntelopeJS/dms-lang/pull/204))
+- **deps:** Update antelopejs tooling configs ([#206](https://github.com/AntelopeJS/dms-lang/pull/206))
+- **deps:** Update dependency @antelopejs/dms-automation to ~0.12.0 ([#211](https://github.com/AntelopeJS/dms-lang/pull/211))
+- Promote work/2026-12-04-design-system-rollout-land-alessaloisio-63196624 to main ([#207](https://github.com/AntelopeJS/dms-lang/pull/207))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+- Thomas
+
 ## v0.9.3
 
 [compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.9.2...v0.9.3)
