@@ -60,7 +60,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/mongodb",
-        version: "1.8.16-next.266.gd45e3b5",
+        version: "~1.9.0",
       },
     },
     "auth-jwt": {
