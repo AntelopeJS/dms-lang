@@ -44,10 +44,7 @@ export function coverageTone(
   return 'error'
 }
 
-export function translatedCount(
-  rows: FlatTranslationRow[],
-  locale: string,
-): number {
+function translatedCount(rows: FlatTranslationRow[], locale: string): number {
   return rows.filter((row) => !isRowValueMissing(row, locale)).length
 }
 

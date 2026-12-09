@@ -27,7 +27,7 @@ import { useQueueDrafts } from './useQueueDrafts.ts'
 import { useWorkspaceFlat } from './useWorkspaceFlat.ts'
 import { useWorkspaceRoute } from './useWorkspaceRoute.ts'
 
-export interface QueueEntry {
+interface QueueEntry {
   row: FlatTranslationRow
   index: number
   isSkipped: boolean

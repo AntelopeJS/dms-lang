@@ -15,7 +15,7 @@ export interface JsonObject {
 }
 
 /** The messages of each language of a workspace. */
-export type LocaleMessages = Record<string, JsonObject>
+type LocaleMessages = Record<string, JsonObject>
 
 /** A workspace saved as one JSON file: its manifest and every language file. */
 export interface WorkspaceBackup extends WorkspaceDetails {
@@ -38,7 +38,7 @@ export type WorkspaceImport = Omit<WorkspaceBackup, keyof WorkspaceDetails> &
   DetailsChange
 
 /** Why a file is no workspace: not one at all, or a backup of a newer format. */
-export type BackupProblem = 'invalid' | 'newer'
+type BackupProblem = 'invalid' | 'newer'
 
 /** A file read as a workspace backup. */
 interface BackupFound {
