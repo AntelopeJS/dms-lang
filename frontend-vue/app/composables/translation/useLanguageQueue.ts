@@ -15,7 +15,7 @@ import { useWorkspaceRoute } from './useWorkspaceRoute.ts'
 
 export type QueueMode = 'missing' | 'issues' | 'all'
 
-export interface NamespaceProgress {
+interface NamespaceProgress {
   namespace: string
   coverage: number
   missing: number

@@ -1,5 +1,5 @@
 /** Where a key of a pass stands once acted on: saved or skipped. */
-export type KeyStatus = 'done' | 'skipped'
+type KeyStatus = 'done' | 'skipped'
 
 /** What advancing the queue did: moved on, went back to skipped keys, stayed on the last key, or ran out of keys. */
 export type QueueStep = 'moved' | 'wrapped' | 'last' | 'finished'
@@ -42,7 +42,7 @@ export const EMPTY_PASS: QueuePass = {
 }
 
 /** Whether a key of the pass is still to do: open, and not saved in this pass. */
-export function isPendingKey(
+function isPendingKey(
   pass: QueuePass,
   key: string | undefined,
   isOpen: KeyIsOpen,

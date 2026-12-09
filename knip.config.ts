@@ -6,9 +6,8 @@ export default antelopeKnipConfig({
   project: ["tests/**/*.mjs", "docs/**/*.ts"],
   ignore: [".amp/**"],
   /**
-   * The frontend tests import Vite as the installed renderer
-   * resolves them (tests/helpers/frontend-runtime.mjs,
-   * tests/backend-boundary.test.mjs), not from the root.
+   * tests/backend-boundary.test.mjs imports Vite as the installed renderer
+   * resolves it, not from the root.
    */
   ignoreDependencies: ["vite"],
 });
