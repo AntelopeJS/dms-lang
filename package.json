@@ -65,7 +65,8 @@
     "sync:check": "antelopejs-sync --check",
     "format:check": "oxfmt --check . && pnpm --dir frontend-vue format:check",
     "suppressions": "antelopejs-suppressions",
-    "suppressions:update": "antelopejs-suppressions --update"
+    "suppressions:update": "antelopejs-suppressions --update",
+    "ci:gates": "npx -y --loglevel=error github:AntelopeJS/.github#v2 docs skills extra module-locks secrets"
   },
   "dependencies": {
     "@antelopejs/interface-api": "~0.3.6",
@@ -83,7 +84,7 @@
     "@antelopejs/interface-data-api": "~0.8.4",
     "@antelopejs/interface-database": "~0.4.6",
     "@antelopejs/interface-database-decorators": "~0.5.5",
-    "@antelopejs/tooling-configs": "~0.10.21",
+    "@antelopejs/tooling-configs": "0.10.24-next.571.g9cbc319",
     "@intlify/core-base": "^11.1.12",
     "@playwright/test": "~1.65.0",
     "@types/chai": "^5.2.3",
