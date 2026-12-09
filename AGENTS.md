@@ -28,7 +28,7 @@ A release that raises the DMS floor is breaking. List it under `### ⚠️ Break
 
 ## Tests
 
-`pnpm test` builds once, then runs the `src/test` suites against an in-memory MongoDB and the `tests` suites. `pnpm run checks` runs it. It does not run `pnpm test:frontend`, which builds and typechecks `frontend-vue` against the DMS layer and has its own CI job. Run it when you change the Vue layer.
+`pnpm run checks` does not run `pnpm test:frontend`, which has its own CI job. Run it when you change the Vue layer.
 
 ## Design-system lint
 
