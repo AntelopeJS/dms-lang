@@ -7,7 +7,7 @@ import { SETUP_TOKEN } from "./setup-token";
 
 const API_PORT = 5021;
 const LOCAL_BUILD_COMMAND = process.env.DMS_PREBUILT ? [] : ["pnpm build"];
-const JWT_SECRET = "test-jwt-secret";
+const JWT_SECRET = "test-jwt-secret-at-least-32-bytes-long";
 const HTML_RENDER_SECRET = "test-html-render-secret";
 const MONGO_BINARY_VERSION = "8.0.8";
 
