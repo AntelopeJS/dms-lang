@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.10.1
+
+[compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.10.0...v0.10.1)
+
+### 💅 Refactors
+
+- **knip:** Check frontend-vue through the tooling-configs 0.11 preset ([#222](https://github.com/AntelopeJS/dms-lang/pull/222))
+
+### 📖 Documentation
+
+- Trim AGENTS.md Tests section ([#223](https://github.com/AntelopeJS/dms-lang/pull/223))
+
+### 📦 Build
+
+- **deps:** Depend on the stable tooling-configs 0.11.1 ([#224](https://github.com/AntelopeJS/dms-lang/pull/224))
+- **deps:** Bump tooling-configs to 0.11.4 (wbb78fabd-81) ([#226](https://github.com/AntelopeJS/dms-lang/pull/226))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.23 ([#221](https://github.com/AntelopeJS/dms-lang/pull/221))
+- **deps:** Update dependency @antelopejs/core to v1.25.4 ([#220](https://github.com/AntelopeJS/dms-lang/pull/220))
+
+### ✅ Tests
+
+- Use a JWT test secret of at least 32 bytes ([#225](https://github.com/AntelopeJS/dms-lang/pull/225))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.10.0
 
 [compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.9.3...v0.10.0)
