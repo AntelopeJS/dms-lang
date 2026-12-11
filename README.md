@@ -52,7 +52,7 @@ Restart the backend, then the frontend, and open **Modules › Translations** (`
 | -------------------------------------- | --------- | ----------- |
 | `@antelopejs/interface-api`            | `~0.3.6`  | `0.3.6`     |
 | `@antelopejs/interface-core`           | `~0.5.2`  | `0.5.4`     |
-| `@antelopejs/interface-dms`            | `~0.18.0` | `0.18.0`    |
+| `@antelopejs/interface-dms`            | `~0.19.0` | `0.19.0`    |
 | `@antelopejs/interface-dms-automation` | `~0.7.5`  | `0.7.5`     |
 
 <!-- antelopejs-docs-compat:end -->
