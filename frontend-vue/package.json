@@ -19,10 +19,10 @@
     "lint:fix": "eslint . --fix"
   },
   "devDependencies": {
-    "@antelopejs/core": "~1.25.0",
+    "@antelopejs/core": "~1.26.0",
     "@antelopejs/dms": "~0.28.0",
     "@antelopejs/dms-eslint-plugin": "~0.0.1",
-    "@antelopejs/dms-frontend": "~0.11.19",
+    "@antelopejs/dms-frontend": "~0.12.0",
     "@antelopejs/tooling-configs": "~0.11.4",
     "@nuxt/eslint-config": "^1.17.0",
     "@vueuse/core": "^15.0.0",
