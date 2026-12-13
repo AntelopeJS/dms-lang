@@ -8,13 +8,13 @@ A DMS project that loads `@antelopejs/dms-lang` from the parent folder, with edi
 
 | Package                                     | Supported | Tested with |
 | ------------------------------------------- | --------- | ----------- |
-| `@antelopejs/dms`                           | `~0.28.0` | `0.28.0`    |
-| `@antelopejs/interface-api`                 | `~0.3.6`  | `0.3.6`     |
-| `@antelopejs/interface-api-util`            | `~0.3.3`  | `0.3.3`     |
+| `@antelopejs/dms`                           | `~0.30.0` | `0.30.0`    |
+| `@antelopejs/interface-api`                 | `~0.4.0`  | `0.4.0`     |
+| `@antelopejs/interface-api-util`            | `~0.4.0`  | `0.4.0`     |
 | `@antelopejs/interface-core`                | `~0.5.2`  | `0.5.4`     |
-| `@antelopejs/interface-data-api`            | `~0.8.4`  | `0.8.4`     |
+| `@antelopejs/interface-data-api`            | `~0.9.0`  | `0.9.0`     |
 | `@antelopejs/interface-database`            | `~0.4.6`  | `0.4.6`     |
-| `@antelopejs/interface-database-decorators` | `~0.5.5`  | `0.5.5`     |
-| `@antelopejs/interface-dms`                 | `~0.19.0` | `0.19.0`    |
+| `@antelopejs/interface-database-decorators` | `~0.6.0`  | `0.6.0`     |
+| `@antelopejs/interface-dms`                 | `~0.20.0` | `0.20.0`    |
 
 <!-- antelopejs-docs-compat:end -->
