@@ -26,19 +26,19 @@ importers:
     devDependencies:
       '@antelopejs/api':
         specifier: ~1.7.13
-        version: 1.7.13(@antelopejs/core@1.25.4(mocha@12.0.3))
+        version: 1.7.13(@antelopejs/core@1.26.0(mocha@12.0.3))
       '@antelopejs/core':
-        specifier: ~1.25.0
-        version: 1.25.4(mocha@12.0.3)
+        specifier: ~1.26.0
+        version: 1.26.0(mocha@12.0.3)
       '@antelopejs/dms':
         specifier: ~0.28.0
-        version: 0.28.0(@antelopejs/core@1.25.4(mocha@12.0.3))(@playwright/test@1.65.1)(bare-buffer@3.7.3)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
+        version: 0.28.1(@antelopejs/core@1.26.0(mocha@12.0.3))(@playwright/test@1.65.1)(bare-buffer@3.7.3)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@antelopejs/dms-eslint-plugin':
         specifier: ~0.0.1
-        version: 0.0.1(eslint@10.16.0(jiti@2.7.0))
+        version: 0.0.2(eslint@10.16.0(jiti@2.7.0))
       '@antelopejs/dms-frontend':
-        specifier: ~0.11.19
-        version: 0.11.19(@antelopejs/core@1.25.4(mocha@12.0.3))
+        specifier: ~0.12.0
+        version: 0.12.0(@antelopejs/core@1.26.0(mocha@12.0.3))
       '@antelopejs/interface-data-api':
         specifier: ~0.8.4
         version: 0.8.4(@antelopejs/interface-api-util@0.3.3(@antelopejs/interface-api@0.3.6(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-api@0.3.6(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database-decorators@0.5.5(@antelopejs/interface-api@0.3.6(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.6(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-database@0.4.6(@antelopejs/interface-core@0.5.4))
@@ -135,17 +135,17 @@ importers:
         version: 4.13.1(6c20d61d4cb8e992d3f9071440e8f1ea)
     devDependencies:
       '@antelopejs/core':
-        specifier: ~1.25.0
-        version: 1.25.4(mocha@12.0.3)
+        specifier: ~1.26.0
+        version: 1.26.0(mocha@12.0.3)
       '@antelopejs/dms':
         specifier: ~0.28.0
-        version: 0.28.0(@antelopejs/core@1.25.4(mocha@12.0.3))(@playwright/test@1.65.1)(bare-buffer@3.7.3)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
+        version: 0.28.1(@antelopejs/core@1.26.0(mocha@12.0.3))(@playwright/test@1.65.1)(bare-buffer@3.7.3)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@antelopejs/dms-eslint-plugin':
         specifier: ~0.0.1
-        version: 0.0.1(eslint@10.16.0(jiti@2.7.0))
+        version: 0.0.2(eslint@10.16.0(jiti@2.7.0))
       '@antelopejs/dms-frontend':
-        specifier: ~0.11.19
-        version: 0.11.19(@antelopejs/core@1.25.4(mocha@12.0.3))
+        specifier: ~0.12.0
+        version: 0.12.0(@antelopejs/core@1.26.0(mocha@12.0.3))
       '@antelopejs/tooling-configs':
         specifier: ~0.11.4
         version: 0.11.7(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.46)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.49.0(@clack/prompts@1.9.0))(mongodb-memory-server@11.4.0(bare-buffer@3.7.3)(socks@2.8.8))(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009))(pixelmatch@8.0.0)(playwright-core@1.65.1)(sharp@0.35.5(@types/node@24.13.3))
@@ -178,7 +178,7 @@ importers:
     dependencies:
       '@antelopejs/dms':
         specifier: ~0.28.0
-        version: 0.28.0(@antelopejs/core@1.25.4(mocha@12.0.3))(@playwright/test@1.65.1)(bare-buffer@3.7.3)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
+        version: 0.28.1(@antelopejs/core@1.26.0(mocha@12.0.3))(@playwright/test@1.65.1)(bare-buffer@3.7.3)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@antelopejs/interface-api':
         specifier: ~0.3.6
         version: 0.3.6(@antelopejs/interface-core@0.5.4)
@@ -202,11 +202,11 @@ importers:
         version: 0.19.0(7469ae6364e412711f7a5c1ade7c89a5)
     devDependencies:
       '@antelopejs/core':
-        specifier: ~1.25.0
-        version: 1.25.4(mocha@12.0.3)
+        specifier: ~1.26.0
+        version: 1.26.0(mocha@12.0.3)
       '@antelopejs/dms-frontend':
-        specifier: ~0.11.19
-        version: 0.11.19(@antelopejs/core@1.25.4(mocha@12.0.3))
+        specifier: ~0.12.0
+        version: 0.12.0(@antelopejs/core@1.26.0(mocha@12.0.3))
       '@types/node':
         specifier: ^22.14.1
         version: 22.20.2
@@ -234,9 +234,9 @@ packages:
       '@antelopejs/core':
         optional: true
 
-  '@antelopejs/core@1.25.4':
-    resolution: {integrity: sha512-sgvylP+0Fc/vlh3V3dQ7sAq1L99IDnW7jVs3eI6b41IdMDrR2bm8r/Nyz4vgQFspIvhiNbBKRG6j40WenzpmBQ==}
-    engines: {node: ^20.19.0 || >=22.12.0}
+  '@antelopejs/core@1.26.0':
+    resolution: {integrity: sha512-Y3NcjO6bXTKl49ttTCNgDg61HK0GnMkAFiknhcbXkdHFZG+VvsLyBd/gTLbGl/foStF/9q1tJJq/I7y+zbVbWA==}
+    engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
       mocha: ^11.0.0 || ^12.0.0
@@ -247,15 +247,6 @@ packages:
   '@antelopejs/dms-design@0.0.2':
     resolution: {integrity: sha512-qWJsFmeuIc8fpp/lZigdk+94eDpsVxI/vrV3RSQzETCBRDKC11QxvXR14fKT1dcOH1uxqMpYZQ8kCvCZYDshlQ==}
 
-  '@antelopejs/dms-eslint-plugin@0.0.1':
-    resolution: {integrity: sha512-96Y3PQBeSOhQTAVwQFHid4pLf5vcrTKPO9ipIU4Izu/Hn80iskW4DO+Tu4oEyd4t7mI4CLEyo8+F/RC2gTNIcQ==}
-    hasBin: true
-    peerDependencies:
-      eslint: ^9.24.0 || ^10.0.0
-    peerDependenciesMeta:
-      eslint:
-        optional: true
-
   '@antelopejs/dms-eslint-plugin@0.0.2':
     resolution: {integrity: sha512-a2r24Djfh+NcXTzTzuEYSvgiwv66GKazydgOOXxmLQw0wMW2icUvIWmWG/nO6EsRpFFtaPQgOa8FXkL4lByhkg==}
     hasBin: true
@@ -265,15 +256,15 @@ packages:
       eslint:
         optional: true
 
-  '@antelopejs/dms-frontend@0.11.19':
-    resolution: {integrity: sha512-AUFsScxmKwl2hIUJ5vwh10NPZz0I3bHvOir1VRDunvWq/0UW1wuJXggVlaCk48bRMq4KuZ5LJOuz4mlwpJO3ug==}
-    engines: {node: '>=20.19.0'}
+  '@antelopejs/dms-frontend@0.12.0':
+    resolution: {integrity: sha512-UCMKGkAvtaIKjUR8+rD22imNKHTL+wrHQ3t1OPdaVv5tbJ7qul7B8/SBuN+Zao5RmrHcrmhn05HRbh/Jk97KFg==}
+    engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
       '@antelopejs/core': ~1.25.0
 
-  '@antelopejs/dms@0.28.0':
-    resolution: {integrity: sha512-hMtgLg/aF6/Dg54FJSNlLxPQeFLcJu2Zw5F3zrMFrVqRkKR3x7hSlKaz8ZK9FNFvGaYeXRUmUwustzf9zFou/w==}
+  '@antelopejs/dms@0.28.1':
+    resolution: {integrity: sha512-zB1vpAuujxa77UGFwbcLyOJlZmBEwWc2khr0AyvcJjQENJw5Xxy6qgvJJpRUBLKxExRa6ZKRhy2Sml2dHHOTug==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@antelopejs/core': ~1.25.0
@@ -4189,8 +4180,8 @@ packages:
     engines: {node: '>=16'}
     hasBin: true
 
-  libphonenumber-js@1.13.17:
-    resolution: {integrity: sha512-V92dxRHhYTsHF5B6IjR8rtKW6qL7xKuERPFFqZt7XQl8A+NikbwEzjhxGpM+R6JnWjaL7/wokWSdTG/eyYAscQ==}
+  libphonenumber-js@1.13.18:
+    resolution: {integrity: sha512-2Llz3WJHYERXg0S23G9oSK2FX2eVDwjJlNiCaujI7CPedP44tFfChBv6f63hzuHQJnkIXoMOxQZ0M+XmEKjc3Q==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -4332,8 +4323,8 @@ packages:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
 
-  lru-cache@11.5.4:
-    resolution: {integrity: sha512-B8nJCTi8JuSaDBg0tBdnImV6j5O2CXaqKfdj24ZTCFbyivN8KZ2Z+RL3aHjwJAfLutD9cNnObG4SIgW4gMufiw==}
+  lru-cache@11.6.0:
+    resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
     engines: {node: 20 || >=22}
 
   lru-cache@7.18.3:
@@ -4854,6 +4845,10 @@ packages:
 
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
+    engines: {node: ^10 || ^12 || >=14}
+
+  postcss@8.5.35:
+    resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
   prelude-ls@1.2.1:
@@ -5410,11 +5405,11 @@ packages:
     resolution: {integrity: sha512-jBrmx4lYmaC9k/mgPbylxs7kBUxHtD8256up+HjLaDFfXScKJQyil+SWXSvhAtT7XHo+yTVlpB81PGmHP8oLSQ==}
     engines: {node: ^20.0.0 || >=22.0.0}
 
-  tldts-core@7.6.4:
-    resolution: {integrity: sha512-QywQ9lgQyZMuc3NVlqmuxHOhlwirSdvgD/vDLvX8dZYcYgy1cdri5rY/TXDHcF4J3VBSdJLcJNIJI6zGJ7jE+w==}
+  tldts-core@7.6.7:
+    resolution: {integrity: sha512-XKwBJNIoQbr1fSjG8c5XMlmRX4MEuSRSqKfwf/F7sfhRVAWR/azbpUdPJCnKo2c3T9bemDgCKPqAAH30Lr9k2A==}
 
-  tldts@7.6.4:
-    resolution: {integrity: sha512-wp+ZdvQyov404xynNcjbXoJyeGM28W/aCwMmry/rJ+Y0SsObukJYkWwuxWGbNpIjeqMaEbNUtXPNtPPfI5cTFA==}
+  tldts@7.6.7:
+    resolution: {integrity: sha512-NXpO45vQGNakb48p6aosE8msUBe6DxBZQd3bRObCe5EXCYwRRrQLWQ26/cwaQbvMHvh6dsZn/c2QEzeBjPDRhw==}
     hasBin: true
 
   to-regex-range@5.0.1:
@@ -5425,8 +5420,8 @@ packages:
     resolution: {integrity: sha512-41wJyvKep3yT2tyPqX/4blcfybknGB4D+oETKLs7Q76UiPqRpUJK3hr1nxelyYO0PHKVzJwlu0aCeEAsGI6rpw==}
     engines: {node: '>=20'}
 
-  tough-cookie@6.1.0:
-    resolution: {integrity: sha512-FTxc8u8Kl2tz0Lat1u8ksvcy8bwHRyEMawwTWybo51JqaC6O7SvfuhAKg+Ld6VqyIe2QRJBzY9HA7y2WyFRT2w==}
+  tough-cookie@6.1.1:
+    resolution: {integrity: sha512-rc1lW5ADTz0l5vDXcz/9SU9ud2n5c3eNyDHOaQjf1Qxiu6F4s/DcyCDRsRQ1E2jrgxrS9ig3WhK50nZtuoQ0Dw==}
     engines: {node: '>=16'}
 
   tr46@6.0.0:
@@ -5476,8 +5471,8 @@ packages:
   ua-is-frozen@0.1.2:
     resolution: {integrity: sha512-RwKDW2p3iyWn4UbaxpP2+VxwqXh0jpvdxsYpZ5j/MLLiQOfbsV5shpgQiw93+KMYQPcteeMQ289MaAFzs3G9pw==}
 
-  ua-parser-js@2.0.10:
-    resolution: {integrity: sha512-t+3Ktbq0Ies2vaSezfOaWiolH4OigQIO1dk+1xDpOydB1COVPocVYOrEV5rqZ0kFY9XYG1v9LutCyMgYBpABcw==}
+  ua-parser-js@2.0.11:
+    resolution: {integrity: sha512-psggL9R6FzKvSinyTHEMZZWqFFqmcEidWD38AJm6/Axk0TUyrIyeK/MKUhZCf/2xCVRqAgr1fBNspE1bxmUTyg==}
     hasBin: true
 
   ufo@1.6.4:
@@ -5517,8 +5512,8 @@ packages:
     resolution: {integrity: sha512-VfQPToRA5FZs/qJxLIinmU59u0r7LXqoJkCzinq3ckNJp3vKEh7jTWN589YQ5+aoAC/TGRLyJLCPKcLQbM8r9g==}
     engines: {node: '>=18.17'}
 
-  undici@7.30.3:
-    resolution: {integrity: sha512-Zlb+QdzEW3+j3Yt5GyAycC7nFHhrGQaZhK0C65WWslTvEh11sN3G5EkBkboFt+dcNZEGSFuK3XoDSq6YqmXo5Q==}
+  undici@7.30.5:
+    resolution: {integrity: sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==}
     engines: {node: '>=20.18.1'}
 
   undici@8.10.2:
@@ -5928,7 +5923,7 @@ snapshots:
 
   '@alloc/quick-lru@5.3.0': {}
 
-  '@antelopejs/api@1.7.13(@antelopejs/core@1.25.4(mocha@12.0.3))':
+  '@antelopejs/api@1.7.13(@antelopejs/core@1.26.0(mocha@12.0.3))':
     dependencies:
       '@antelopejs/interface-api': 0.3.6(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-api-util': 0.3.3(@antelopejs/interface-api@0.3.6(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)
@@ -5936,12 +5931,12 @@ snapshots:
       reflect-metadata: 0.2.2
       ws: 8.23.1
     optionalDependencies:
-      '@antelopejs/core': 1.25.4(mocha@12.0.3)
+      '@antelopejs/core': 1.26.0(mocha@12.0.3)
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@antelopejs/core@1.25.4(mocha@12.0.3)':
+  '@antelopejs/core@1.26.0(mocha@12.0.3)':
     dependencies:
       '@antelopejs/interface-core': 0.5.4
       '@clack/prompts': 1.9.0
@@ -5961,20 +5956,16 @@ snapshots:
 
   '@antelopejs/dms-design@0.0.2':
     dependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
       zod: 4.6.7
-
-  '@antelopejs/dms-eslint-plugin@0.0.1(eslint@10.16.0(jiti@2.7.0))':
-    optionalDependencies:
-      eslint: 10.16.0(jiti@2.7.0)
 
   '@antelopejs/dms-eslint-plugin@0.0.2(eslint@10.16.0(jiti@2.7.0))':
     optionalDependencies:
       eslint: 10.16.0(jiti@2.7.0)
 
-  '@antelopejs/dms-frontend@0.11.19(@antelopejs/core@1.25.4(mocha@12.0.3))':
+  '@antelopejs/dms-frontend@0.12.0(@antelopejs/core@1.26.0(mocha@12.0.3))':
     dependencies:
-      '@antelopejs/core': 1.25.4(mocha@12.0.3)
+      '@antelopejs/core': 1.26.0(mocha@12.0.3)
       '@intlify/message-compiler': 11.4.25
       chokidar: 4.0.3
       commander: 13.1.0
@@ -5988,7 +5979,7 @@ snapshots:
       '@oxc-parser/binding-linux-x64-gnu': 0.160.0
       '@oxc-parser/binding-win32-x64-msvc': 0.160.0
 
-  '@antelopejs/dms@0.28.0(@antelopejs/core@1.25.4(mocha@12.0.3))(@playwright/test@1.65.1)(bare-buffer@3.7.3)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)':
+  '@antelopejs/dms@0.28.1(@antelopejs/core@1.26.0(mocha@12.0.3))(@playwright/test@1.65.1)(bare-buffer@3.7.3)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)':
     dependencies:
       2fa: 0.1.2
       '@antelopejs/dms-design': 0.0.2
@@ -6012,7 +6003,7 @@ snapshots:
       dompurify: 3.5.1
       jsdom: 29.1.1
       jsonwebtoken: 9.0.3
-      libphonenumber-js: 1.13.17
+      libphonenumber-js: 1.13.18
       mmdb-lib: 3.0.5
       node-cron: 4.6.0
       parse5: 7.3.0
@@ -6022,10 +6013,10 @@ snapshots:
       smol-toml: 1.9.1
       striptags: 3.2.0
       ts-morph: 28.0.0
-      ua-parser-js: 2.0.10
+      ua-parser-js: 2.0.11
       zod: 4.6.7
     optionalDependencies:
-      '@antelopejs/core': 1.25.4(mocha@12.0.3)
+      '@antelopejs/core': 1.26.0(mocha@12.0.3)
       '@antelopejs/interface-database-catalog': 0.1.2(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-dms-automation': 0.7.5(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-redis': 0.1.0(@antelopejs/interface-core@0.5.4)
@@ -9545,12 +9536,12 @@ snapshots:
       decimal.js: 10.6.0
       html-encoding-sniffer: 6.0.0
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.5.4
+      lru-cache: 11.6.0
       parse5: 8.1.1
       saxes: 6.0.0
       symbol-tree: 3.2.4
-      tough-cookie: 6.1.0
-      undici: 7.30.3
+      tough-cookie: 6.1.1
+      undici: 7.30.5
       w3c-xmlserializer: 5.0.0
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
@@ -9675,7 +9666,7 @@ snapshots:
     dependencies:
       isomorphic.js: 0.2.5
 
-  libphonenumber-js@1.13.17: {}
+  libphonenumber-js@1.13.18: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true
@@ -9781,7 +9772,7 @@ snapshots:
 
   lru-cache@11.5.3: {}
 
-  lru-cache@11.5.4: {}
+  lru-cache@11.6.0: {}
 
   lru-cache@7.18.3: {}
 
@@ -10309,12 +10300,12 @@ snapshots:
 
   path-scurry@2.0.2:
     dependencies:
-      lru-cache: 11.5.4
+      lru-cache: 11.6.0
       minipass: 7.1.3
 
   path-scurry@3.0.0:
     dependencies:
-      lru-cache: 11.5.4
+      lru-cache: 11.6.0
       minipass: 7.1.3
 
   pathe@1.1.2: {}
@@ -10386,6 +10377,12 @@ snapshots:
       source-map-js: 1.3.0
 
   postcss@8.5.34:
+    dependencies:
+      nanoid: 3.3.20
+      picocolors: 1.1.1
+      source-map-js: 1.3.0
+
+  postcss@8.5.35:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
@@ -10976,11 +10973,11 @@ snapshots:
 
   tinypool@2.2.0: {}
 
-  tldts-core@7.6.4: {}
+  tldts-core@7.6.7: {}
 
-  tldts@7.6.4:
+  tldts@7.6.7:
     dependencies:
-      tldts-core: 7.6.4
+      tldts-core: 7.6.7
 
   to-regex-range@5.0.1:
     dependencies:
@@ -10991,9 +10988,9 @@ snapshots:
       '@sindresorhus/base62': 1.0.0
       reserved-identifiers: 1.2.0
 
-  tough-cookie@6.1.0:
+  tough-cookie@6.1.1:
     dependencies:
-      tldts: 7.6.4
+      tldts: 7.6.7
 
   tr46@6.0.0:
     dependencies:
@@ -11028,7 +11025,7 @@ snapshots:
 
   ua-is-frozen@0.1.2: {}
 
-  ua-parser-js@2.0.10:
+  ua-parser-js@2.0.11:
     dependencies:
       detect-europe-js: 0.1.2
       is-standalone-pwa: 0.1.1
@@ -11053,7 +11050,7 @@ snapshots:
 
   undici@6.23.0: {}
 
-  undici@7.30.3: {}
+  undici@7.30.5: {}
 
   undici@8.10.2: {}
 
