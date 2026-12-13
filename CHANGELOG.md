@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.12.0
+
+[compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.11.0...v0.12.0)
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.7 ([#228](https://github.com/AntelopeJS/dms-lang/pull/228))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.8 ([#231](https://github.com/AntelopeJS/dms-lang/pull/231))
+- **deps:** Dms, dms-frontend and api ready to release together on… ([#233](https://github.com/AntelopeJS/dms-lang/pull/233))
+
+### ✅ Tests
+
+- Declare that Lang keeps no user data with the shared contract ([#230](https://github.com/AntelopeJS/dms-lang/pull/230))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.11.0
 
 [compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.10.1...v0.11.0)

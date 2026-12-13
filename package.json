@@ -1,6 +1,6 @@
 {
   "name": "@antelopejs/dms-lang",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Language and translation management for the AntelopeJS DMS: coverage overview, translation matrix, translation queue and public translation workspaces.",
   "keywords": [
     "antelopejs",
