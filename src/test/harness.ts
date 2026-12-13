@@ -67,7 +67,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/auth-jwt",
-        version: "1.1.3",
+        version: "1.3.0",
       },
       config: {
         secret: JWT_SECRET,
@@ -77,7 +77,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/file-storage-local",
-        version: "0.2.3",
+        version: "0.3.0",
       },
     },
     nodemailer: {
