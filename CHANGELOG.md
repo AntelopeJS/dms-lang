@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.13.0
+
+[compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.12.0...v0.13.0)
+
+### 🩹 Fixes
+
+- **deps:** Accept interface-dms 0.21.0 and dms 0.31.0 ([#237](https://github.com/AntelopeJS/dms-lang/pull/237))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.9 ([#235](https://github.com/AntelopeJS/dms-lang/pull/235))
+- **deps:** Update antelopejs packages ([#234](https://github.com/AntelopeJS/dms-lang/pull/234))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.12.0
 
 [compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.11.0...v0.12.0)
