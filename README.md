@@ -51,7 +51,7 @@ Restart the backend, then the frontend, and open **Modules › Translations** (`
 | Package                                | Supported | Tested with |
 | -------------------------------------- | --------- | ----------- |
 | `@antelopejs/interface-api`            | `~0.4.0`  | `0.4.0`     |
-| `@antelopejs/interface-core`           | `~0.5.2`  | `0.5.4`     |
+| `@antelopejs/interface-core`           | `~0.5.2`  | `0.5.5`     |
 | `@antelopejs/interface-dms`            | `~0.20.0` | `0.20.0`    |
 | `@antelopejs/interface-dms-automation` | `~0.7.5`  | `0.7.5`     |
 
