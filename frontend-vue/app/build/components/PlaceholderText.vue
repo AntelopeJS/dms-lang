@@ -11,7 +11,7 @@ interface TextPart {
   classes?: string
 }
 
-const CHIP = 'rounded px-1 font-mono text-[0.92em]'
+const CHIP = 'rounded px-1 font-label text-[0.92em]'
 const PART_CLASSES: Partial<Record<MessagePartKind, string>> = {
   placeholder: `text-secondary bg-secondary/10 ${CHIP}`,
   literal: `text-default bg-(--dms-bg-muted) ${CHIP}`,

@@ -14,7 +14,7 @@ defineProps<{
 
 <template>
   <div
-    class="border-default text-dimmed flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-4 py-2 text-xs"
+    class="border-default text-dimmed flex flex-wrap items-center gap-x-4 gap-y-1 border-t-thin px-4 py-2 text-xs"
   >
     <span>
       {{

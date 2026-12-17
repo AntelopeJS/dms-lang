@@ -50,7 +50,7 @@ function scope(target: string) {
     </div>
     <ul
       v-else
-      class="divide-default divide-y"
+      class="divide-default divide-y-thin"
     >
       <li
         v-for="entry in namespaceProgress"
@@ -65,7 +65,7 @@ function scope(target: string) {
           <span
             class="grid flex-1 grid-cols-[minmax(0,1fr)_5rem_3rem_3rem] items-center gap-3"
           >
-            <span class="text-highlighted truncate font-mono text-xs">
+            <span class="text-highlighted truncate font-label text-xs">
               {{ entry.namespace }}
             </span>
             <DmsMeterBar
@@ -75,11 +75,11 @@ function scope(target: string) {
               size="xs"
               :tone="coverageTone(entry.coverage)"
             />
-            <span class="text-muted text-right font-mono text-xs">
+            <span class="text-muted text-right font-label text-xs">
               {{ entry.coverage }}%
             </span>
             <span
-              class="text-right font-mono text-xs font-semibold"
+              class="text-right font-label text-xs font-semibold"
               :class="entry.missing ? 'text-warning' : 'text-dimmed'"
             >
               {{ formatCount(entry.missing) }}

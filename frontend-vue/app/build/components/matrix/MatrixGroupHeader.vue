@@ -30,10 +30,10 @@ const { formatCount } = useLangFormat()
       class="text-dimmed size-3.5 transition-transform"
       :class="props.collapsed ? '-rotate-90' : undefined"
     />
-    <span class="text-highlighted font-mono text-xs font-semibold uppercase">
+    <span class="text-highlighted font-label text-xs font-semibold uppercase">
       {{ props.namespace }}
     </span>
-    <span class="text-dimmed text-2xs font-mono">
+    <span class="text-dimmed text-2xs font-label">
       {{
         $t(
           'dms_lang.matrix.group_keys',

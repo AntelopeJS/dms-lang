@@ -366,7 +366,7 @@ watch(
                 size="xs"
               />
               <dd
-                class="text-highlighted font-mono text-lg font-semibold"
+                class="text-highlighted font-label text-lg font-semibold"
                 :class="stat.tone"
               >
                 {{ stat.value }}
@@ -378,7 +378,7 @@ watch(
             <span
               v-for="code in localeCodes(workspace)"
               :key="code"
-              class="border-default inline-flex items-center gap-1.5 rounded-md border py-0.5 pr-2 pl-0.5 font-mono text-xs"
+              class="border-default inline-flex items-center gap-1.5 rounded-md border-thin py-0.5 pr-2 pl-0.5 font-label text-xs"
             >
               <LocaleTile
                 :code="code"
@@ -452,7 +452,7 @@ watch(
         v-if="isLoaded && canCreate"
         color="neutral"
         variant="ghost"
-        class="border-default text-muted hover:border-primary/50 hover:text-highlighted flex min-h-56 flex-col items-center justify-center gap-3 rounded-(--dms-radius-card) border border-dashed p-6 text-center font-normal hover:bg-transparent"
+        class="border-default text-muted hover:border-primary/50 hover:text-highlighted flex min-h-56 flex-col items-center justify-center gap-3 rounded-(--dms-radius-card) border-thin border-dashed p-6 text-center font-normal hover:bg-transparent"
         @click="create"
       >
         <DmsIconWell

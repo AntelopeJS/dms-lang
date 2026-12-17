@@ -218,7 +218,7 @@ function escapeDraft() {
         {{ props.inherited }}
       </span>
       <span
-        class="text-dimmed text-3xs flex items-center gap-1 font-mono uppercase"
+        class="text-dimmed text-3xs flex items-center gap-1 font-label uppercase"
       >
         <UIcon
           name="i-ph-puzzle-piece"
@@ -232,7 +232,7 @@ function escapeDraft() {
       class="flex items-center gap-2"
     >
       <span
-        class="text-warning text-3xs font-mono font-bold tracking-wider uppercase"
+        class="text-warning text-3xs font-label font-bold tracking-wider uppercase"
       >
         {{
           props.isBase
@@ -281,7 +281,7 @@ function escapeDraft() {
     <span
       v-for="issue in issues"
       :key="issue.kind"
-      class="text-2xs mt-1 flex items-start gap-1 font-mono"
+      class="text-2xs mt-1 flex items-start gap-1 font-label"
       :class="issue.severity === 'error' ? 'text-error' : 'text-warning'"
     >
       <UIcon
@@ -292,7 +292,7 @@ function escapeDraft() {
     </span>
     <span
       v-if="props.isOutdated && !isMissing"
-      class="text-info text-2xs mt-1 flex items-center gap-1 font-mono"
+      class="text-info text-2xs mt-1 flex items-center gap-1 font-label"
       :title="$t('dms_lang.drawer.outdated')"
     >
       <UIcon
@@ -417,7 +417,7 @@ function escapeDraft() {
       </span>
       <span
         v-if="!props.isBase && props.baseValue"
-        class="font-mono"
+        class="font-label"
       >
         {{
           $t('dms_lang.matrix.length', {
@@ -466,7 +466,7 @@ function escapeDraft() {
       data-matrix-cell
       :data-key="props.rowKey"
       :data-code="props.code"
-      class="border-error/40 bg-error/5 text-default hover:bg-error/5 active:bg-error/5 hover:text-default line-clamp-3 w-full rounded-md border px-2.5 py-1.5 text-left text-sm font-normal"
+      class="border-error/40 bg-error/5 text-default hover:bg-error/5 active:bg-error/5 hover:text-default line-clamp-3 w-full rounded-md border-thin px-2.5 py-1.5 text-left text-sm font-normal"
       :aria-label="ariaLabel"
       :disabled="!props.editable"
       @click="emit('edit', props.rowKey, props.code)"
@@ -493,7 +493,7 @@ function escapeDraft() {
     </p>
     <p
       v-if="props.failure.isConflict"
-      class="border-default text-dimmed line-clamp-3 rounded-md border border-dashed px-2.5 py-1.5 text-xs"
+      class="border-default text-dimmed line-clamp-3 rounded-md border-thin border-dashed px-2.5 py-1.5 text-xs"
     >
       {{ $t('dms_lang.matrix.current_label') }}
       <PlaceholderText
@@ -546,7 +546,7 @@ function escapeDraft() {
     :class="[
       issues.length ? 'ring-warning/50 bg-warning/5 ring-1 ring-inset' : '',
       isMissing && !props.inherited
-        ? 'border-warning/40 bg-warning/5 hover:bg-warning/10 border border-dashed'
+        ? 'border-warning/40 bg-warning/5 hover:bg-warning/10 border-thin border-dashed'
         : '',
     ]"
     @click="emit('edit', props.rowKey, props.code)"
