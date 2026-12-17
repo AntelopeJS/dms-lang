@@ -65,7 +65,7 @@ function scope(target: string) {
           <span
             class="grid flex-1 grid-cols-[minmax(0,1fr)_5rem_3rem_3rem] items-center gap-3"
           >
-            <span class="text-highlighted truncate font-label text-xs">
+            <span class="text-highlighted font-label truncate text-xs">
               {{ entry.namespace }}
             </span>
             <DmsMeterBar
@@ -75,11 +75,11 @@ function scope(target: string) {
               size="xs"
               :tone="coverageTone(entry.coverage)"
             />
-            <span class="text-muted text-right font-label text-xs">
+            <span class="text-muted font-label text-right text-xs">
               {{ entry.coverage }}%
             </span>
             <span
-              class="text-right font-label text-xs font-semibold"
+              class="font-label text-right text-xs font-semibold"
               :class="entry.missing ? 'text-warning' : 'text-dimmed'"
             >
               {{ formatCount(entry.missing) }}

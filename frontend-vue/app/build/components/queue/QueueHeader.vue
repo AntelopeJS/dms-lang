@@ -98,7 +98,7 @@ const draftLinks = computed(() => drafts.elsewhere.value.map(draftLink))
 </script>
 
 <template>
-  <div class="border-default space-y-3 border-b-thin px-4 py-3">
+  <div class="border-default border-b-thin space-y-3 px-4 py-3">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
       <LocaleTile
         :code="locale"
@@ -129,7 +129,7 @@ const draftLinks = computed(() => drafts.elsewhere.value.map(draftLink))
           :aria-label="$t('dms_lang.queue.switch_language')"
         />
       </UDropdownMenu>
-      <span class="text-muted ml-auto font-label text-xs">
+      <span class="text-muted font-label ml-auto text-xs">
         {{ remainingLabel }}
       </span>
     </div>

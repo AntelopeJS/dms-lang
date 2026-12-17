@@ -173,7 +173,7 @@ defineExpose({
         </span>
       </div>
       <div
-        class="border-default rounded-md border-thin bg-(--dms-bg-muted) px-3.5 py-3 text-base"
+        class="border-default border-thin rounded-md bg-(--dms-bg-muted) px-3.5 py-3 text-base"
         :dir="textDirection(baseLocale)"
       >
         <PlaceholderText

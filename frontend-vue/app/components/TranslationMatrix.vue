@@ -479,7 +479,7 @@ onBeforeUnmount(() => {
         <div
           v-for="row in group.shown"
           :key="row.key"
-          class="border-default group/row space-y-2 border-b-thin px-4 py-3"
+          class="border-default group/row border-b-thin space-y-2 px-4 py-3"
           :data-editing="
             editor.isEditing(row.key, compactColumn.code) || undefined
           "
@@ -538,7 +538,7 @@ onBeforeUnmount(() => {
         <template #thead>
           <tr>
             <th
-              class="border-default shadow-edge sticky top-0 left-0 z-30 w-44 border-r-thin border-b-thin bg-(--dms-surface-card) px-4 py-2.5 sm:w-64"
+              class="border-default shadow-edge border-r-thin border-b-thin sticky top-0 left-0 z-30 w-44 bg-(--dms-surface-card) px-4 py-2.5 sm:w-64"
             >
               <DmsEyebrowLabel
                 :label="$t('dms_lang.matrix.key')"
@@ -548,7 +548,7 @@ onBeforeUnmount(() => {
             <th
               v-for="column in columns"
               :key="column.code"
-              class="border-default sticky top-0 z-20 border-b-thin border-l-thin bg-(--dms-surface-card) px-3 pt-2.5 pb-0"
+              class="border-default border-b-thin border-l-thin sticky top-0 z-20 bg-(--dms-surface-card) px-3 pt-2.5 pb-0"
               :class="todoLanguage ? 'w-112' : 'w-60'"
             >
               <div
@@ -590,7 +590,7 @@ onBeforeUnmount(() => {
               class="group/row align-top"
             >
               <td
-                class="border-default group-hover/row:bg-elevated/30 shadow-edge sticky left-0 z-10 border-r-thin border-b-thin bg-(--dms-surface-card) px-4 py-2.5"
+                class="border-default group-hover/row:bg-elevated/30 shadow-edge border-r-thin border-b-thin sticky left-0 z-10 bg-(--dms-surface-card) px-4 py-2.5"
               >
                 <MatrixKeyCell
                   :row-key="row.key"

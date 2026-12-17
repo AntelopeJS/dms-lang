@@ -38,7 +38,7 @@ const letters = computed(() => tileOf(props.code, props.siblings))
 
 <template>
   <span
-    class="inline-grid shrink-0 place-items-center font-label font-bold tracking-wider"
+    class="font-label inline-grid shrink-0 place-items-center font-bold tracking-wider"
     :class="[
       SIZE_CLASSES[props.size],
       letters.length > SHORT_TILE_LENGTH ? WIDE_PADDING[props.size] : '',

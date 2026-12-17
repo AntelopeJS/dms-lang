@@ -163,7 +163,7 @@ const props = defineProps<{
     />
     <div
       v-else
-      class="border-default rounded-md border-thin bg-(--dms-bg-muted) px-3 py-2 text-sm"
+      class="border-default border-thin rounded-md bg-(--dms-bg-muted) px-3 py-2 text-sm"
     >
       <PlaceholderText
         v-if="draftOf(code)"
@@ -177,7 +177,7 @@ const props = defineProps<{
       </span>
       <p
         v-if="row.overrides?.[code]"
-        class="text-dimmed border-default mt-2 border-t-thin pt-2 text-xs"
+        class="text-dimmed border-default border-t-thin mt-2 pt-2 text-xs"
       >
         {{ $t('dms_lang.drawer.project_value') }}
         <PlaceholderText
@@ -189,7 +189,7 @@ const props = defineProps<{
   </UFormField>
   <div
     v-if="hasConflict(code)"
-    class="border-error/40 space-y-1.5 rounded-md border-thin px-3 py-2 text-xs"
+    class="border-error/40 border-thin space-y-1.5 rounded-md px-3 py-2 text-xs"
   >
     <p class="text-dimmed">
       <template v-if="ownOf(code)">

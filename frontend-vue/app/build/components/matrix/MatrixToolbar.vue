@@ -125,7 +125,7 @@ watchDebounced(
 
 <template>
   <div
-    class="border-default gap-2 border-b-thin p-3"
+    class="border-default border-b-thin gap-2 p-3"
     :class="
       props.isCompact ? 'grid grid-cols-1' : 'flex flex-wrap items-center'
     "
