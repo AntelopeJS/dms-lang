@@ -137,7 +137,7 @@ usePageHeaderActions(() =>
         :model-value="workspaceId"
         readonly
         class="w-full"
-        :ui="{ base: 'font-mono' }"
+        :ui="{ base: 'font-label' }"
       />
     </DmsFieldRow>
     <DmsFieldRow
@@ -235,7 +235,7 @@ usePageHeaderActions(() =>
           is-base
         />
         {{ fullName(baseLocale) }}
-        <span class="text-dimmed font-mono text-xs">
+        <span class="text-dimmed font-label text-xs">
           {{ baseLocale }}
         </span>
       </span>

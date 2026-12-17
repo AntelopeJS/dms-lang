@@ -9,7 +9,7 @@ const { upNext, drafts, baseLocale } = session
 <template>
   <ul
     v-if="upNext.length"
-    class="border-default divide-default divide-y border-t"
+    class="border-default divide-default divide-y-thin border-t-thin"
   >
     <li
       v-for="(entry, offset) in upNext"
@@ -25,7 +25,7 @@ const { upNext, drafts, baseLocale } = session
       <UButton
         color="neutral"
         variant="link"
-        class="hover:text-primary text-default flex min-w-0 gap-1.5 p-0 text-left font-mono text-xs font-normal no-underline"
+        class="hover:text-primary text-default font-label flex min-w-0 gap-1.5 p-0 text-left text-xs font-normal no-underline"
         @click="session.goTo(entry.index)"
       >
         <span class="truncate">{{ entry.row.key }}</span>

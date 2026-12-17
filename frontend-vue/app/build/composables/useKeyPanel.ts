@@ -86,9 +86,9 @@ const DRAWER_ID = 'dms-lang-key-panel'
 const POSITION_LABEL = '$dms_lang.drawer.position'
 
 const KEY_LOOK = {
-  titleClass: 'font-mono',
+  titleClass: 'font-label',
   titleBreakAfter: NAMESPACE_SEPARATOR,
-  subtitleClass: 'font-mono',
+  subtitleClass: 'font-label',
 } as const
 
 /** The DMS row header of a key just opened, before its body hands it over. */

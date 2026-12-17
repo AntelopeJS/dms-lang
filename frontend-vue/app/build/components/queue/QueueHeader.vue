@@ -98,7 +98,7 @@ const draftLinks = computed(() => drafts.elsewhere.value.map(draftLink))
 </script>
 
 <template>
-  <div class="border-default space-y-3 border-b px-4 py-3">
+  <div class="border-default border-b-thin space-y-3 px-4 py-3">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
       <LocaleTile
         :code="locale"
@@ -111,7 +111,7 @@ const draftLinks = computed(() => drafts.elsewhere.value.map(draftLink))
         />
         <span class="text-highlighted truncate text-base font-semibold">
           {{ languageName }}
-          <span class="text-dimmed font-mono text-xs font-normal">
+          <span class="text-dimmed font-label text-xs font-normal">
             {{ locale }}
           </span>
         </span>
@@ -129,7 +129,7 @@ const draftLinks = computed(() => drafts.elsewhere.value.map(draftLink))
           :aria-label="$t('dms_lang.queue.switch_language')"
         />
       </UDropdownMenu>
-      <span class="text-muted ml-auto font-mono text-xs">
+      <span class="text-muted font-label ml-auto text-xs">
         {{ remainingLabel }}
       </span>
     </div>
@@ -167,7 +167,7 @@ const draftLinks = computed(() => drafts.elsewhere.value.map(draftLink))
         color="primary"
         variant="soft"
         trailing-icon="i-ph-x"
-        class="font-mono"
+        class="font-label"
         :label="namespace"
         :aria-label="$t('dms_lang.queue.scope_clear', { namespace })"
         @click="namespace = ''"

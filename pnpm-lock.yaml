@@ -34,11 +34,11 @@ importers:
         specifier: ~0.31.0
         version: 0.31.0(@antelopejs/core@1.26.1(mocha@12.0.3))(@playwright/test@1.65.1)(bare-buffer@3.7.3)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@antelopejs/dms-eslint-plugin':
-        specifier: ~0.0.1
-        version: 0.0.2(eslint@10.16.0(jiti@2.7.0))
+        specifier: 0.0.4-next.1410.g8bd801f
+        version: 0.0.4-next.1410.g8bd801f(eslint@10.16.0(jiti@2.7.0))
       '@antelopejs/dms-frontend':
-        specifier: ~0.13.0
-        version: 0.13.1(@antelopejs/core@1.26.1(mocha@12.0.3))
+        specifier: ~0.13.3
+        version: 0.13.3(@antelopejs/core@1.26.1(mocha@12.0.3))
       '@antelopejs/interface-data-api':
         specifier: ~0.9.2
         version: 0.9.2(@antelopejs/interface-api-util@0.4.0(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.5))(@antelopejs/interface-core@0.5.5))(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.5))(@antelopejs/interface-core@0.5.5)(@antelopejs/interface-database-decorators@0.6.0(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.5))(@antelopejs/interface-core@0.5.5)(@antelopejs/interface-database@0.4.6(@antelopejs/interface-core@0.5.5)))(@antelopejs/interface-database@0.4.6(@antelopejs/interface-core@0.5.5))
@@ -141,11 +141,11 @@ importers:
         specifier: ~0.31.0
         version: 0.31.0(@antelopejs/core@1.26.1(mocha@12.0.3))(@playwright/test@1.65.1)(bare-buffer@3.7.3)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       '@antelopejs/dms-eslint-plugin':
-        specifier: ~0.0.1
-        version: 0.0.2(eslint@10.16.0(jiti@2.7.0))
+        specifier: 0.0.4-next.1410.g8bd801f
+        version: 0.0.4-next.1410.g8bd801f(eslint@10.16.0(jiti@2.7.0))
       '@antelopejs/dms-frontend':
-        specifier: ~0.13.0
-        version: 0.13.1(@antelopejs/core@1.26.1(mocha@12.0.3))
+        specifier: ~0.13.3
+        version: 0.13.3(@antelopejs/core@1.26.1(mocha@12.0.3))
       '@antelopejs/tooling-configs':
         specifier: ~0.11.4
         version: 0.11.9(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.46)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.49.0(@clack/prompts@1.9.0))(mongodb-memory-server@11.4.0(bare-buffer@3.7.3)(socks@2.8.8))(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2009))(pixelmatch@8.0.0)(playwright-core@1.65.1)(sharp@0.35.5(@types/node@24.13.3))
@@ -205,8 +205,8 @@ importers:
         specifier: ~1.26.0
         version: 1.26.1(mocha@12.0.3)
       '@antelopejs/dms-frontend':
-        specifier: ~0.13.0
-        version: 0.13.1(@antelopejs/core@1.26.1(mocha@12.0.3))
+        specifier: ~0.13.3
+        version: 0.13.3(@antelopejs/core@1.26.1(mocha@12.0.3))
       '@types/node':
         specifier: ^22.14.1
         version: 22.20.2
@@ -256,8 +256,17 @@ packages:
       eslint:
         optional: true
 
-  '@antelopejs/dms-frontend@0.13.1':
-    resolution: {integrity: sha512-pUYHfmKFxNULRU8nR8WLO4p86A/l2/KeiG1rpb8fpYFrdT0B4qBsWjRWnhBUgZO6dWs2Eaxl5uQtu3KkgqscyQ==}
+  '@antelopejs/dms-eslint-plugin@0.0.4-next.1410.g8bd801f':
+    resolution: {integrity: sha512-KjrcVCSL+tJ0oz7aIBw0ndkkWoEYtj2NUK6iUeMONh94iXSEC3erwXHGvkgUxyVAsfK/BJLi8MeukinwzPLJ4A==}
+    hasBin: true
+    peerDependencies:
+      eslint: ^9.24.0 || ^10.0.0
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+
+  '@antelopejs/dms-frontend@0.13.3':
+    resolution: {integrity: sha512-k0r2FNp6A9Db/YwgpBleqaJgX8wGZNGQptIcrf2ILdJRXbk++BRS8CDzPcf0czSPQ8H+MzlJ1ed/HnkgrHBeOg==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
@@ -5962,10 +5971,14 @@ snapshots:
     optionalDependencies:
       eslint: 10.16.0(jiti@2.7.0)
 
-  '@antelopejs/dms-frontend@0.13.1(@antelopejs/core@1.26.1(mocha@12.0.3))':
+  '@antelopejs/dms-eslint-plugin@0.0.4-next.1410.g8bd801f(eslint@10.16.0(jiti@2.7.0))':
+    optionalDependencies:
+      eslint: 10.16.0(jiti@2.7.0)
+
+  '@antelopejs/dms-frontend@0.13.3(@antelopejs/core@1.26.1(mocha@12.0.3))':
     dependencies:
       '@antelopejs/core': 1.26.1(mocha@12.0.3)
-      '@intlify/message-compiler': 11.4.24
+      '@intlify/message-compiler': 11.4.25
       chokidar: 4.0.3
       commander: 13.1.0
       ignore: 7.0.17

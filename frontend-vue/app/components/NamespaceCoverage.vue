@@ -176,10 +176,10 @@ usePageHeaderActions(() => [
           :key="entry.namespace"
         >
           <span class="flex min-w-0 items-baseline gap-1.5">
-            <span class="text-highlighted truncate font-mono text-xs">
+            <span class="text-highlighted font-label truncate text-xs">
               {{ entry.namespace }}
             </span>
-            <span class="text-dimmed text-2xs font-mono">
+            <span class="text-dimmed text-2xs font-label">
               {{ formatCount(entry.keys) }}
             </span>
           </span>
@@ -187,7 +187,7 @@ usePageHeaderActions(() => [
             v-for="code in locales"
             :key="code"
             :to="cellLink(entry, code)"
-            class="grid h-8 place-items-center rounded-md font-mono text-xs font-semibold ring-1 transition-opacity ring-inset hover:opacity-80"
+            class="font-label grid h-8 place-items-center rounded-md text-xs font-semibold ring-1 transition-opacity ring-inset hover:opacity-80"
             :class="HEAT_CLASSES[coverageTone(shownCoverage(entry, code))]"
             :title="cellLabel(entry, code)"
             :aria-label="cellLabel(entry, code)"

@@ -136,7 +136,7 @@ function onDrop(target: string) {
             />
             <span class="min-w-0 flex-1 truncate text-sm">{{ row.name }}</span>
             <span
-              class="text-2xs font-mono"
+              class="text-2xs font-label"
               :class="
                 row.isBase
                   ? 'text-dimmed'

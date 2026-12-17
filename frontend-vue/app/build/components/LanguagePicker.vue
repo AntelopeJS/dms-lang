@@ -160,7 +160,7 @@ function step(event: KeyboardEvent) {
             {{ detailOf(option) }}
           </span>
         </span>
-        <span class="text-dimmed font-mono text-xs">{{ option.code }}</span>
+        <span class="text-dimmed font-label text-xs">{{ option.code }}</span>
         <UIcon
           v-if="option.code === code"
           name="i-ph-check"
@@ -185,7 +185,7 @@ function step(event: KeyboardEvent) {
           <span class="text-highlighted flex-1 truncate text-sm">
             {{ option.name }}
           </span>
-          <span class="text-dimmed font-mono text-xs">{{ option.code }}</span>
+          <span class="text-dimmed font-label text-xs">{{ option.code }}</span>
           <DmsStatusPill
             dot="none"
             tone="neutral"
@@ -230,7 +230,7 @@ function step(event: KeyboardEvent) {
         class="flex min-w-0 items-center gap-1.5"
       >
         <span class="text-highlighted truncate">{{ fullName(code) }}</span>
-        <span class="text-dimmed font-mono text-xs">· {{ code }}</span>
+        <span class="text-dimmed font-label text-xs">· {{ code }}</span>
       </span>
       <span
         v-else
@@ -240,7 +240,7 @@ function step(event: KeyboardEvent) {
       </span>
     </template>
     <template #item-trailing="{ item }">
-      <span class="text-dimmed font-mono text-xs">{{ item.value }}</span>
+      <span class="text-dimmed font-label text-xs">{{ item.value }}</span>
     </template>
     <template #empty>
       <slot name="empty">

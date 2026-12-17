@@ -26,7 +26,7 @@ const split = computed(() => props.rowKey.lastIndexOf(NAMESPACE_SEPARATOR) + 1)
     <UButton
       color="neutral"
       variant="link"
-      class="hover:text-primary text-default block min-w-0 flex-1 p-0 text-left font-mono text-xs font-normal break-all no-underline"
+      class="hover:text-primary text-default font-label block min-w-0 flex-1 p-0 text-left text-xs font-normal break-all no-underline"
       :title="$t('dms_lang.matrix.open_key')"
       @click="emit('open')"
     >

@@ -257,9 +257,9 @@ void test("the key panel's header is the DMS row header: the key in its look, th
   await run.result.open({ key: "home.cta" });
   const [drawer] = drawers;
   const look = {
-    titleClass: "font-mono",
+    titleClass: "font-label",
     titleBreakAfter: NAMESPACE_SEPARATOR,
-    subtitleClass: "font-mono",
+    subtitleClass: "font-label",
   };
   assert.deepEqual(drawer.options.rowHeader, { title: "home.cta", ...look });
   assert.equal("headerComponent" in drawer.options, false);
