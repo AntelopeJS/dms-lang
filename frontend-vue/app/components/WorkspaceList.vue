@@ -452,7 +452,7 @@ watch(
         v-if="isLoaded && canCreate"
         color="neutral"
         variant="ghost"
-        class="border-default text-muted hover:border-primary/50 hover:text-highlighted border-thin flex min-h-56 flex-col items-center justify-center gap-3 rounded-(--dms-radius-card) border-dashed p-6 text-center font-normal hover:bg-transparent"
+        class="border-default text-muted hover:border-primary/50 hover:text-highlighted flex min-h-56 flex-col items-center justify-center gap-3 rounded-(--dms-radius-card) border-(length:--dms-card-border-width) border-dashed p-6 text-center font-normal hover:bg-transparent"
         @click="create"
       >
         <DmsIconWell
