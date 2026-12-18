@@ -232,7 +232,7 @@ watch(
         <UButton
           color="neutral"
           variant="ghost"
-          class="hover:bg-elevated/60 hover:border-default flex h-11 gap-2.5 rounded-md border border-transparent py-0 pr-2.5 pl-1.5 text-left font-normal"
+          class="hover:bg-elevated/60 hover:border-default border-thin flex h-11 gap-2.5 rounded-md border-transparent py-0 pr-2.5 pl-1.5 text-left font-normal"
           :aria-label="$t('dms_lang.scope.switch')"
         >
           <DmsIconWell
@@ -270,7 +270,7 @@ watch(
         class="flex flex-wrap items-center gap-x-4 gap-y-1"
         aria-busy="true"
       >
-        <USkeleton class="h-5 w-20 rounded-full" />
+        <USkeleton class="rounded-pill h-5 w-20" />
         <USkeleton class="h-4 w-24" />
         <USkeleton class="h-4 w-16" />
       </div>
@@ -291,13 +291,13 @@ watch(
           size="sm"
         />
         <span class="text-muted">
-          <b class="text-highlighted font-mono font-semibold">
+          <b class="text-highlighted font-label font-semibold">
             {{ formatCount(scope.locales.length) }}
           </b>
           {{ $t('dms_lang.scope.languages', scope.locales.length) }}
         </span>
         <span class="text-muted">
-          <b class="text-highlighted font-mono font-semibold">
+          <b class="text-highlighted font-label font-semibold">
             {{ formatCount(scope.totalKeys) }}
           </b>
           {{ $t('dms_lang.scope.keys', scope.totalKeys) }}
@@ -328,7 +328,7 @@ watch(
             :code="scope.defaultLocale"
             size="sm"
           />
-          <span class="font-mono text-xs">{{ scope.defaultLocale }}</span>
+          <span class="font-label text-xs">{{ scope.defaultLocale }}</span>
         </span>
       </div>
 
@@ -338,7 +338,7 @@ watch(
       />
       <p
         v-else
-        class="text-dimmed ml-auto min-w-0 truncate font-mono text-xs"
+        class="text-dimmed font-label ml-auto min-w-0 truncate text-xs"
         :title="hint"
       >
         {{ hint }}

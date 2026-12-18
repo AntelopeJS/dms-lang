@@ -73,7 +73,9 @@ async function submit() {
             </template>
           </FormFieldRow>
         </FormRows>
-        <div class="border-default space-y-2 rounded-md border px-3 py-2.5">
+        <div
+          class="border-default border-thin space-y-2 rounded-md px-3 py-2.5"
+        >
           <div>
             <DmsEyebrowLabel
               :label="$t('dms_lang.workspace_rename.before')"

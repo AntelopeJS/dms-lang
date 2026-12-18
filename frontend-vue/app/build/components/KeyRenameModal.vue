@@ -131,7 +131,7 @@ async function submit() {
                 :model-value="props.path"
                 disabled
                 class="w-full"
-                :ui="{ base: 'font-mono' }"
+                :ui="{ base: 'font-label' }"
               />
             </template>
           </FormFieldRow>
@@ -151,7 +151,7 @@ async function submit() {
                 v-model="newPath"
                 autofocus
                 class="w-full"
-                :ui="{ base: 'font-mono' }"
+                :ui="{ base: 'font-label' }"
               />
             </template>
           </FormFieldRow>

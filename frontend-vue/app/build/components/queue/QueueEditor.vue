@@ -123,7 +123,7 @@ defineExpose({
         name="i-ph-key"
         class="text-dimmed size-4"
       />
-      <span class="font-mono text-xs break-all">
+      <span class="font-label text-xs break-all">
         <span class="text-dimmed">{{ keyParts.path }}</span>
         <span class="text-primary font-semibold">{{ keyParts.leaf }}</span>
       </span>
@@ -173,7 +173,7 @@ defineExpose({
         </span>
       </div>
       <div
-        class="border-default rounded-md border bg-(--dms-bg-muted) px-3.5 py-3 text-base"
+        class="border-default border-thin rounded-md bg-(--dms-bg-muted) px-3.5 py-3 text-base"
         :dir="textDirection(baseLocale)"
       >
         <PlaceholderText
@@ -220,7 +220,7 @@ defineExpose({
           size="sm"
         />
         <span class="text-highlighted font-medium">{{ languageName }}</span>
-        <span class="text-dimmed font-mono text-xs">{{ locale }}</span>
+        <span class="text-dimmed font-label text-xs">{{ locale }}</span>
         <span
           v-if="tokens.length && !issues.length"
           class="ml-auto inline-flex items-center gap-1 text-xs"

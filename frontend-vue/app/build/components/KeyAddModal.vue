@@ -258,7 +258,7 @@ async function submit() {
                 v-model="path"
                 autofocus
                 class="w-full"
-                :ui="{ base: 'font-mono' }"
+                :ui="{ base: 'font-label' }"
                 placeholder="checkout.coupon.invalid"
               />
             </template>
@@ -271,7 +271,7 @@ async function submit() {
             :error="issueText(code, 'error') || null"
           >
             <template #label-extra>
-              <span class="text-dimmed font-mono text-xs">{{ code }}</span>
+              <span class="text-dimmed font-label text-xs">{{ code }}</span>
               <DmsStatusPill
                 v-if="code === props.baseLocale"
                 dot="none"

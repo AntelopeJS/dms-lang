@@ -10,7 +10,7 @@ const { isSaving, isArmed } = save
 </script>
 
 <template>
-  <div class="border-default border-t px-4 py-3">
+  <div class="border-default border-t-thin px-4 py-3">
     <div class="flex flex-wrap items-center gap-2">
       <UButton
         icon="i-ph-arrow-left"

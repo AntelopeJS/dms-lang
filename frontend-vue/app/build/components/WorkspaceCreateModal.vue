@@ -168,7 +168,7 @@ async function submit() {
           />
         </FormRows>
         <div
-          class="border-default flex items-center gap-2.5 rounded-md border border-dashed px-3 py-2"
+          class="border-default border-thin flex items-center gap-2.5 rounded-md border-dashed px-3 py-2"
         >
           <DmsStatusPill
             tone="success"

@@ -10,7 +10,7 @@ defineProps<{
 
 <template>
   <div
-    class="border-default bg-success/5 flex flex-wrap items-center gap-2 border-b px-4 py-2 text-sm"
+    class="border-default bg-success/5 border-b-thin flex flex-wrap items-center gap-2 px-4 py-2 text-sm"
     role="status"
   >
     <UIcon
