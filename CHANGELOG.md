@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.13.1
+
+[compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.13.0...v0.13.1)
+
+### 🩹 Fixes
+
+- **deps:** Lock @antelopejs/dms 0.31.9 for @antelopejs/dms-design 0.0.3 ([#242](https://github.com/AntelopeJS/dms-lang/pull/242))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#239](https://github.com/AntelopeJS/dms-lang/pull/239))
+- **frontend:** Design systems that restyle shape, type, shell and… ([#241](https://github.com/AntelopeJS/dms-lang/pull/241))
+- **deps:** Update antelopejs packages ([#243](https://github.com/AntelopeJS/dms-lang/pull/243))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.13.0
 
 [compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.12.0...v0.13.0)
