@@ -57,6 +57,8 @@ export interface WorkspaceManifest extends WorkspaceDetails {
   sources?: TranslationSources;
 }
 
+type UntrackedManifest = Omit<WorkspaceManifest, "sources">;
+
 export const DEFAULT_WORKSPACE = "default";
 export const MODULES_WORKSPACE = "modules";
 
@@ -226,11 +228,7 @@ function storedSources(sources: JsonObject): TranslationSources {
   );
 }
 
-function readManifestAt(
-  dir: string,
-  read: JsonReader = readJson,
-): WorkspaceManifest {
-  const stored = read(manifestPath(dir));
+function untrackedManifest(dir: string, stored: JsonObject): UntrackedManifest {
   const storedLocales = Array.isArray(stored.locales) ? stored.locales : [];
   const byCode = new Map(
     storedLocales.flatMap((entry): [string, WorkspaceLocale][] => {
@@ -246,14 +244,33 @@ function readManifestAt(
     locales.some((l) => l.code === stored.defaultLocale)
       ? stored.defaultLocale
       : (locales[0]?.code ?? "");
-  const manifest: WorkspaceManifest = {
-    defaultLocale,
-    locales,
-    ...storedDetails(stored),
-  };
+  return { defaultLocale, locales, ...storedDetails(stored) };
+}
+
+function readManifestAt(
+  dir: string,
+  read: JsonReader = readJson,
+): WorkspaceManifest {
+  const stored = read(manifestPath(dir));
+  const manifest: WorkspaceManifest = untrackedManifest(dir, stored);
   if (isJsonObject(stored.sources))
     manifest.sources = storedSources(stored.sources);
   return manifest;
+}
+
+const memoizeManifest = createMemo<UntrackedManifest>();
+
+/**
+ * The manifest of a workspace without its review tracking, which grows with
+ * the texts: kept until the manifest or the list of language files changes.
+ * Shared: callers must not change it.
+ */
+function readUntrackedAt(dir: string): UntrackedManifest {
+  const path = manifestPath(dir);
+  const stamp = JSON.stringify([filesStamp([path]), localeCodesOf(dir)]);
+  return memoizeManifest(dir, stamp, () =>
+    untrackedManifest(dir, readJson(path)),
+  );
 }
 
 /**
@@ -282,7 +299,7 @@ export function updateManifest(
   return manifest;
 }
 
-function summaryOf(id: string, manifest: WorkspaceManifest): WorkspaceSummary {
+function summaryOf(id: string, manifest: UntrackedManifest): WorkspaceSummary {
   const { defaultLocale, locales, description, type } = manifest;
   return {
     id,
@@ -296,12 +313,12 @@ function summaryOf(id: string, manifest: WorkspaceManifest): WorkspaceSummary {
 
 export function listWorkspaces(): WorkspaceSummary[] {
   return [...workspaceFolders().entries()].map(([id, folder]) =>
-    summaryOf(id, readManifestAt(insideRoot(folder))),
+    summaryOf(id, readUntrackedAt(insideRoot(folder))),
   );
 }
 
 export function getWorkspaceSummary(id: string): WorkspaceSummary {
-  return summaryOf(normalizeWorkspaceId(id), getWorkspaceManifest(id));
+  return summaryOf(normalizeWorkspaceId(id), readUntrackedAt(workspaceDir(id)));
 }
 
 export function getWorkspaceManifest(id: string): WorkspaceManifest {
@@ -321,13 +338,13 @@ function readMessagesAt(dir: string, codes: string[]): LocaleMessages {
   );
 }
 
-function codesOf(manifest: WorkspaceManifest): string[] {
+function codesOf(manifest: UntrackedManifest): string[] {
   return manifest.locales.map((locale) => locale.code);
 }
 
 export function loadWorkspaceMessages(id: string): LocaleMessages {
   const dir = workspaceDir(id);
-  return readMessagesAt(dir, codesOf(readManifestAt(dir)));
+  return readMessagesAt(dir, codesOf(readUntrackedAt(dir)));
 }
 
 /** The files an added workspace is read from: its manifest and its language files. */
@@ -570,7 +587,7 @@ export function setWorkspaceDefaultLocale(id: string, code: string): string {
 /** The key store of an added workspace: one file per locale, no read-only layer. */
 export function workspaceKeyStore(id: string): KeyStore {
   const dir = workspaceDir(id);
-  const manifest = readManifestAt(dir);
+  const manifest = readUntrackedAt(dir);
   const locales = codesOf(manifest);
   return {
     locales,
