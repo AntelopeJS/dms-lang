@@ -329,12 +329,17 @@ function localeFile(dir: string, code: string): string {
   return resolve(dir, `${code}${JSON_EXTENSION}`);
 }
 
+const memoizeLocale = createMemo<JsonObject>();
+
+/** What a language file holds, kept until it changes. Shared: callers must not change it. */
+function readLocaleAt(dir: string, code: string): JsonObject {
+  const path = localeFile(dir, code);
+  return memoizeLocale(path, filesStamp([path]), () => readJson(path));
+}
+
 function readMessagesAt(dir: string, codes: string[]): LocaleMessages {
   return Object.fromEntries(
-    codes.map((code): [string, JsonObject] => [
-      code,
-      readJson(localeFile(dir, code)),
-    ]),
+    codes.map((code): [string, JsonObject] => [code, readLocaleAt(dir, code)]),
   );
 }
 
@@ -362,8 +367,6 @@ export interface ServedLocale {
   messages: JsonObject;
 }
 
-const memoizeServed = createMemo<JsonObject>();
-
 /**
  * The messages of a locale of an added workspace for the public endpoint: the exact code
  * (case-insensitive, canonical), else the language alone (`fr-FR` → `fr`). `null` when neither exists.
@@ -377,11 +380,7 @@ export function readWorkspaceLocale(
   const codes = localeCodesOf(dir);
   const served = findLocale(codes, code) ?? findLocale(codes, languageOf(code));
   if (served === undefined) return null;
-  const path = localeFile(dir, served);
-  const messages = memoizeServed(path, filesStamp([path]), () =>
-    readJson(path),
-  );
-  return { code: served, messages };
+  return { code: served, messages: readLocaleAt(dir, served) };
 }
 
 /** The description and type a request sends: `null` or an empty value clears them. */
