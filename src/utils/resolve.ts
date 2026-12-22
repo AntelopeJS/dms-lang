@@ -24,7 +24,7 @@ import {
   workspaceKind,
 } from "./workspaces";
 
-const memoizeFlat = createMemo<FlatResult>();
+const memoizeFlat = createMemo<ComputedFlat>();
 
 export interface FlatRow {
   key: string;
@@ -59,6 +59,11 @@ interface FlatContext {
   inherited?: LocaleMessages;
   overrides?: LocaleMessages;
   sources?: TranslationSources;
+}
+
+interface ComputedFlat {
+  context: FlatContext;
+  flat: FlatResult;
 }
 
 /** The keys of a workspace: the union of its language files, the base language first. */
@@ -248,12 +253,46 @@ const WORKSPACE_STAMPS: Record<WorkspaceKind, (workspace: string) => string> = {
   added: (workspace) => filesStamp(workspaceFiles(workspace)),
 };
 
-function computeFlat(workspace: string): FlatResult {
-  const context = contextOf(workspace);
-  const rows = leafPaths(keysOf(context)).map((key) =>
-    buildFlatRow(context, key),
+/** Whether two contexts differ only by texts of their own files and by their review tracking. */
+function hasSameLayers(left: FlatContext, right: FlatContext): boolean {
+  return (
+    left.defaultLocale === right.defaultLocale &&
+    left.locales.join() === right.locales.join() &&
+    left.inherited === right.inherited &&
+    left.overrides === right.overrides
   );
-  return summarizeRows(context, rows);
+}
+
+/** The rows of `previous` by key, without those a change of a file made stale. */
+function currentRows(
+  { context: before, flat }: ComputedFlat,
+  context: FlatContext,
+): Map<string, FlatRow> {
+  if (!hasSameLayers(before, context)) return new Map();
+  const changed = context.locales.filter(
+    (locale) => before.presence[locale] !== context.presence[locale],
+  );
+  const isCurrent = ({ key }: FlatRow) =>
+    changed.every(
+      (locale) =>
+        getValueAtPath(before.presence[locale], key) ===
+        getValueAtPath(context.presence[locale], key),
+    ) &&
+    context.locales.every(
+      (locale) =>
+        ownValue(before.sources?.[locale], key) ===
+        ownValue(context.sources?.[locale], key),
+    );
+  return new Map(flat.rows.filter(isCurrent).map((row) => [row.key, row]));
+}
+
+function computeFlat(workspace: string, previous?: ComputedFlat): ComputedFlat {
+  const context = contextOf(workspace);
+  const current = previous && currentRows(previous, context);
+  const rows = leafPaths(keysOf(context)).map(
+    (key) => current?.get(key) ?? buildFlatRow(context, key),
+  );
+  return { context, flat: summarizeRows(context, rows) };
 }
 
 /**
@@ -264,7 +303,9 @@ function computeFlat(workspace: string): FlatResult {
  */
 export function resolveFlat(workspace: string): FlatResult {
   const stamp = WORKSPACE_STAMPS[workspaceKind(workspace)](workspace);
-  return memoizeFlat(`flat:${workspace}`, stamp, () => computeFlat(workspace));
+  return memoizeFlat(`flat:${workspace}`, stamp, (previous) =>
+    computeFlat(workspace, previous),
+  ).flat;
 }
 
 /** The figures of a workspace a write changes. */
