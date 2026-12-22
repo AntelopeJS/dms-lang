@@ -210,7 +210,12 @@ function storedLocale(entry: JsonValue): WorkspaceLocale | undefined {
   return { ...entry, code };
 }
 
+function isTextTable(table: JsonObject): table is Record<string, string> {
+  return Object.values(table).every(isString);
+}
+
 function storedHashes(table: JsonObject): Record<string, string> {
+  if (isTextTable(table)) return table;
   return Object.fromEntries(
     Object.entries(table).filter((entry): entry is [string, string] =>
       isString(entry[1]),

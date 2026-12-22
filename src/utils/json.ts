@@ -57,10 +57,11 @@ export function validateNewKeyPath(path: string): string[] {
   return segments;
 }
 
+const parseJson: (text: string) => JsonValue = JSON.parse;
+
 function parseOrUndefined(text: string): JsonValue | undefined {
   try {
-    const parsed: unknown = JSON.parse(text);
-    return isJsonValue(parsed) ? parsed : undefined;
+    return parseJson(text);
   } catch {
     return undefined;
   }
