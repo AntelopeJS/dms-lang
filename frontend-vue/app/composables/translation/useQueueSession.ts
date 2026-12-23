@@ -158,7 +158,9 @@ interface SessionSteps {
 /**
  * Starts a new pass whenever the workspace, the language, the mode or the
  * namespace changes (on the key in the URL), and moves on when the key shown
- * leaves the translations (deleted elsewhere).
+ * leaves the translations (deleted elsewhere). A server render only keeps the
+ * watchers that flush at once: the translations it waits for start the pass
+ * there too.
  */
 function useSessionWatchers(
   language: LanguageQueue,
@@ -180,7 +182,7 @@ function useSessionWatchers(
     () => {
       if (isLoaded.value) steps.start(route.query.key)
     },
-    { immediate: true },
+    { immediate: true, flush: import.meta.env.SSR ? 'sync' : 'pre' },
   )
   watch(current, (row) => {
     if (!row && !pass.value.isFinished && pass.value.order.length)
