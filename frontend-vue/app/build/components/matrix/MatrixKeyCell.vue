@@ -23,10 +23,8 @@ const split = computed(() => props.rowKey.lastIndexOf(NAMESPACE_SEPARATOR) + 1)
 
 <template>
   <div class="flex items-start gap-1.5">
-    <UButton
-      color="neutral"
-      variant="link"
-      class="hover:text-primary text-default font-label block min-w-0 flex-1 p-0 text-left text-xs font-normal break-all no-underline"
+    <DmsRowButton
+      class="text-default hover:text-primary active:text-default font-label outline-inverted/25 focus-visible:outline-inverted/25 block flex-1 cursor-default rounded-md text-left text-xs break-all transition hover:bg-transparent focus-visible:outline-3 focus-visible:outline-offset-0"
       :title="$t('dms_lang.matrix.open_key')"
       @click="emit('open')"
     >
@@ -34,7 +32,7 @@ const split = computed(() => props.rowKey.lastIndexOf(NAMESPACE_SEPARATOR) + 1)
       <span class="text-primary font-semibold">
         {{ props.rowKey.slice(split) }}
       </span>
-    </UButton>
+    </DmsRowButton>
     <UIcon
       v-if="props.isDone"
       name="i-ph-check-circle-fill"
