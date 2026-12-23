@@ -8,7 +8,8 @@ export default defineConfig({
       source: {
         type: "local",
         path: ".",
-        installCommand: ["pnpm build"],
+        watchDir: ["src"],
+        installCommand: ["pnpm exec tsc"],
       },
     },
     "dms-lang": {
@@ -16,7 +17,7 @@ export default defineConfig({
         type: "local",
         path: "..",
         watchDir: ["src"],
-        installCommand: ["pnpm build"],
+        installCommand: ["pnpm exec tsc"],
       },
       config: {
         editable: true,
