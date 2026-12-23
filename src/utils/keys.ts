@@ -246,11 +246,12 @@ function applyInMemory(
   segments: string[],
   texts: LocaleTexts,
 ): LocaleMessages {
-  const next = structuredClone(messages);
+  const next = { ...messages };
   for (const [locale, text] of Object.entries(texts)) {
-    next[locale] ??= {};
-    if (text === null) deleteAtPath(next[locale], segments);
-    else setAtPath(next[locale], segments, text);
+    const data = structuredClone(messages[locale] ?? {});
+    if (text === null) deleteAtPath(data, segments);
+    else setAtPath(data, segments, text);
+    next[locale] = data;
   }
   return next;
 }

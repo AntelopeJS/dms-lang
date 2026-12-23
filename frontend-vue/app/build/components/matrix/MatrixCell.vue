@@ -534,15 +534,13 @@ function escapeDraft() {
     </div>
   </div>
 
-  <UButton
+  <DmsRowButton
     v-else-if="props.editable"
-    color="neutral"
-    variant="ghost"
     :aria-label="isMissing ? ariaLabel : undefined"
     data-matrix-cell
     :data-key="props.rowKey"
     :data-code="props.code"
-    class="group/cell hover:bg-elevated/70 active:bg-elevated/70 hover:text-default block w-full cursor-text rounded-md px-2.5 py-1.5 text-left text-sm font-normal"
+    class="group/cell text-default outline-inverted/25 focus-visible:outline-inverted/25 hover:bg-elevated/70 active:bg-elevated/70 block cursor-text rounded-md px-2.5 py-1.5 text-left text-sm transition focus-visible:outline-3 focus-visible:outline-offset-0"
     :class="[
       issues.length ? 'ring-warning/50 bg-warning/5 ring-1 ring-inset' : '',
       isMissing && !props.inherited
@@ -552,7 +550,7 @@ function escapeDraft() {
     @click="emit('edit', props.rowKey, props.code)"
   >
     <CellBody />
-  </UButton>
+  </DmsRowButton>
   <div
     v-else
     data-matrix-cell

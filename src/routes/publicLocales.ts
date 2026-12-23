@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   Context,
   Controller,
@@ -17,6 +18,8 @@ const ANY_ORIGIN = "*";
 const ALLOWED_METHODS = "GET,HEAD,OPTIONS";
 const PREFLIGHT_MAX_AGE = "86400";
 const CACHE_POLICY = "no-cache";
+const NOT_MODIFIED = 304;
+const WEAK_TAG_RE = /^W\//;
 /** Runs before the CORS middleware of the api module (HIGHEST), so its origin list does not apply here. */
 const BEFORE_API_CORS = HandlerPriority.HIGHEST - 1;
 
@@ -25,6 +28,16 @@ function openToAnyOrigin(response: HTTPResult): void {
   response.removeHeader("Access-Control-Allow-Credentials");
   response.removeHeader("Vary");
   response.addHeader("Access-Control-Allow-Origin", ANY_ORIGIN);
+}
+
+function entityTag(body: string): string {
+  return `"${createHash("sha1").update(body).digest("base64url")}"`;
+}
+
+/** Whether an `If-None-Match` header lists `tag`, also as the weak tag a compressing proxy turns it into. */
+function listsTag(header: string | undefined, tag: string): boolean {
+  const tags = header?.split(",") ?? [];
+  return tags.some((listed) => listed.trim().replace(WEAK_TAG_RE, "") === tag);
 }
 
 /** The translation files of the added workspaces, public and readable from any site. */
@@ -44,6 +57,7 @@ export class PublicLocalesController extends Controller(PUBLIC_PATH) {
     @Context() context: RequestContext,
     @Parameter("workspace", "param") workspace: string,
     @Parameter("locale", "param") rawLocale: string,
+    @Parameter("if-none-match", "header") knownTags: string | undefined,
   ) {
     openToAnyOrigin(context.response);
     context.response.addHeader("Cache-Control", CACHE_POLICY);
@@ -52,6 +66,10 @@ export class PublicLocalesController extends Controller(PUBLIC_PATH) {
     if (served === null)
       return errorResult("unknown_locale", { workspace, locale });
     context.response.addHeader("Content-Language", served.code);
-    return served.messages;
+    const body = JSON.stringify(served.messages);
+    const tag = entityTag(body);
+    context.response.addHeader("ETag", tag);
+    if (listsTag(knownTags, tag)) return new HTTPResult(NOT_MODIFIED, null);
+    return new HTTPResult(200, body, "application/json");
   }
 }

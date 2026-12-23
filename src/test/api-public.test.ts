@@ -63,6 +63,28 @@ describe("[integration] the public translation files over HTTP", function () {
     );
   });
 
+  it("an-unchanged-file-is-not-sent-again: answers 304 without a body to a client that holds the current file, and 200 with the new text after an edit", async () => {
+    await checkoutWorkspace("storefront-tag");
+    const path = "/i18n/storefront-tag/fr.json";
+    const tag = (await send(path)).headers.get("etag") ?? "";
+    for (const held of [tag, `"older", ${tag}`, `W/${tag}`]) {
+      const again = await send(path, { headers: { "if-none-match": held } });
+      expect([again.status, again.body], held).to.deep.equal([304, ""]);
+      expect(again.headers.get("etag")).to.equal(tag);
+      expect(again.headers.get("access-control-allow-origin")).to.equal("*");
+    }
+    await lang("PUT", "/key", {
+      workspace: "storefront-tag",
+      path: "checkout.pay",
+      values: { fr: "Régler" },
+    });
+    const edited = await send(path, { headers: { "if-none-match": tag } });
+    expect([edited.status, edited.body]).to.deep.equal([
+      200,
+      { checkout: { pay: "Régler" } },
+    ]);
+  });
+
   it("unknown-workspace-or-locale-is-404: answers 404 for a missing workspace or language, not for a valid language with no texts yet", async () => {
     await seed("storefront-empty", { locales: ["en", "fr"] });
     expect((await send("/i18n/nowhere/fr.json")).status).to.equal(404);

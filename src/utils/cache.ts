@@ -62,19 +62,19 @@ export function settledStamp(paths: string[]): string | null {
 /**
  * A cache of values of one type: `memo(key, stamp, compute)` answers the
  * value cached under `key` while `stamp` (see {@link filesStamp}) is
- * unchanged; computed and cached otherwise. The value is shared: callers
- * must not change it.
+ * unchanged; computed from the value it replaces and cached otherwise. The
+ * value is shared: callers must not change it.
  */
 export function createMemo<T>(): (
   key: string,
   stamp: string,
-  compute: () => T,
+  compute: (previous?: T) => T,
 ) => T {
   const entries = new Map<string, CacheEntry<T>>();
   return (key, stamp, compute) => {
     const entry = entries.get(key);
     if (entry?.stamp === stamp) return entry.value;
-    const value = compute();
+    const value = compute(entry?.value);
     entries.set(key, { stamp, value });
     return value;
   };

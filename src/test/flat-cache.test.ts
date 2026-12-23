@@ -8,8 +8,8 @@ import {
   setTranslationConfig,
   type TranslationConfig,
 } from "../utils/config";
-import { keyStoreOf } from "../utils/key-stores";
-import { createKey, updateKey } from "../utils/keys";
+import { keyStoreOf, reviewStoreOf } from "../utils/key-stores";
+import { createKey, markReviewed, updateKey } from "../utils/keys";
 import { hasMessageIssue } from "../utils/message-check";
 import { namespaceCoverage } from "../utils/namespaces";
 import { flatCounts, resolveFlat, resolveRow } from "../utils/resolve";
@@ -77,6 +77,20 @@ describe("[integration] resolved workspaces are cached and checked once", () => 
       baseMissing: 0,
     });
     expect(resolveRow(WORKSPACE, "nope")).to.equal(undefined);
+  });
+
+  it("rebuilds only the row a write changed, its review mark included", () => {
+    const untouched = resolveRow(WORKSPACE, "cart.total");
+    updateKey(keyStoreOf(WORKSPACE), "home.title", { en: "Welcome" });
+    expect(resolveRow(WORKSPACE, "cart.total")).to.equal(untouched);
+    expect(resolveRow(WORKSPACE, "home.title")).to.deep.include({
+      values: { de: undefined, en: "Welcome", fr: "Accueil" },
+      outdated: ["fr"],
+    });
+    markReviewed(reviewStoreOf(WORKSPACE), "home.title");
+    expect(resolveRow(WORKSPACE, "home.title")).to.not.have.property(
+      "outdated",
+    );
   });
 
   it("aggregates the coverage by namespace, the neediest first", () => {

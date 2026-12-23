@@ -60,11 +60,25 @@ export function isMissing(value: JsonValue | undefined): boolean {
   return isString(value) && value.trim() === "";
 }
 
+/** Merges `source` into `target` in place, as {@link deepMerge} does in a copy. */
+function mergeInto(target: JsonObject, source: JsonObject): void {
+  for (const [key, value] of Object.entries(source)) {
+    if (!isJsonObject(value)) {
+      target[key] = value;
+      continue;
+    }
+    const current = target[key];
+    const namespace = isJsonObject(current) ? current : { __proto__: null };
+    target[key] = namespace;
+    mergeInto(namespace, value);
+  }
+}
+
 /** The keys of every locale merged: a key exists as soon as one language file holds it. */
 export function unionKeys(messages: LocaleMessages): JsonObject {
-  let union: JsonObject = {};
+  const union: JsonObject = { __proto__: null };
   for (const localeMessages of Object.values(messages)) {
-    union = deepMerge(union, localeMessages);
+    mergeInto(union, localeMessages);
   }
   return union;
 }
