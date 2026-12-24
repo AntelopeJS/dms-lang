@@ -36,7 +36,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/dms",
-        version: "~0.32.0",
+        version: "https://pkg.pr.new/AntelopeJS/dms/@antelopejs/dms@ea49de4",
       },
       config: {
         homepage: "/modules",

@@ -71,14 +71,14 @@
   "dependencies": {
     "@antelopejs/interface-api": "~0.4.0",
     "@antelopejs/interface-core": "~0.5.2",
-    "@antelopejs/interface-dms": "~0.22.0",
+    "@antelopejs/interface-dms": "https://pkg.pr.new/AntelopeJS/dms/@antelopejs/interface-dms@ea49de4",
     "@intlify/message-compiler": "^11.1.12",
     "zod": "^4.5.0"
   },
   "devDependencies": {
     "@antelopejs/api": "~1.9.0",
     "@antelopejs/core": "~1.26.0",
-    "@antelopejs/dms": "~0.32.0",
+    "@antelopejs/dms": "https://pkg.pr.new/AntelopeJS/dms/@antelopejs/dms@ea49de4",
     "@antelopejs/dms-eslint-plugin": "~0.0.4",
     "@antelopejs/dms-frontend": "~0.13.3",
     "@antelopejs/interface-data-api": "~0.9.2",
