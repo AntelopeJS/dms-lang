@@ -119,7 +119,7 @@
 			"no_match": "Aucun espace ne correspond à « {search} »",
 			"clear_search": "Effacer la recherche",
 			"read_only_title": "Les traductions sont en lecture seule sur ce serveur",
-			"read_only_description": "Demandez à un développeur de mettre editable: true dans la configuration du module dms-lang d'antelope.config.ts, puis de redémarrer le serveur.",
+			"read_only_description": "Demandez à un développeur de mettre editable: true dans la configuration du module {'@'}antelopejs/dms-lang d'antelope.config.ts, puis de redémarrer le serveur.",
 			"kinds": {
 				"label": "Types d'espaces",
 				"default_eyebrow": "Projet",
@@ -204,7 +204,7 @@
 			"base": "Base",
 			"hint_added": "Publié à l'adresse {url}",
 			"server_read_only_title": "La modification est désactivée sur ce serveur",
-			"server_read_only_description": "Les valeurs s'affichent en lecture seule. Mettez editable: true dans la configuration du module dms-lang pour les modifier ici.",
+			"server_read_only_description": "Les valeurs s'affichent en lecture seule. Mettez editable: true dans la configuration du module {'@'}antelopejs/dms-lang pour les modifier ici.",
 			"settings": "Paramètres de « {name} »",
 			"unknown_title": "Espace introuvable",
 			"unknown_description": "Il a peut-être été renommé ou supprimé. Aucun autre espace n'est affiché à sa place.",
