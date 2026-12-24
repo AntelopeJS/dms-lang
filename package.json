@@ -84,7 +84,7 @@
     "@antelopejs/interface-data-api": "~0.9.2",
     "@antelopejs/interface-database": "~0.4.6",
     "@antelopejs/interface-database-decorators": "~0.6.0",
-    "@antelopejs/tooling-configs": "https://pkg.pr.new/@antelopejs/tooling-configs@07f8730",
+    "@antelopejs/tooling-configs": "https://pkg.pr.new/@antelopejs/tooling-configs@7ebc352",
     "@intlify/core-base": "^11.1.12",
     "@playwright/test": "~1.66.0",
     "@types/chai": "^5.2.3",
