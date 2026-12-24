@@ -28,7 +28,7 @@ import { formatMessageData } from "./data/format-message";
 import { languageNameData } from "./data/language-name";
 import { clearLangChannels } from "./events";
 import { type AutomationInterface, getAutomationInterface } from "./interface";
-import { AutomationRegistrationLifecycle } from "./registration-lifecycle";
+import { AutomationRegistrationLifecycle } from "@antelopejs/interface-dms/utils/registration-lifecycle";
 import { baseTextChangedTrigger } from "./triggers/base-text-changed";
 import { coverageBelowTrigger } from "./triggers/coverage-below";
 import { languageCompletedTrigger } from "./triggers/language-completed";
