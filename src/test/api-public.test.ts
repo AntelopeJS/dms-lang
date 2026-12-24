@@ -70,7 +70,8 @@ describe("[integration] the public translation files over HTTP", function () {
     for (const held of [tag, `"older", ${tag}`, `W/${tag}`]) {
       const again = await send(path, { headers: { "if-none-match": held } });
       expect([again.status, again.body], held).to.deep.equal([304, ""]);
-      expect(again.headers.get("etag")).to.equal(tag);
+      const tagTheClientHolds = held.startsWith("W/") ? held : tag;
+      expect(again.headers.get("etag"), held).to.equal(tagTheClientHolds);
       expect(again.headers.get("access-control-allow-origin")).to.equal("*");
     }
     await lang("PUT", "/key", {
