@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.14.0
+
+[compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.13.1...v0.14.0)
+
+### 🚀 Enhancements
+
+- Run on dms 0.32.0 and interface-dms 0.22.0 ([#250](https://github.com/AntelopeJS/dms-lang/pull/250))
+
+### 🔥 Performance
+
+- Reuse parsed translations, draw lighter matrix cells and render the queue on the server ([#248](https://github.com/AntelopeJS/dms-lang/pull/248))
+
+### 🏡 Chore
+
+- **deps:** Update antelopejs packages ([#244](https://github.com/AntelopeJS/dms-lang/pull/244))
+- **deps:** Update pnpm to v10.34.10 ([#246](https://github.com/AntelopeJS/dms-lang/pull/246))
+- **deps:** Update node.js types ([#245](https://github.com/AntelopeJS/dms-lang/pull/245))
+- **deps:** Update antelopejs packages ([#247](https://github.com/AntelopeJS/dms-lang/pull/247))
+- **deps:** Update antelopejs packages ([#249](https://github.com/AntelopeJS/dms-lang/pull/249))
+
+#### ⚠️ Breaking Changes
+
+- Run on dms 0.32.0 and interface-dms 0.22.0 ([#250](https://github.com/AntelopeJS/dms-lang/pull/250))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.13.1
 
 [compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.13.0...v0.13.1)
