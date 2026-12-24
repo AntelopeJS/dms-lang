@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "rootDir": ".",
+    "outDir": "node_modules/.cache/tsconfig.config",
+    "tsBuildInfoFile": "node_modules/.cache/tsconfig.config/.tsbuildinfo"
+  },
+  "include": ["./locales.config.mts"],
+  "references": []
+}

@@ -1,8 +1,10 @@
 import { type HTTPResult, IsHTTPResult } from "@antelopejs/interface-api";
 import { isString } from "../utils/guards";
-import { isJsonObject, isJsonValue, type JsonObject } from "../utils/json";
-
-type Details = JsonObject;
+import {
+  isJsonObject,
+  isJsonValue,
+  type JsonObject as Details,
+} from "../utils/json";
 
 function detail(details: Details, field: string) {
   return Object.hasOwn(details, field) ? details[field] : undefined;
