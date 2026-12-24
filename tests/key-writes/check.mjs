@@ -216,7 +216,7 @@ function withText(shown, path, text) {
 
 /**
  * What the dashboard shows once the winning definition of a key is removed
- * and nothing else of its file: `docs/3.configuration.md` says a delete, a
+ * and nothing else of its file: `docs/2.configuration.md` says a delete, a
  * clear or a dropped override removes only that one.
  *
  * @param {LocaleFile[]} files The files, in merge order
@@ -252,7 +252,7 @@ function definingFile(files, path) {
 }
 
 /**
- * The files `docs/3.configuration.md` ("Project files") allows a new key to
+ * The files `docs/2.configuration.md` ("Project files") allows a new key to
  * land in: the one that holds the longest part of its namespace (any of them
  * on a tie, which the docs leave open), else the last `app-<xx-XX>.json`,
  * else the last file.
