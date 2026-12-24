@@ -46,13 +46,18 @@ Restart the backend, then the frontend, and open **Modules › Translations** (`
 
 ## Requirements
 
+<!-- antelopejs-docs-node:start -->
+
+This package requires Node.js `>=24`.
+<!-- antelopejs-docs-node:end -->
+
 <!-- antelopejs-docs-compat:start -->
 
 | Package                                | Supported | Tested with |
 | -------------------------------------- | --------- | ----------- |
 | `@antelopejs/interface-api`            | `~0.4.0`  | `0.4.0`     |
 | `@antelopejs/interface-core`           | `~0.5.2`  | `0.5.5`     |
-| `@antelopejs/interface-dms`            | `~0.21.0` | `0.21.5`    |
+| `@antelopejs/interface-dms`            | `~0.21.0` | `0.21.7`    |
 | `@antelopejs/interface-dms-automation` | `~0.7.5`  | `0.7.5`     |
 
 <!-- antelopejs-docs-compat:end -->
