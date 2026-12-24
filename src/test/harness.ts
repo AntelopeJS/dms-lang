@@ -60,7 +60,14 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/mongodb",
-        version: "~1.9.0",
+        version: "~1.9.4",
+      },
+    },
+    "event-store-database": {
+      source: {
+        type: "package",
+        package: "@antelopejs/event-store-database",
+        version: "~0.1.0",
       },
     },
     "auth-jwt": {
