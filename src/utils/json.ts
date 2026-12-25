@@ -7,6 +7,8 @@ import { isNumberOrBoolean, isObject, isString } from "./guards";
 import type { WorkspaceManifest } from "./workspaces";
 
 const NEW_SEGMENT_RE = /^[\w-]{1,128}$/;
+/** Most levels of a key, its name included: files are read one call per level. */
+const MAX_KEY_LEVELS = 32;
 const FORBIDDEN_SEGMENTS = new Set(["__proto__", "prototype", "constructor"]);
 
 export type NodeKind = "missing" | "leaf" | "branch";
@@ -42,14 +44,21 @@ export function validateKeyPath(path: string): string[] {
   return segments;
 }
 
+/** Whether a key may be written at `segments`: as deep as a language file goes. */
+export function isKeyDepth(segments: string[]): boolean {
+  return segments.length <= MAX_KEY_LEVELS;
+}
+
 /**
  * The segments of a path a key is created or renamed to: letters, digits, `_` and `-`,
- * at most 128 characters per segment, never `__proto__`, `prototype` or `constructor`.
+ * at most 128 characters per segment and {@link MAX_KEY_LEVELS} segments, never
+ * `__proto__`, `prototype` or `constructor`.
  */
 export function validateNewKeyPath(path: string): string[] {
   const segments = validateKeyPath(path);
   check(
-    segments.every((segment) => NEW_SEGMENT_RE.test(segment)),
+    isKeyDepth(segments) &&
+      segments.every((segment) => NEW_SEGMENT_RE.test(segment)),
     "invalid_key_path",
     { path },
     "invalid_new_key_path",

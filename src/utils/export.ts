@@ -3,6 +3,7 @@ import { check, fail } from "./errors";
 import type { ImportInput } from "../validation/workspace.schema";
 import {
   isJsonObject,
+  isKeyDepth,
   type JsonObject,
   type JsonValue,
   leafPrefixOf,
@@ -80,9 +81,11 @@ interface TreeLocation {
 
 function childLocation(at: TreeLocation, key: string): TreeLocation {
   const segments = [...at.segments, key];
-  check(validateKeyPath(key).length === 1, "invalid_key_path", {
-    path: segments.join("."),
-  });
+  check(
+    isKeyDepth(segments) && validateKeyPath(key).length === 1,
+    "invalid_key_path",
+    { path: segments.join(".") },
+  );
   return { locale: at.locale, segments };
 }
 

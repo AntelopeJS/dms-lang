@@ -342,6 +342,8 @@ void test("a key path is dot-separated safe segments", () => {
   assert.equal(isValidKeyPath("has space"), false);
   assert.equal(isValidKeyPath("a.__proto__.b"), false);
   assert.equal(isValidKeyPath("x".repeat(129)), false);
+  assert.equal(isValidKeyPath(Array(32).fill("x").join(".")), true);
+  assert.equal(isValidKeyPath(Array(33).fill("x").join(".")), false);
 });
 
 void test("the vue-i18n compiler decides what does not compile", () => {

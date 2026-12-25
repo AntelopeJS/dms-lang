@@ -94,6 +94,7 @@ const LEADING_SPACE = /^\s/
 const TRAILING_SPACE = /\s$/
 const KEY_PATH_PATTERN = /^[\w-]+(?:\.[\w-]+)*$/
 const MAX_KEY_SEGMENT_LENGTH = 128
+const MAX_KEY_LEVELS = 32
 const FORBIDDEN_KEY_SEGMENTS = new Set([
   '__proto__',
   'prototype',
@@ -289,14 +290,14 @@ function formCount(scan: MessageScan): number {
 
 /** The rule the server applies to a new key path: `checkout.coupon.invalid`. */
 export function isValidKeyPath(path: string): boolean {
-  if (!KEY_PATH_PATTERN.test(path)) return false
-  return path
-    .split(NAMESPACE_SEPARATOR)
-    .every(
-      (segment) =>
-        segment.length <= MAX_KEY_SEGMENT_LENGTH &&
-        !FORBIDDEN_KEY_SEGMENTS.has(segment),
-    )
+  const segments = path.split(NAMESPACE_SEPARATOR)
+  if (!KEY_PATH_PATTERN.test(path) || segments.length > MAX_KEY_LEVELS)
+    return false
+  return segments.every(
+    (segment) =>
+      segment.length <= MAX_KEY_SEGMENT_LENGTH &&
+      !FORBIDDEN_KEY_SEGMENTS.has(segment),
+  )
 }
 
 function parentPaths(path: string): string[] {
