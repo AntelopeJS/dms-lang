@@ -42,7 +42,7 @@ The command adds an `@antelopejs/dms-lang` entry to `antelope.config.ts`. The mo
 },
 ```
 
-Restart the backend, then the frontend, and open **Modules › Translations** (`/modules/lang/overview`). To edit your own frontend module's locale files, register it with `options: { dmsI18nAppLayer: true }`, as [Installation](https://dms.antelopejs.com/docs/modules/lang/installation) shows.
+Restart the backend, then the frontend, and open **Modules › Translations** (`/modules/lang/overview`). To edit your own frontend module's locale files, register it with `options: { dmsI18nAppLayer: true }`, as [Introduction and install](https://dms.antelopejs.com/docs/modules/lang/introduction#install-the-module) shows.
 
 ## Requirements
 
@@ -66,12 +66,11 @@ The module also needs a DMS backend in a release that implements the `@antelopej
 
 ## Documentation
 
-- [Introduction](https://dms.antelopejs.com/docs/modules/lang/introduction)
-- [Installation](https://dms.antelopejs.com/docs/modules/lang/installation)
+- [Introduction and install](https://dms.antelopejs.com/docs/modules/lang/introduction)
 - [Configuration](https://dms.antelopejs.com/docs/modules/lang/configuration)
-- [Usage](https://dms.antelopejs.com/docs/modules/lang/usage/overview)
+- [Translate](https://dms.antelopejs.com/docs/modules/lang/translate)
+- [Workspaces](https://dms.antelopejs.com/docs/modules/lang/workspaces)
 - [Extending](https://dms.antelopejs.com/docs/modules/lang/extending)
-- [FAQ](https://dms.antelopejs.com/docs/modules/lang/faq)
 
 The canonical guide lives in [`docs/`](./docs), including the [supported extension boundary](./docs/5.extending.md#supported-extension-boundary). There is no separate DMS Lang interface package. The package also ships the `dms-lang` Claude Code skill in [`skills/`](./skills), declared under `antelopeJs.skills`.
 
