@@ -54,7 +54,7 @@
     "test": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && DMS_PREBUILT=1 ajs module test . --timeout 30000 && node --test tests/*.test.mjs",
     "test:unit": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && mocha dist/test/locale-discovery.test.js dist/test/write-target.test.js --timeout 30000 && node --test tests/*.test.mjs",
     "test:node": "[ -n \"$DMS_PREBUILT\" ] || pnpm run build && node --test tests/*.test.mjs",
-    "test:frontend": "ajs dms verify-source --layer node_modules/@antelopejs/dms/frontend-vue --module frontend-vue",
+    "test:frontend": "NODE_OPTIONS=--max-old-space-size=3072 ajs dms verify-source --layer node_modules/@antelopejs/dms/frontend-vue --module frontend-vue",
     "release": "pnpm run typecheck && pnpm run lint && pnpm run format:check && release-it",
     "prepack": "pnpm run build",
     "knip": "knip",

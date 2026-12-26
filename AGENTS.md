@@ -28,7 +28,9 @@ A release that raises the DMS floor is breaking. List it under `### ⚠️ Break
 
 ## Tests
 
-`pnpm run checks` does not run `pnpm test:frontend`, which has its own CI job. Run it when you change the Vue layer.
+`pnpm test:frontend` has its own CI job, and `pnpm run checks` runs it through the `extra` gate of `ci:gates`. Run it when you change the Vue layer.
+
+It sets a 3 GB heap: vue-tsc checks the whole DMS core layer with this module and needs about 2.2 GB, more than Node's default on an 8 GB machine.
 
 <!-- antelopejs-guardrails:start -->
 <!-- Managed by @antelopejs/tooling-configs. `antelopejs-sync` rewrites everything between these markers; write repository-specific guidance outside them. -->
