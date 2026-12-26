@@ -1,11 +1,23 @@
+import { rmSync } from "node:fs";
+
 /**
  * The screenshots of the Lang docs, taken on the Helio demo. The onboarding
  * runs first and creates the administrator every other scene signs in as. The
  * setup scenes then create the `customer-portal` workspace, its languages, its
  * keys and one project override. No scene signs out, because every scene
- * shares one browser session.
+ * shares one browser session. The demo starts with a fixed `DMS_SETUP_TOKEN`,
+ * which the onboarding route passes, and the label of the last onboarding button
+ * depends on the frontend's build mode, so the onboarding only waits for the
+ * title of that step. The demo loads this module from the checkout, so the
+ * module stores the workspace there and it outlives the run: loading this file
+ * removes it, so the setup scenes can create it again.
  */
 const WORKSPACE = "customer-portal";
+
+rmSync(`i18n-workspaces/${WORKSPACE}`, {
+  recursive: true,
+  force: true,
+});
 
 /** The texts of one key, in the order the Add key dialog lists its fields: en, de, fr, nl. */
 interface KeyTexts {
@@ -150,7 +162,7 @@ function addKey(key: KeyTexts) {
 export default [
   {
     id: "onboarding",
-    route: "/onboarding",
+    route: "/onboarding?token=helio-capture-setup-token",
     setup: true,
     steps: [
       { action: "fill", selector: 'input[name="name"]', value: "Helio" },
@@ -175,8 +187,7 @@ export default [
         action: "click",
         selector: 'button:has-text("Create administrator account")',
       },
-      { action: "wait", selector: 'button:has-text("Open the dashboard")' },
-      { action: "click", selector: 'button:has-text("Open the dashboard")' },
+      { action: "wait", selector: 'text="Helio is ready"' },
     ],
   },
   {
