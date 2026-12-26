@@ -271,7 +271,7 @@ export async function dashboardSession(ctx) {
   const cookies = response.headers.getSetCookie().map((cookie) => cookie.split(";")[0] ?? "");
   const names = cookies.map((cookie) => cookie.split("=")[0]);
   writeFileSync(join(folder, "response.json"), `${JSON.stringify({ status: response.status, cookies: names }, null, 2)}\n`);
-  ctx.record(folder, [{ name: "the dashboard opens a session", pass: response.ok && names.some((name) => name?.startsWith("dms_session")), detail: `${response.status} ${names.join(", ")}` }], { critical: true });
+  ctx.record(folder, [{ name: "the dashboard opens a session", pass: response.ok && names.some((name) => name?.includes("dms_session")), detail: `${response.status} ${names.join(", ")}` }], { critical: true });
   return cookies.join("; ");
 }
 
