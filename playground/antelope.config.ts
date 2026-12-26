@@ -27,7 +27,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/dms",
-        version: "~0.32.0",
+        version: "~0.33.0",
       },
       config: {
         homepage: "/welcome",
@@ -51,7 +51,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/mongodb",
-        version: "~1.9.4",
+        version: "~1.10.0",
       },
       config: {
         url: process.env.MONGO_URL ?? "mongodb://localhost:27017",
@@ -103,7 +103,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/api",
-        version: "~1.9.0",
+        version: "~1.10.0",
       },
       config: {
         cors: {
