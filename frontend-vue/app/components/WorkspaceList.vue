@@ -37,7 +37,7 @@ interface WorkspacePill {
   label: string
 }
 
-const EDITABLE_CONFIG = `"dms-lang": {\n  config: { editable: true },\n}`
+const EDITABLE_CONFIG = `"@antelopejs/dms-lang": {\n  config: { editable: true },\n}`
 /** Below this many workspaces, searching and sorting them is noise. */
 const TOOLBAR_THRESHOLD = 4
 /** The sort picked last, a user preference the server render reads too. */

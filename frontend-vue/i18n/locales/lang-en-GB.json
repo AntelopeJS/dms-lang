@@ -119,7 +119,7 @@
 			"no_match": "No workspace matches “{search}”",
 			"clear_search": "Clear the search",
 			"read_only_title": "Translations are read-only on this server",
-			"read_only_description": "Ask a developer to set editable: true in the dms-lang module config of antelope.config.ts, then restart.",
+			"read_only_description": "Ask a developer to set editable: true in the {'@'}antelopejs/dms-lang module config of antelope.config.ts, then restart.",
 			"kinds": {
 				"label": "Workspace kinds",
 				"default_eyebrow": "Project",
@@ -204,7 +204,7 @@
 			"base": "Base",
 			"hint_added": "Served at {url}",
 			"server_read_only_title": "Editing is disabled on this server",
-			"server_read_only_description": "Values show as text. Set editable: true in the dms-lang module config to edit them here.",
+			"server_read_only_description": "Values show as text. Set editable: true in the {'@'}antelopejs/dms-lang module config to edit them here.",
 			"settings": "{name} settings",
 			"unknown_title": "Workspace not found",
 			"unknown_description": "It may have been renamed or deleted. Nothing from another workspace is shown in its place.",
