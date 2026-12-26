@@ -60,21 +60,21 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/mongodb",
-        version: "~1.9.4",
+        version: "~1.10.0",
       },
     },
     "event-store-database": {
       source: {
         type: "package",
         package: "@antelopejs/event-store-database",
-        version: "~0.1.0",
+        version: "~0.1.3",
       },
     },
     "auth-jwt": {
       source: {
         type: "package",
         package: "@antelopejs/auth-jwt",
-        version: "1.3.0",
+        version: "1.3.1",
       },
       config: {
         secret: JWT_SECRET,
@@ -84,14 +84,14 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/file-storage-local",
-        version: "0.3.0",
+        version: "0.3.2",
       },
     },
     nodemailer: {
       source: {
         type: "package",
         package: "@antelopejs/nodemailer",
-        version: "0.0.16",
+        version: "0.1.1",
       },
       config: {
         host: "127.0.0.1",

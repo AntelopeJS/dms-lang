@@ -9,7 +9,7 @@ export default defineConfig({
   ignorePatterns: [
     ...ANTELOPE_IGNORE_PATTERNS,
     "**/.dms-types/**",
-    "**/.dms-types.next/**",
+    "**/.dms-types.*/**",
   ],
   options: { typeAware: true, maxWarnings: 0 },
 });

@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "engines": {
-    "@antelopejs/dms-frontend": ">=0.13.0 <0.15.0"
+    "@antelopejs/dms-frontend": ">=0.15.0 <0.16.0"
   }
 }
