@@ -14,6 +14,14 @@ import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 const REQUEST_TIMEOUT_MS = 20_000;
 const BACKUP_FORMAT = "dms-lang.workspace";
 
+/** A text under `levels` namespaces and names. */
+function nested(levels: number): JsonObject {
+  return Array.from({ length: levels - 1 }).reduce<JsonObject>(
+    (inner) => ({ a: inner }),
+    { a: "x" },
+  );
+}
+
 /** A shop workspace with a base, a language, two keys, a description and a type. */
 async function shopWorkspace(id: string): Promise<void> {
   await lang("POST", "/workspace", {
@@ -117,6 +125,13 @@ describe("[integration] backup and import over the HTTP API", function () {
         "invalid_message",
       ],
       [
+        "a key of more than 32 levels",
+        "levels-d",
+        { messages: { en: nested(33) } },
+        400,
+        "invalid_key_path",
+      ],
+      [
         "texts of a language the backup does not declare",
         "locale-e",
         { messages: { en: { a: "x" }, de: { a: "y" } } },
@@ -136,6 +151,11 @@ describe("[integration] backup and import over the HTTP API", function () {
       expect(absent.status, `${label} created no workspace`).to.equal(404);
       expect(storage.files(id), label).to.deep.equal([]);
     }
+    const deepest = await lang("POST", "/import", {
+      id: "levels-kept",
+      messages: { en: nested(32) },
+    });
+    expect(deepest.status).to.equal(200);
     const newer = await lang("POST", "/import", {
       ...backup,
       id: "version-f",

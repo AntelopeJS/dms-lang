@@ -17,6 +17,11 @@ import {
 
 const TIMEOUT_MS = 20_000;
 const CHAIN_LENGTH = 10;
+const MAX_LINKS = 1000;
+
+function linksTo(key: string, count: number): string {
+  return Array.from({ length: count }, () => `@:${key}`).join(" ");
+}
 
 describe("[integration] Lang read actions: cases", function () {
   this.timeout(TIMEOUT_MS);
@@ -70,6 +75,28 @@ describe("[integration] Lang read actions: cases", function () {
         step(namespaceCoverageAction, { workspace: "cases", locale: "it" }),
       ),
     ).to.match(/\(unknown_locale\)$/);
+  });
+
+  it("linked-count: resolves 1000 linked messages in one text, and refuses more, in one text or through its links", async () => {
+    await seed("links", {
+      keys: {
+        "many.brand": { en: "Acme" },
+        "many.most": { en: linksTo("many.brand", MAX_LINKS) },
+        "many.over": { en: linksTo("many.brand", MAX_LINKS + 1) },
+        "many.top": { en: linksTo("many.middle", 40) },
+        "many.middle": { en: linksTo("many.brand", 40) },
+      },
+    });
+    const ask = (key: string) =>
+      step(translateAction, { workspace: "links", key, locale: "en" });
+
+    expect(textField(await ask("many.most"), "text")).to.equal(
+      Array.from({ length: MAX_LINKS }, () => "Acme").join(" "),
+    );
+    for (const key of ["many.over", "many.top"])
+      expect(await failureOf(ask(key)), key).to.match(
+        /more than 1000 .*\(linked_count\)$/,
+      );
   });
 
   it("figures: the base language, the heatmap limit and its order for one language, and the URL template for an empty language", async () => {

@@ -22,7 +22,7 @@ const SENTENCES = new Map<string, (details: Details) => string>(
     invalid_body: () => "the input is not valid",
     invalid_key_path: (d) => `${named(d, "path")} is not a valid key path`,
     invalid_new_key_path: (d) =>
-      `${named(d, "path")} is not a valid new key path: letters, digits, _ and -, at most 128 characters per segment`,
+      `${named(d, "path")} is not a valid new key path: letters, digits, _ and -, at most 128 characters per segment and 32 segments`,
     same_key_path: () => "the new key path is the current one",
     invalid_before: (d) => `${named(d, "before")} is not a sibling of the key`,
     invalid_value: (d) => `the text of ${named(d, "path")} is not a text`,

@@ -5,6 +5,8 @@ import { type MessageParams, renderMessage } from "./render-message";
 import { type KeyTexts, lookupTexts } from "./resolve";
 
 const MAX_LINK_DEPTH = 8;
+/** Most linked messages one text resolves, those of its linked messages included. */
+const MAX_LINKS = 1000;
 
 export interface TranslateRequest {
   workspace: string;
@@ -58,7 +60,8 @@ function textsOf(workspace: string, key: string): KeyTexts {
  * The text of a key in a language with its parameters filled: the language,
  * then its language subtag, then (with `fallback`) the fallback language and
  * its subtag, then the base language. Linked messages `@:key` are resolved
- * through the same chain; a cycle or a chain deeper than 8 fails.
+ * through the same chain; a cycle, a chain deeper than 8 or more than 1000
+ * linked messages in all fail.
  */
 export function translate(request: TranslateRequest): Translation {
   const served = serve(textsOf(request.workspace, request.key), request);
@@ -72,7 +75,13 @@ export function translate(request: TranslateRequest): Translation {
       missingParams: [],
     };
   const chain: string[] = [request.key];
+  let links = 0;
   const resolve = (key: string): string | undefined => {
+    links += 1;
+    if (links > MAX_LINKS)
+      throw new Error(
+        `Lang: more than ${MAX_LINKS} linked messages to resolve from "${request.key}" (linked_count)`,
+      );
     if (chain.includes(key))
       throw new Error(
         `Lang: linked messages loop through ${[...chain, key].join(" -> ")} (linked_cycle)`,

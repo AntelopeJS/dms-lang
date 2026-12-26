@@ -409,6 +409,31 @@ describe("[integration] texts and files of keys over the HTTP API", function () 
     expect(failure(await add(129))).to.deep.equal([400, "invalid_key_path"]);
   });
 
+  it("key-paths-have-at-most-32-levels: creates and renames to 32 levels, refuses 33 as invalid_key_path and writes nothing", async () => {
+    const id = "levels";
+    await seed(id, { keys: { "a.one": { en: "One" } } });
+    const levels = (count: number, name: string) =>
+      Array.from({ length: count }, () => name).join(".");
+    const add = (path: string) =>
+      lang("POST", "/key", { workspace: id, path, values: { en: "x" } });
+    const rename = (newPath: string) =>
+      lang("POST", "/key/rename", { workspace: id, path: "a.one", newPath });
+
+    expect(failure(await add(levels(33, "b")))).to.deep.equal([
+      400,
+      "invalid_key_path",
+    ]);
+    expect(failure(await rename(levels(33, "c")))).to.deep.equal([
+      400,
+      "invalid_key_path",
+    ]);
+    expect(readJson(join(storage.folder(id), "en.json"))).to.deep.equal({
+      a: { one: "One" },
+    });
+    expect((await add(levels(32, "b"))).status).to.equal(200);
+    expect((await rename(levels(32, "c"))).status).to.equal(200);
+  });
+
   it("files-are-written-back-in-their-own-layout: keeps two-space indentation, CRLF lines and no final newline when a key is written", async () => {
     const id = "layout";
     await seed(id, {
