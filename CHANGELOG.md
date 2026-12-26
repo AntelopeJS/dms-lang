@@ -1,5 +1,43 @@
 # Changelog
 
+## v0.15.0
+
+[compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.14.0...v0.15.0)
+
+### 🚀 Enhancements
+
+- Run on dms 0.33.0 and interface-dms 0.23.0 ([#260](https://github.com/AntelopeJS/dms-lang/pull/260))
+
+### 🩹 Fixes
+
+- Copy the @antelopejs/dms-lang entry from the read-only banner ([#254](https://github.com/AntelopeJS/dms-lang/pull/254))
+- **docs:** Pass the Helio demo onboarding in the capture script ([#257](https://github.com/AntelopeJS/dms-lang/pull/257))
+- Set limits on key levels and linked messages ([#259](https://github.com/AntelopeJS/dms-lang/pull/259))
+
+### 💅 Refactors
+
+- Use the shared automation registration lifecycle ([#251](https://github.com/AntelopeJS/dms-lang/pull/251))
+
+### 📖 Documentation
+
+- Cut the Translation docs from 10 pages to 5 ([#252](https://github.com/AntelopeJS/dms-lang/pull/252))
+
+### 📦 Build
+
+- Give test:frontend a 3 GB heap ([#256](https://github.com/AntelopeJS/dms-lang/pull/256))
+
+### 🏡 Chore
+
+- Check the locales with antelopejs-check-locales ([#253](https://github.com/AntelopeJS/dms-lang/pull/253))
+
+#### ⚠️ Breaking Changes
+
+- Run on dms 0.33.0 and interface-dms 0.23.0 ([#260](https://github.com/AntelopeJS/dms-lang/pull/260))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.14.0
 
 [compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.13.1...v0.14.0)
