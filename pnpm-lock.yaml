@@ -49,8 +49,8 @@ importers:
         specifier: ~0.6.0
         version: 0.6.0(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.5))(@antelopejs/interface-core@0.5.5)(@antelopejs/interface-database@0.4.6(@antelopejs/interface-core@0.5.5))
       '@antelopejs/tooling-configs':
-        specifier: https://pkg.pr.new/@antelopejs/tooling-configs@7ebc352
-        version: https://pkg.pr.new/@antelopejs/tooling-configs@7ebc352(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.46)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.49.0(@clack/prompts@1.9.0))(mongodb-memory-server@11.4.0(bare-buffer@3.7.3)(socks@2.8.8))(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.0.2009))(pixelmatch@8.0.0)(playwright-core@1.66.1)(sharp@0.35.5(@types/node@24.19.5))
+        specifier: ~0.13.0
+        version: 0.13.0(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.46)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.49.0(@clack/prompts@1.9.0))(mongodb-memory-server@11.4.0(bare-buffer@3.7.3)(socks@2.8.8))(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.0.2009))(pixelmatch@8.0.0)(playwright-core@1.66.1)(sharp@0.35.5(@types/node@24.19.5))
       '@intlify/core-base':
         specifier: ^11.1.12
         version: 11.4.25
@@ -147,8 +147,8 @@ importers:
         specifier: ~0.13.3
         version: 0.13.5(@antelopejs/core@1.26.2(mocha@12.0.3))
       '@antelopejs/tooling-configs':
-        specifier: https://pkg.pr.new/@antelopejs/tooling-configs@7ebc352
-        version: https://pkg.pr.new/@antelopejs/tooling-configs@7ebc352(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.46)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.49.0(@clack/prompts@1.9.0))(mongodb-memory-server@11.4.0(bare-buffer@3.7.3)(socks@2.8.8))(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.0.2009))(pixelmatch@8.0.0)(playwright-core@1.66.1)(sharp@0.35.5(@types/node@24.19.5))
+        specifier: ~0.13.0
+        version: 0.13.0(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.46)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.49.0(@clack/prompts@1.9.0))(mongodb-memory-server@11.4.0(bare-buffer@3.7.3)(socks@2.8.8))(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.0.2009))(pixelmatch@8.0.0)(playwright-core@1.66.1)(sharp@0.35.5(@types/node@24.19.5))
       '@nuxt/eslint-config':
         specifier: ^1.17.0
         version: 1.17.0(@typescript-eslint/utils@8.70.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.46)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
@@ -367,9 +367,8 @@ packages:
     peerDependencies:
       '@antelopejs/interface-core': ~0.5.1
 
-  '@antelopejs/tooling-configs@https://pkg.pr.new/@antelopejs/tooling-configs@7ebc352':
-    resolution: {integrity: sha512-mtcYp9R9CoCFI9ftwzuSRIuukMUWuA6bJtlJwVP+ssErGAEVNIbgP/h7m9sJRTxJfnxdkrHKnqRgEwzh3ctoSg==, tarball: https://pkg.pr.new/@antelopejs/tooling-configs@7ebc352}
-    version: 0.0.0-pr.675.659.g7ebc352
+  '@antelopejs/tooling-configs@0.13.0':
+    resolution: {integrity: sha512-K9ThuxTjBmtHkpw16v6wvmdJD72lM2LhpjkWdYX9zaO9mhxFsaRpRzbgCF3mm6Ok/SzY5JO0gwyqPPlsKbuQzQ==}
     engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
@@ -1887,8 +1886,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@oxlint/plugins@1.98.0':
-    resolution: {integrity: sha512-yOZ4Fq7szYty3KwAYADr66WhT27kwK41U26WgV08pWkp27WZFtdjuwJSzzgp5bTmSQe/q9DA1MU0W+j+KbXtZw==}
+  '@oxlint/plugins@1.99.0':
+    resolution: {integrity: sha512-CjStYF1dca8eRftFH/oCDUCYSBOngmO191mve1OuDX4uPQKiHOHaG9zIeip1DTedkzXDyPfrQT5YuqLU0aalZw==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
   '@phun-ky/typeof@2.0.3':
@@ -6048,10 +6047,10 @@ snapshots:
       - supports-color
     optional: true
 
-  '@antelopejs/tooling-configs@https://pkg.pr.new/@antelopejs/tooling-configs@7ebc352(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.46)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.49.0(@clack/prompts@1.9.0))(mongodb-memory-server@11.4.0(bare-buffer@3.7.3)(socks@2.8.8))(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.0.2009))(pixelmatch@8.0.0)(playwright-core@1.66.1)(sharp@0.35.5(@types/node@24.19.5))':
+  '@antelopejs/tooling-configs@0.13.0(@nuxt/eslint-config@1.17.0(@typescript-eslint/utils@8.70.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(@vue/compiler-sfc@3.5.46)(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(knip@6.49.0(@clack/prompts@1.9.0))(mongodb-memory-server@11.4.0(bare-buffer@3.7.3)(socks@2.8.8))(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.0.2009))(pixelmatch@8.0.0)(playwright-core@1.66.1)(sharp@0.35.5(@types/node@24.19.5))':
     dependencies:
       '@intlify/message-compiler': 11.5.3
-      '@oxlint/plugins': 1.98.0
+      '@oxlint/plugins': 1.99.0
       dts-bundle-generator: 9.5.1
       minimatch: 10.2.6
       semver: 7.8.6
@@ -7401,7 +7400,7 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.99.0':
     optional: true
 
-  '@oxlint/plugins@1.98.0': {}
+  '@oxlint/plugins@1.99.0': {}
 
   '@phun-ky/typeof@2.0.3': {}
 
