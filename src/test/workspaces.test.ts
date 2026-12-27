@@ -351,6 +351,19 @@ function describePublicAccess(): void {
       "invalid_key_path",
     );
   });
+
+  it("refuses a backup holding one language under two spellings instead of losing the texts of one", () => {
+    expectError(
+      () =>
+        importWorkspace({
+          id: "core-spellings",
+          locales: [{ code: "fr-FR" }],
+          messages: { "fr-FR": { a: "A" }, fr_FR: { b: "B" } },
+        }),
+      409,
+      "locale_exists",
+    );
+  });
 }
 
 function describeManifestWrites(directoryOf: () => string): void {

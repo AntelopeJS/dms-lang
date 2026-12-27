@@ -174,6 +174,12 @@ function importedMessages(
       code,
     );
     check(locale !== undefined, "undeclared_locale", { locale: code });
+    check(
+      !Object.hasOwn(result, locale),
+      "locale_exists",
+      { locale },
+      "duplicate_locale",
+    );
     result[locale] = cleanMessages(locale, tree);
   }
   assertNoClash(result);
