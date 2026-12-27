@@ -271,13 +271,18 @@ function inheritedOf(row: FlatTranslationRow, code: string) {
   return stringValue(ownValue(row.inherited, code)) || undefined
 }
 
+function baseTextOf(row: FlatTranslationRow): string {
+  const base = flat.value.defaultLocale
+  return rowValue(row, base) || (inheritedOf(row, base) ?? '')
+}
+
 function cellProps(row: FlatTranslationRow, column: LanguageCoverage) {
   const { key } = row
   const { code } = column
   const isEditing = editor.isEditing(key, code)
   return {
     value: rowValue(row, code),
-    baseValue: rowValue(row, flat.value.defaultLocale),
+    baseValue: baseTextOf(row),
     inherited: inheritedOf(row, code),
     override: isModules.value ? row.overrides?.[code] : undefined,
     isBase: column.isBase,
@@ -500,7 +505,7 @@ onBeforeUnmount(() => {
             "
             class="text-dimmed line-clamp-3 text-xs"
           >
-            <PlaceholderText :text="rowValue(row, flat.defaultLocale)" />
+            <PlaceholderText :text="baseTextOf(row)" />
           </p>
           <MatrixCell
             v-bind="cellProps(row, compactColumn)"

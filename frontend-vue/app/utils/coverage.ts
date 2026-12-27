@@ -4,10 +4,13 @@ import type {
   LanguageCoverage,
   NamespaceCoverage,
 } from '../types/lang'
+import { ownValue } from './ownValue.ts'
 import {
+  isLocaleValueMissing,
   isRowValueMissing,
   NAMESPACE_SEPARATOR,
   namespaceOf,
+  stringValue,
 } from './translations'
 
 const FULL_COVERAGE = 100
@@ -24,6 +27,14 @@ export const EMPTY_FLAT: FlatTranslations = {
   totalKeys: 0,
   baseMissing: 0,
   incompleteKeys: 0,
+}
+
+/** The text a key shows in a language: its own, else the one an installed module gives it. */
+export function shownText(row: FlatTranslationRow, locale: string): string {
+  const own = ownValue(row.values, locale)
+  return stringValue(
+    isLocaleValueMissing(own) ? ownValue(row.inherited, locale) : own,
+  )
 }
 
 /**

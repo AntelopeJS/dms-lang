@@ -76,3 +76,15 @@ void test("a save that lands after a language switch settles its own draft and n
   assert.equal(session.pending.value.length, 2);
   assert.equal(session.drafts.count.value, 0);
 });
+
+void test("the queue checks a text against the base text an installed module gives", async () => {
+  server.texts = { "dms.save": {} };
+  server.inherited = { "dms.save": { en: "Save {name}" } };
+  const { editing } = await openQueue();
+  editing.draft.value = "Sauver";
+  assert.equal(editing.baseText.value, "Save {name}");
+  assert.deepEqual(
+    editing.issues.value.map((issue) => issue.kind),
+    ["missing"],
+  );
+});
