@@ -6,6 +6,7 @@ import {
   assertEditable,
   checkAddLocale,
   checkBaseLocale,
+  checkManifest,
   checkNewWorkspace,
   checkRemoveLocale,
   checkWorkspace,
@@ -76,7 +77,7 @@ export function updateWorkspaceService(
 ): WorkspaceSummary {
   assertEditable();
   if (options.dryRun) {
-    const summary = getWorkspaceSummary(checkWorkspace(request.id));
+    const summary = getWorkspaceSummary(checkManifest(request.id));
     const { description, type, ...rest } = summary;
     const next: WorkspaceSummary = { ...rest };
     const nextDescription =
