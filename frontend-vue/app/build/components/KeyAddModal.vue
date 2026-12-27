@@ -116,7 +116,7 @@ const pathHelp = computed(() => {
   if (isOverride.value)
     return t('dms_lang.key_add.module_override', { path: trimmedPath.value })
   const namespace = namespaceOf(trimmedPath.value)
-  const siblings = props.existingKeys.filter(
+  const siblings = [...props.existingKeys, ...added.value].filter(
     (key) => namespaceOf(key) === namespace,
   ).length
   return t(

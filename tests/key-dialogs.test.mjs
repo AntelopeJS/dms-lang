@@ -4,7 +4,14 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LOCALES, MATRIX, mountOn, server, settle } from "./helpers/pages.mjs";
+import {
+  LOCALES,
+  MATRIX,
+  mountOn,
+  server,
+  settle,
+  t,
+} from "./helpers/pages.mjs";
 
 const { default: KeyAddModal } =
   await import("../frontend-vue/app/build/components/KeyAddModal.vue");
@@ -53,3 +60,23 @@ for (const { name, component, props, submit } of DIALOGS)
     await settle();
     assert.equal(Object.hasOwn(server.texts, "a.three"), true);
   });
+
+void test("Add another counts the keys just added in the namespace of the next one", async () => {
+  const ui = await mountOn(MATRIX, KeyAddModal, ADD_PROPS);
+  /** @param {string} path */
+  const typePath = async (path) => {
+    ui.propsOf("DmsInputText")[0]["onUpdate:modelValue"]?.(path);
+    await settle();
+  };
+  ui.propsOf("DmsInputCheckbox")[0]["onUpdate:modelValue"]?.(true);
+  await typePath("shop.a");
+  ui.propsOf("DmsInputTextarea")[0]["onUpdate:modelValue"]?.("A");
+  await settle();
+  ui.button(ADD)?.onClick?.();
+  await settle();
+  await typePath("shop.b");
+  assert.equal(
+    ui.propsOf("UFormField")[0].help,
+    t("dms_lang.key_add.path_namespace", { namespace: "shop", count: 1 }),
+  );
+});
