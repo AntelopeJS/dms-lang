@@ -431,10 +431,10 @@ export function deleteKey(store: KeyStore, path: string): void {
   store.track?.({ path: key, messages: store.messages });
 }
 
-/** The locales a request names (`locales`, a list of codes), every locale of the store when absent. */
+/** The locales a request names (`locales`, a list of codes), each once, every locale of the store when absent. */
 function targetLocales(store: KeyStore, locales?: string[]): string[] {
   return locales
-    ? locales.map((code) => storeLocale(store, code))
+    ? [...new Set(locales.map((code) => storeLocale(store, code)))]
     : store.locales;
 }
 

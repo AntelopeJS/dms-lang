@@ -393,4 +393,25 @@ describe("[integration] trigger cases: a write seen through what it leaves behin
       await watch.stop();
     }
   });
+
+  it("override-not-there: removing the override of a key the project does not override fires nothing, and a language named twice counts once", async () => {
+    project.reset();
+    project.put("app-fr-FR.json", { dms_lang: { title: "Les nôtres" } });
+    const watch = await capture(translationsChangedTrigger, {
+      workspace: "default",
+    });
+    try {
+      for (const locales of [["en"], ["fr", "FR"]])
+        await lang("DELETE", "/key/override", {
+          workspace: "default",
+          path: "dms_lang.title",
+          locales,
+        });
+      expect(watch.received.map((event) => event.locales)).to.deep.equal([
+        ["fr"],
+      ]);
+    } finally {
+      await watch.stop();
+    }
+  });
 });
