@@ -245,6 +245,10 @@ export const useWorkspaceFlat = () => {
     setFlat(workspace, withRow(flatOf(workspace), key, row))
   }
 
+  function rereadAfterPending(workspace: string, keys: string[]) {
+    if (readOf(workspace)?.pending.value) recordChange(workspace, { keys })
+  }
+
   function applyRow(
     workspace: string,
     key: string,
@@ -253,6 +257,7 @@ export const useWorkspaceFlat = () => {
   ) {
     const flat = withRow(flatOf(workspace), key, response.row, before)
     setFlat(workspace, { ...flat, ...response.counts })
+    rereadAfterPending(workspace, [key, response.row?.key ?? key])
     workspaces.patchCounts(workspace, response.counts)
   }
 
@@ -289,19 +294,24 @@ export const useWorkspaceFlat = () => {
  * Keeps the translations of the page in step with the other tabs and
  * users, once per page however many of its blocks mount it: they follow the
  * module's realtime changes and are read again when the tab comes back into
- * view after a while.
+ * view after a while. A refresh joins the read already on its way, which may
+ * have started before the change: what is still marked as changed once it
+ * ends is read then.
  */
 export function useLangChanges(): void {
   if (import.meta.env.SSR) return
   const { selectedWorkspace, fetchWorkspaces } = useI18nWorkspaces()
   const selected = useFlatRead(selectedWorkspace, { immediate: false })
-  const readAgain = () => {
-    if (selected.data.value !== null) void selected.refresh({ dedupe: 'defer' })
+  const readAgain = async () => {
+    if (selected.data.value === null) return
+    await selected.refresh({ dedupe: 'defer' })
+    if (changedKeys.has(selectedWorkspace.value))
+      await selected.refresh({ dedupe: 'defer' })
   }
   watch(heardChanges, readAgain)
   watch(tabReturns, () => {
     void fetchWorkspaces()
-    readAgain()
+    void readAgain()
   })
   if (syncUsers === 0) syncScope = startSync(selectedWorkspace)
   syncUsers += 1

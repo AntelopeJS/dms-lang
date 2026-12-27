@@ -167,3 +167,90 @@ void test("a realtime change reads just the rows it names, and skips the tab's o
   assert.equal(keysOf(run.result), "A,b again");
   run.stop();
 });
+
+/**
+ * The translations in a browser, over a server whose texts change and whose
+ * next answer waits for `release`.
+ */
+function liveRun() {
+  /** @type {{ [key: string]: string }} */
+  const texts = { a: "A", b: "B" };
+  /** @type {PromiseWithResolvers<void> | undefined} */
+  let held;
+  const run = browserRun(
+    () => {
+      const translations = useWorkspaceFlat();
+      useWorkspaceFlatSync();
+      return translations;
+    },
+    {
+      /** @param {import("./helpers/frontend-runtime.mjs").Read} read */
+      async respond(read) {
+        const answer =
+          read.url === `${API}/flat`
+            ? {
+                ...flat,
+                rows: Object.keys(texts).map((key) => row(key, texts[key])),
+              }
+            : read.url === `${API}/row`
+              ? {
+                  row: row(read.query.key, texts[read.query.key]),
+                  counts: counts(2),
+                }
+              : respond(read);
+        if (read.url !== `${API}/workspaces`) await held?.promise;
+        return answer;
+      },
+    },
+  );
+  return {
+    run,
+    texts,
+    hold: () => {
+      held = Promise.withResolvers();
+    },
+    release: () => {
+      held?.resolve();
+      held = undefined;
+    },
+    /** @param {string[]} keys */
+    hear: async (keys) => {
+      realtime.handler({
+        type: "changed",
+        payload: { session: "other", keys },
+      });
+      await sleep(REALTIME_DEBOUNCE_MS + 50);
+    },
+  };
+}
+
+void test("a change heard while another one is read is read too", async () => {
+  const { run, texts, hold, release, hear } = liveRun();
+  await sleep(10);
+  hold();
+  texts.a = "A2";
+  await hear(["a"]);
+  texts.b = "B2";
+  await hear(["b"]);
+  release();
+  await sleep(50);
+  assert.equal(keysOf(run.result), "A2,B2");
+  run.stop();
+});
+
+void test("a text saved while the translations are read stays on screen", async () => {
+  const { run, texts, hold, release, hear } = liveRun();
+  await sleep(10);
+  hold();
+  texts.b = "B2";
+  await hear(["b"]);
+  texts.a = "Mine";
+  run.result.applyRow("default", "a", {
+    row: row("a", "Mine"),
+    counts: counts(2),
+  });
+  release();
+  await sleep(REALTIME_DEBOUNCE_MS + 100);
+  assert.equal(keysOf(run.result), "Mine,B2");
+  run.stop();
+});
