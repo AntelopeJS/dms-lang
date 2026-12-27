@@ -46,10 +46,12 @@ jobs:
       extra-commands-job: true
       nightly: ${{ inputs.nightly == true }}
       # The journeys of e2e/: the @smoke ones on a ready pull request, every
-      # journey in three shards in the merge queue, nightly, on a manual run
-      # and on a pull request labelled `ci:full`.
+      # journey in eight shards in the merge queue, nightly, on a manual run
+      # and on a pull request labelled `ci:full`. The seed orders the journeys
+      # so that each shard holds about the same recorded journey time.
       e2e-script: e2e
-      e2e-shards: 3
+      e2e-shards: 8
+      e2e-env: DMS_E2E_SHUFFLE=lang-1161
       e2e-cache-paths: |
         ~/.cache/mongodb-binaries
         e2e/playground/.antelope/cache
