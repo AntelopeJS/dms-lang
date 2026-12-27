@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "@antelopejs/interface-core/config";
 
@@ -7,6 +8,10 @@ const editableMode = process.env.DMS_LANG_EDITABLE;
 const workspacesDir = path.join(
   process.env.HOME ?? ".",
   "dms-lang-workspaces",
+);
+
+const checkout = path.dirname(
+  realpathSync(path.join(__dirname, "../../package.json")),
 );
 
 /** `DMS_LANG_EDITABLE=default` leaves the option out, to run the module's own default. */
@@ -20,10 +25,12 @@ if (editableMode !== "default") langConfig.editable = editableMode !== "false";
 /**
  * The repository's playground with the ports, origins, secrets and mail
  * the e2e kit sets for a run. The playground module and the module under
- * verification are the checkout's own builds.
+ * verification are the checkout's own builds. Every run shares the module
+ * cache of the checkout, which CI saves between runs.
  */
 export default defineConfig({
   name: "dms-lang-e2e",
+  cacheFolder: path.join(checkout, "e2e/playground/.antelope/cache"),
   modules: {
     app: {
       source: { type: "local", path: "." },
