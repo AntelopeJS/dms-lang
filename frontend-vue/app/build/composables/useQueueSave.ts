@@ -78,12 +78,6 @@ function targetOf(context: QueueSaveContext, key: string): DraftId {
   return { workspace: workspace.value, locale: session.locale.value, key }
 }
 
-/** Whether the queue still shows the workspace and the language of a text. */
-function isShown(context: QueueSaveContext, target: DraftId): boolean {
-  const shown = targetOf(context, target.key)
-  return shown.workspace === target.workspace && shown.locale === target.locale
-}
-
 /** Drops a key deleted elsewhere, its draft offered in a toast. */
 function onDeleted(context: QueueSaveContext, target: DraftId) {
   const { session, saves, toasts } = context
@@ -124,8 +118,7 @@ const SAVE_FAILURES: Record<KeySaveFailureKind, SaveFailureHandler> = {
 
 /**
  * Sends a text, expecting the one its draft started on. Once saved, a text
- * typed during the save stays as a draft, and the queue stays on its key; a
- * queue that shows another language by then does not move.
+ * typed during the save stays as a draft, and the queue stays on its key.
  */
 async function send(context: QueueSaveContext, write: QueueWrite) {
   const { session, state, saves } = context
@@ -144,7 +137,6 @@ async function send(context: QueueSaveContext, write: QueueWrite) {
   const draft = session.drafts.at(target)
   const isTypedMeanwhile = draft.text !== undefined && draft.text !== typed
   draft.settle({ typed, stored: storedText(value) })
-  if (!isShown(context, target)) return
   const step = session.complete(key, write.shouldAdvance && !isTypedMeanwhile)
   context.toasts.showStep(step)
 }
@@ -230,7 +222,7 @@ async function markReviewed(context: QueueSaveContext) {
     return context.failures.reportFailure(outcome.error)
   }
   context.toasts.notify(t('dms_lang.drawer.reviewed', { code, key }))
-  if (isShown(context, target)) context.toasts.showStep(session.complete(key))
+  context.toasts.showStep(session.complete(key))
 }
 
 function saveState(): QueueSaveState {

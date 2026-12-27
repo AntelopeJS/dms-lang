@@ -29,7 +29,8 @@ let isClearedOnLeave = false
 /**
  * Drops the drafts once the page shows anything else than the Language page
  * (the leave guard asked first). Watched once for the app, outside any page:
- * switching language or workspace stays on the same path and keeps them.
+ * switching language or workspace remounts the page on the same path and
+ * keeps them.
  */
 function clearOnLeave(path: () => string, drafts: Ref<QueueDrafts>) {
   if (isClearedOnLeave || import.meta.env.SSR) return
@@ -100,9 +101,9 @@ function draftAt(drafts: Ref<QueueDrafts>, target: DraftId) {
 
 /**
  * The drafts of the queue, per workspace, language and key, kept in the app
- * state: the drafts left in another language or workspace are still there on
- * the way back. They only go once the page is left (the leave guard asked
- * first) or once saved or discarded.
+ * state: switching language or workspace remounts the page, and the drafts
+ * left there are still there on the way back. They only go once the page is
+ * left (the leave guard asked first) or once saved or discarded.
  */
 export function useQueueDrafts(locale: Ref<string>) {
   const { selectedWorkspace } = useI18nWorkspaces()
