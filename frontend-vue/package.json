@@ -34,7 +34,7 @@
     "vue": "^3.5.0"
   },
   "peerDependencies": {
-    "@nuxt/ui": "4.13.1",
+    "@nuxt/ui": "4.13.3",
     "@vueuse/core": "^14.4.0",
     "vue": "^3.5.0"
   },
