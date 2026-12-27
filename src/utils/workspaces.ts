@@ -609,7 +609,7 @@ export function workspaceKeyStore(id: string): KeyStore {
     messages: readMessagesAt(dir, locales),
     reference: {},
     load: (code) => readJsonForWrite(localeFile(dir, code)),
-    fileOf: (code) => localeFile(dir, code),
+    fileOf: (code) => () => localeFile(dir, code),
     save: (code, data) => writeJson(localeFile(dir, code), data),
   };
 }

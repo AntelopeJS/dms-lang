@@ -281,6 +281,38 @@ describe("[integration] Lang write actions on the project files: cases", functio
       undefined,
     );
   });
+
+  it("import-language over three project files: each text lands in the last file defining its key, else the one holding its namespace, else the app file, not in the first file that matches", async () => {
+    project.reset();
+    project.put("app-crm-fr-FR.json", { crm: { title: "Clients" } });
+    project.put("app-fr-FR.json", { shop: { title: "Boutique" } });
+    project.put("team-fr-FR.json", {
+      shop: { title: "Magasin" },
+      team: { title: "Équipe" },
+    });
+    await step(importLanguageAction, {
+      workspace: "default",
+      locale: "fr",
+      createKeys: true,
+      messages: {
+        "crm.title": "Contacts",
+        "shop.title": "Échoppe",
+        "crm.subtitle": "Suivi",
+        "billing.title": "Factures",
+      },
+    });
+    expect(project.read("app-crm-fr-FR.json")).to.deep.equal({
+      crm: { title: "Contacts", subtitle: "Suivi" },
+    });
+    expect(project.read("app-fr-FR.json")).to.deep.equal({
+      shop: { title: "Boutique" },
+      billing: { title: "Factures" },
+    });
+    expect(project.read("team-fr-FR.json")).to.deep.equal({
+      shop: { title: "Échoppe" },
+      team: { title: "Équipe" },
+    });
+  });
 });
 
 /** A write to the project files, and the files it starts from beside those of a fresh project. */

@@ -140,19 +140,18 @@ export function getLocaleCodes(origin: OriginFilter): string[] {
 }
 
 /**
- * The project file a key of a locale is written to (see
+ * Picks the project file each key of a locale is written to (see
  * {@link writeTargetOf}): the one defining it, else the one holding its
  * longest namespace, else the `app-<xx-XX>.json` file; null when the project has no
- * file for the locale.
+ * file for the locale. The files are read once, at the call.
  */
-export function getOwnWriteTarget(
+export function ownWriteTargets(
   localeCode: string,
-  segments: string[],
-): string | null {
+): (segments: string[]) => string | null {
   const files = (ownValue(currentRegistry(), localeCode) ?? [])
     .filter((e) => e.origin === "own")
     .map(({ path }) => ({ path, data: readJson(path) }));
-  return writeTargetOf(files, segments) ?? null;
+  return (segments) => writeTargetOf(files, segments) ?? null;
 }
 
 /** What the project files of a locale that define the key at `segments` hold there, the value that shows last. */

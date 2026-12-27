@@ -77,10 +77,13 @@ function applyPlanned(
   locale: string,
   planned: PlannedText[],
 ): void {
+  const fileOf = store.fileOf?.(locale);
   const groups = new Map<string, PlannedText[]>();
   for (const entry of planned) {
-    const file = store.fileOf?.(locale, entry[0].split(".")) ?? locale;
-    groups.set(file, [...(groups.get(file) ?? []), entry]);
+    const file = fileOf?.(entry[0].split(".")) ?? locale;
+    const group = groups.get(file);
+    if (group) group.push(entry);
+    else groups.set(file, [entry]);
   }
   for (const entries of groups.values()) {
     const first = entries[0]?.[0].split(".") ?? [];
