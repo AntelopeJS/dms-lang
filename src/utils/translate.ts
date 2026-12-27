@@ -1,6 +1,7 @@
 import { check } from "./errors";
 import { validateKeyPath } from "./json";
 import { findLocale, languageOf } from "./locale-codes";
+import { assertMessageSyntax } from "./message-syntax";
 import { type MessageParams, renderMessage } from "./render-message";
 import { type KeyTexts, lookupTexts } from "./resolve";
 
@@ -74,6 +75,7 @@ export function translate(request: TranslateRequest): Translation {
       usedFallback: false,
       missingParams: [],
     };
+  assertMessageSyntax(served.locale, served.template);
   const chain: string[] = [request.key];
   let links = 0;
   const resolve = (key: string): string | undefined => {
@@ -98,10 +100,6 @@ export function translate(request: TranslateRequest): Translation {
     return rendered.text;
   };
   const rendered = renderMessage(served.template, request.params, resolve);
-  check(rendered.compiles, "invalid_message", {
-    path: request.key,
-    locale: served.locale,
-  });
   const asked = [request.locale, languageOf(request.locale)];
   return {
     text: rendered.text,

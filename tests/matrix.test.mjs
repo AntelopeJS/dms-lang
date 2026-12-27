@@ -110,3 +110,24 @@ void test("parseFilter falls back to all", () => {
   assert.equal(parseFilter("nope"), "all");
   assert.equal(parseFilter(undefined), "all");
 });
+
+void test("the search finds the text an installed module gives a key", () => {
+  const rows = [
+    {
+      key: "dms.save",
+      values: { fr: "Sauver" },
+      inherited: { en: "Save changes", fr: "Enregistrer" },
+    },
+    { key: "dms.close", values: { en: "Close" } },
+  ];
+  /** @param {string} search */
+  const found = (search) =>
+    useMatrixFilters(
+      vue.ref({ ...flat, rows }),
+      vue.ref({ ...EMPTY_FILTERS, search }),
+      vue.ref(new Set()),
+    ).rows.value.map((row) => row.key);
+  assert.deepEqual(found("changes"), ["dms.save"]);
+  assert.deepEqual(found("sauver"), ["dms.save"]);
+  assert.deepEqual(found("enregistrer"), []);
+});

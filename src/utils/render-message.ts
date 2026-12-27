@@ -74,6 +74,7 @@ function linkedText(rendering: Rendering, node: LinkedNode): string {
       : node.key.type === NodeTypes.List
         ? parameter(rendering, String(node.key.index))
         : (node.key.value ?? "");
+  if (key === "") return "";
   rendering.linked.push(key);
   const text = rendering.resolve?.(key) ?? "";
   const modifier = node.modifier

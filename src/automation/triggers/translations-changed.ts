@@ -38,7 +38,11 @@ function matches(
   if (operations.length > 0 && !operations.includes(change.operation))
     return false;
   const prefix = config.keyPrefix ?? "";
-  return prefix === "" || change.keys.some((key) => matchesPrefix(key, prefix));
+  const keys = [
+    ...change.keys,
+    ...(change.previousKey === undefined ? [] : [change.previousKey]),
+  ];
+  return prefix === "" || keys.some((key) => matchesPrefix(key, prefix));
 }
 
 function payloadOf(change: LangChange) {

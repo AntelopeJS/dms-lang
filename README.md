@@ -18,7 +18,7 @@
 
 - Reads every locale file the dashboard loads and shows how complete each language is, with a namespace × language heatmap.
 - Edits every key side by side in a translation matrix, with placeholder checks, filters and CSV export.
-- Walks one language key by key in a translation queue, with the base text and the other languages for context.
+- Walks one language key by key in a translation queue, with the base text and up to two other languages for context.
 - Hosts translation workspaces for your other apps and serves them as public JSON at `/i18n/<workspace>/<locale>.json`.
 
 ## Install

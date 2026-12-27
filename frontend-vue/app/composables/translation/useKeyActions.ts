@@ -56,7 +56,10 @@ async function moduleRows(
   return (await context.translations.loadModules()).rows
 }
 
-async function addKey(context: KeyActionsContext): Promise<string[]> {
+async function addKey(
+  context: KeyActionsContext,
+  initialPath?: string,
+): Promise<string[]> {
   const { flat } = context.translations
   const modal = context.overlay.create(KeyAddModal, {
     props: {
@@ -65,6 +68,7 @@ async function addKey(context: KeyActionsContext): Promise<string[]> {
       locales: flat.value.locales,
       existingKeys: rowsOf(context).map((row) => row.key),
       moduleRows: await moduleRows(context),
+      initialPath,
     },
     destroyOnClose: true,
   })
@@ -228,7 +232,7 @@ export const useKeyActions = () => {
     tryMutate: useMutationToast().tryMutate,
   }
   return {
-    addKey: () => addKey(context),
+    addKey: (initialPath?: string) => addKey(context, initialPath),
     renameKey: (path: string) => renameKey(context, path),
     deleteKey: (path: string) => deleteKey(context, path),
     revertToModule: (path: string) => revertToModule(context, path),

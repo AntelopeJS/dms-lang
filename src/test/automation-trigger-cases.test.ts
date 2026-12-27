@@ -323,3 +323,117 @@ describe("[integration] trigger cases: lang.module-texts-changed origin", functi
     }
   });
 });
+
+describe("[integration] trigger cases: a write seen through what it leaves behind", function () {
+  this.timeout(TIMEOUT_MS);
+  useWorkspaceStorage(true);
+  const project = useProjectFiles();
+
+  it("rename-out-of-prefix: a key renamed out of the watched prefix fires, a rename outside it does not", async () => {
+    await seed("moves", { keys: { "cart.a": { en: "A" } } });
+    const watch = await capture(translationsChangedTrigger, {
+      workspace: "moves",
+      keyPrefix: "cart",
+    });
+    try {
+      await lang("POST", "/key/rename", {
+        workspace: "moves",
+        path: "cart.a",
+        newPath: "basket.a",
+      });
+      await lang("POST", "/key/rename", {
+        workspace: "moves",
+        path: "basket.a",
+        newPath: "basket.b",
+      });
+      expect(
+        watch.received.map((event) => [event.previousKey, event.keys]),
+      ).to.deep.equal([["cart.a", ["basket.a"]]]);
+    } finally {
+      await watch.stop();
+    }
+  });
+
+  it("base-text-two-files: clearing a text or removing an override reports the text another project file then shows, and nothing when it is the same", async () => {
+    project.reset();
+    project.put("app-crm-en-GB.json", {
+      shop: { title: "Store", pay: "Pay {price}" },
+      dms_lang: { title: "First" },
+    });
+    project.put("app-en-GB.json", {
+      shop: { title: "Shop", pay: "Pay {price}" },
+      dms_lang: { title: "Second" },
+    });
+    const watch = await capture(baseTextChangedTrigger, {
+      workspace: "default",
+    });
+    try {
+      for (const path of ["shop.title", "shop.pay"])
+        await lang("PUT", "/key", {
+          workspace: "default",
+          path,
+          values: { en: null },
+        });
+      await lang("DELETE", "/key/override", {
+        workspace: "default",
+        path: "dms_lang.title",
+      });
+      expect(
+        watch.received.map((event) => [
+          event.key,
+          event.previousText,
+          event.text,
+          event.removed,
+        ]),
+      ).to.deep.equal([
+        ["shop.title", "Shop", "Store", false],
+        ["dms_lang.title", "Second", "First", false],
+      ]);
+    } finally {
+      await watch.stop();
+    }
+  });
+
+  it("override-not-there: removing the override of a key the project does not override fires nothing, and a language named twice counts once", async () => {
+    project.reset();
+    project.put("app-fr-FR.json", { dms_lang: { title: "Les nôtres" } });
+    const watch = await capture(translationsChangedTrigger, {
+      workspace: "default",
+    });
+    try {
+      for (const locales of [["en"], ["fr", "FR"]])
+        await lang("DELETE", "/key/override", {
+          workspace: "default",
+          path: "dms_lang.title",
+          locales,
+        });
+      expect(watch.received.map((event) => event.locales)).to.deep.equal([
+        ["fr"],
+      ]);
+    } finally {
+      await watch.stop();
+    }
+  });
+
+  it("completion-by-removal: removing the only language that holds a key completes the languages that lacked it", async () => {
+    await seed("drop", {
+      locales: ["en", "fr", "de"],
+      keys: { a: { en: "A", fr: "Ah" }, only: { de: "Nur" } },
+    });
+    const watch = await capture(languageCompletedTrigger, {
+      workspace: "drop",
+    });
+    try {
+      await lang("DELETE", "/languages/drop/de");
+      expect(
+        watch.received.map((event) => [
+          event.locale,
+          event.operation,
+          event.totalKeys,
+        ]),
+      ).to.deep.equal([["fr", "language-removed", 1]]);
+    } finally {
+      await watch.stop();
+    }
+  });
+});

@@ -12,6 +12,7 @@ import {
   type DraftCheck,
   type DraftEntry,
   type DraftGroup,
+  type DraftId,
   type QueueDraft,
   type QueueDrafts,
   type SentDraft,
@@ -71,10 +72,6 @@ function draftWrites(drafts: Ref<QueueDrafts>, idOf: DraftIdOf) {
       const draft = draftOf(key)
       if (draft) set(key, { ...draft, start: savedText(saved) })
     },
-    /** Once `sent` is saved: drops the draft, or keeps what was typed meanwhile. */
-    settle(key: string, sent: SentDraft) {
-      drafts.value = settledDrafts(drafts.value, idOf(key), sent)
-    },
     drop(key: string) {
       drafts.value = withoutDraft(drafts.value, idOf(key))
     },
@@ -83,6 +80,21 @@ function draftWrites(drafts: Ref<QueueDrafts>, idOf: DraftIdOf) {
       const { kept, taken } = takeDrafts(drafts.value, isGone)
       if (taken.length) drafts.value = kept
       return taken
+    },
+  }
+}
+
+/** One draft by where it was typed, whatever language the page shows by now. */
+function draftAt(drafts: Ref<QueueDrafts>, target: DraftId) {
+  const id = draftIdOf(target)
+  return {
+    text: drafts.value[id]?.value,
+    /** Once `sent` is saved: drops the draft, or keeps what was typed meanwhile. */
+    settle(sent: SentDraft) {
+      drafts.value = settledDrafts(drafts.value, id, sent)
+    },
+    drop() {
+      drafts.value = withoutDraft(drafts.value, id)
     },
   }
 }
@@ -104,6 +116,7 @@ export function useQueueDrafts(locale: Ref<string>) {
     group.workspace === selectedWorkspace.value && group.locale === locale.value
   return {
     ...draftWrites(drafts, idOf),
+    at: (target: DraftId) => draftAt(drafts, target),
     /** Every draft, wherever it was typed: leaving the page loses them all. */
     count: computed(() => Object.keys(drafts.value).length),
     groups,

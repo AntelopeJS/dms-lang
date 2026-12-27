@@ -1,5 +1,6 @@
 import { ownValue } from '../../utils/ownValue.ts'
 import type { QueueSession } from '../../composables/translation/useQueueSession'
+import { shownText } from '../../utils/coverage'
 import {
   checkMessage,
   hasBlockingIssue,
@@ -13,7 +14,7 @@ import {
 export function useQueueEditing(session: QueueSession) {
   const { current, locale, baseLocale, drafts } = session
   const baseText = computed(() =>
-    stringValue(ownValue(current.value?.values, baseLocale.value)),
+    current.value ? shownText(current.value, baseLocale.value) : '',
   )
   const savedText = computed(() =>
     stringValue(ownValue(current.value?.values, locale.value)),

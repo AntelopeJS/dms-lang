@@ -95,7 +95,19 @@ function backupProblem(content: JsonObject): BackupProblem | undefined {
   return version > BACKUP_VERSION ? 'newer' : undefined
 }
 
+const TEXT_FIELDS = ['id', 'defaultLocale', 'description']
+
+function isText(value: JsonValue): value is string {
+  return typeof value === 'string'
+}
+
+/** Whether the fields the import form shows as texts are texts, when they are there. */
+function hasTextFields(content: JsonObject): boolean {
+  return TEXT_FIELDS.every((field) => isText(content[field] ?? ''))
+}
+
 function backupRead(content: JsonObject, messages: LocaleMessages): BackupRead {
+  if (!hasTextFields(content)) return INVALID
   const problem = backupProblem(content)
   if (problem) return { problem }
   return { backup: { ...content, messages } }

@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import { storedText } from '../../utils/keySaves'
+import { storedText, type HandedText } from '../../utils/keySaves'
 import {
   checkMessage,
   escapeMessage,
@@ -181,6 +181,7 @@ async function commitCell(
   const address = addressOf(context, key, code)
   if (draft === shownValue(key, code)) {
     saves.end(address)
+    if (saves.failureOf(address)) saves.discard(address)
     return moveFrom(context, key, code, move)
   }
   if (
@@ -201,7 +202,10 @@ function leaveEditing(context: EditorContext) {
   const draft = context.live.text ?? cell.draft
   close(context)
   const origin = saves.originOf(address)
-  if (storedText(draft) === (origin ?? null)) return saves.end(address)
+  if (storedText(draft) === (origin ?? null)) {
+    if (saves.failureOf(address)) saves.discard(address)
+    return saves.end(address)
+  }
   if (keepInvalid(context, address, draft)) return
   if (isBase && storedText(draft) === null && origin)
     return saves.keep(address, draft, context.clearBaseKept())
@@ -236,19 +240,19 @@ async function openKey(
   focusLocale?: string,
 ) {
   const { saves, panel, locales } = context.options
-  const failures = locales()
-    .map((code) => [
-      code,
-      saves.failureOf(addressOf(context, key, code))?.draft,
-    ])
-    .filter((entry): entry is [string, string] => entry[1] !== undefined)
+  const failures = locales().flatMap((code): [string, HandedText][] => {
+    const failure = saves.failureOf(addressOf(context, key, code))
+    return failure
+      ? [[code, { text: failure.draft, start: failure.start }]]
+      : []
+  })
   const initialDrafts = failures.length
     ? Object.fromEntries(failures)
     : undefined
   if (!(await panel.open({ key, focusLocale, initialDrafts }))) return
-  for (const [code, draft] of failures) {
+  for (const [code, { text }] of failures) {
     const address = addressOf(context, key, code)
-    if (saves.failureOf(address)?.draft === draft) saves.discard(address)
+    if (saves.failureOf(address)?.draft === text) saves.discard(address)
   }
 }
 
@@ -273,7 +277,9 @@ async function openFromCell(
   const address = addressOf(context, key, code)
   const failure = saves.failureOf(address)
   const text = draft !== shownValue(key, code) ? draft : failure?.draft
-  const initialDrafts = text === undefined ? undefined : { [code]: text }
+  const start = failure ? failure.start : saves.originOf(address)
+  const initialDrafts =
+    text === undefined ? undefined : { [code]: { text, start } }
   const isShown = await panel.open({ key, focusLocale: code, initialDrafts })
   if (!isEditing(context, key, code)) return
   if (!isShown) return reopenEditor(context, key, code, draft)

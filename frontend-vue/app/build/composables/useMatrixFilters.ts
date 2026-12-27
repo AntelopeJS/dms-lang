@@ -4,11 +4,11 @@ import type {
   FlatTranslations,
   TranslationFilter,
 } from '../../types/lang'
+import { shownText } from '../../utils/coverage.ts'
 import {
   isRowValueMissing,
   namespaceOf,
   needsReview,
-  stringValue,
 } from '../../utils/translations.ts'
 
 export interface MatrixGroup {
@@ -75,7 +75,10 @@ function rowStatus(
 }
 
 function searchText(row: FlatTranslationRow): string {
-  const values = Object.values(row.values).map(stringValue)
+  const locales = new Set(
+    [row.values, row.inherited ?? {}].flatMap((texts) => Object.keys(texts)),
+  )
+  const values = [...locales].map((locale) => shownText(row, locale))
   return [row.key, ...values].join('\n').toLowerCase()
 }
 

@@ -3,8 +3,12 @@ import type { ComputedRef, Ref } from 'vue'
 import type { FlatTranslationRow } from '../../types/lang'
 import type { QueueSession } from '../../composables/translation/useQueueSession'
 import type { KeySaveFailureKind } from '../../utils/keySaveErrors'
-import { savedText as expectedTextOf, storedText } from '../../utils/keySaves'
-import { DRAFT_SEPARATOR } from '../../utils/queueDrafts'
+import {
+  savedText as expectedTextOf,
+  storedText,
+  type ExpectedText,
+} from '../../utils/keySaves'
+import { DRAFT_SEPARATOR, type DraftId } from '../../utils/queueDrafts'
 import type { QueueEditing } from './useQueueEditing'
 import { useKeySaves, type KeyWriteFailed } from './useKeySaves'
 import { useQueueToasts } from './useQueueToasts'
@@ -20,9 +24,14 @@ interface Rejection {
   problems: string[]
 }
 
-/** A save on its way: the text typed and the text it stores. */
+/**
+ * A save on its way: where its text was typed, which stays the same when the
+ * page shows another language meanwhile, the text it expects to replace, the
+ * text typed and the text it stores.
+ */
 interface QueueWrite {
-  row: FlatTranslationRow
+  target: DraftId
+  expected: ExpectedText
   typed: string
   value: string
   shouldAdvance: boolean
@@ -63,13 +72,19 @@ function isArmedFor(context: QueueSaveContext, key: string): boolean {
   return context.state.armed.value === armId(key, context.editing.draft.value)
 }
 
+/** Where a text typed for a key goes: the workspace and the language shown. */
+function targetOf(context: QueueSaveContext, key: string): DraftId {
+  const { workspace, session } = context
+  return { workspace: workspace.value, locale: session.locale.value, key }
+}
+
 /** Drops a key deleted elsewhere, its draft offered in a toast. */
-function onDeleted(context: QueueSaveContext, row: FlatTranslationRow) {
-  const { session, saves, toasts, workspace } = context
-  const draftText = session.drafts.read(row.key)
-  session.drafts.drop(row.key)
-  saves.dropRow({ workspace: workspace.value, key: row.key })
-  toasts.announceDeleted(row.key, draftText)
+function onDeleted(context: QueueSaveContext, target: DraftId) {
+  const { session, saves, toasts } = context
+  const draft = session.drafts.at(target)
+  draft.drop()
+  saves.dropRow(target)
+  toasts.announceDeleted(target.key, draft.text)
 }
 
 function onInvalid(
@@ -79,8 +94,8 @@ function onInvalid(
 ) {
   const { details } = outcome.failure
   context.state.rejection.value = {
-    key: write.row.key,
-    value: context.session.drafts.read(write.row.key) ?? write.typed,
+    key: write.target.key,
+    value: context.session.drafts.at(write.target).text ?? write.typed,
     problems: details.length ? details : [outcome.message],
   }
 }
@@ -89,17 +104,14 @@ const SAVE_FAILURES: Record<KeySaveFailureKind, SaveFailureHandler> = {
   conflict: (context, write, outcome) =>
     context.failures.reportFailure(outcome.error, {
       fallbackKey: 'dms_lang.queue.conflict_description',
-      params: { key: write.row.key },
+      params: { key: write.target.key },
     }),
-  deleted: (context, write) => onDeleted(context, write.row),
+  deleted: (context, write) => onDeleted(context, write.target),
   invalid: onInvalid,
   other: (context, write, outcome) =>
     context.failures.reportFailure(outcome.error, {
       fallbackKey: 'dms_lang.matrix.save_failed',
-      params: {
-        key: write.row.key,
-        code: context.session.locale.value,
-      },
+      params: { key: write.target.key, code: write.target.locale },
       retry: () => void send(context, write),
     }),
 }
@@ -109,30 +121,23 @@ const SAVE_FAILURES: Record<KeySaveFailureKind, SaveFailureHandler> = {
  * typed during the save stays as a draft, and the queue stays on its key.
  */
 async function send(context: QueueSaveContext, write: QueueWrite) {
-  const { session, state, saves, workspace } = context
-  const { row, typed, value } = write
-  const code = session.locale.value
-  const start = session.drafts.startOf(row.key)
+  const { session, state, saves } = context
+  const { target, expected, typed, value } = write
+  const { workspace, locale, key } = target
   state.isSaving.value = true
   const outcome = await saves.write({
-    workspace: workspace.value,
-    key: row.key,
-    values: { [code]: value },
-    expected: {
-      [code]: start === undefined ? expectedTextOf(row.values[code]) : start,
-    },
+    workspace,
+    key,
+    values: { [locale]: value },
+    expected: { [locale]: expected },
   })
   state.isSaving.value = false
   if (outcome.status === 'failed')
     return SAVE_FAILURES[outcome.failure.kind](context, write, outcome)
-  const isTypedMeanwhile =
-    session.drafts.read(row.key) !== undefined &&
-    session.drafts.read(row.key) !== typed
-  session.drafts.settle(row.key, { typed, stored: storedText(value) })
-  const step = session.complete(
-    row.key,
-    write.shouldAdvance && !isTypedMeanwhile,
-  )
+  const draft = session.drafts.at(target)
+  const isTypedMeanwhile = draft.text !== undefined && draft.text !== typed
+  draft.settle({ typed, stored: storedText(value) })
+  const step = session.complete(key, write.shouldAdvance && !isTypedMeanwhile)
   context.toasts.showStep(step)
 }
 
@@ -192,28 +197,32 @@ async function save(context: QueueSaveContext, shouldAdvance: boolean) {
   if (value === editing.savedText.value)
     return settleUnchanged(context, row, value, shouldAdvance)
   if (holdBack(context, row.key)) return
+  const target = targetOf(context, row.key)
+  const start = session.drafts.startOf(row.key)
+  const expected =
+    start === undefined
+      ? expectedTextOf(ownValue(row.values, target.locale))
+      : start
   if (!value && !(await confirmClear(context, row))) return
-  await send(context, { row, typed, value, shouldAdvance })
+  await send(context, { target, expected, typed, value, shouldAdvance })
 }
 
 /** Acknowledges "To review" without changing the text, then moves on. */
 async function markReviewed(context: QueueSaveContext) {
-  const { session, state, saves, workspace, t } = context
+  const { session, state, saves, t } = context
   const row = session.current.value
   if (!row || state.isReviewing.value) return
   state.isReviewing.value = true
-  const code = session.locale.value
-  const outcome = await saves.markReviewed(
-    { workspace: workspace.value, key: row.key },
-    code,
-  )
+  const target = targetOf(context, row.key)
+  const { locale: code, key } = target
+  const outcome = await saves.markReviewed(target, code)
   state.isReviewing.value = false
   if (outcome.status === 'failed') {
-    if (outcome.failure.kind === 'deleted') return onDeleted(context, row)
+    if (outcome.failure.kind === 'deleted') return onDeleted(context, target)
     return context.failures.reportFailure(outcome.error)
   }
-  context.toasts.notify(t('dms_lang.drawer.reviewed', { code, key: row.key }))
-  context.toasts.showStep(session.complete(row.key))
+  context.toasts.notify(t('dms_lang.drawer.reviewed', { code, key }))
+  context.toasts.showStep(session.complete(key))
 }
 
 function saveState(): QueueSaveState {

@@ -200,7 +200,7 @@ export function removeOverrideService(
   const before = countsBeforeWrite(id, options);
   const removed = removeOverride(target, request.path, request.locales);
   const key = keyOf(request.path);
-  if (!options.dryRun) {
+  if (!options.dryRun && removed.locales.length) {
     announceWrite(writer, id, [key]);
     const change = recordChange(
       writer,

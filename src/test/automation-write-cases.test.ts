@@ -9,8 +9,10 @@ import { removeOverrideAction } from "../automation/actions/remove-override";
 import { renameKeyAction } from "../automation/actions/rename-key";
 import { renameWorkspaceAction } from "../automation/actions/rename-workspace";
 import { setBaseLanguageAction } from "../automation/actions/set-base-language";
+import { setTranslationAction } from "../automation/actions/set-translation";
 import { updateWorkspaceAction } from "../automation/actions/update-workspace";
 import { translationsChangedTrigger } from "../automation/triggers/translations-changed";
+import type { JsonValue } from "../utils/json";
 import { useWorkspaceStorage } from "./helpers/api-suite";
 import { capture, failureOf, step, withEditable } from "./helpers/automation";
 import { folderContents } from "./helpers/files";
@@ -243,5 +245,77 @@ describe("[integration] Lang write actions on the project files: cases", functio
     expect(project.read("app-fr-FR.json", "dms_lang", "title")).to.equal(
       undefined,
     );
+  });
+});
+
+/** A write to the project files, and the files it starts from beside those of a fresh project. */
+interface FiguresCase {
+  label: string;
+  files: Record<string, JsonValue>;
+  action: Parameters<typeof step>[0];
+  input: Parameters<typeof step>[1];
+}
+
+describe("[integration] Lang write actions on the project files: figures", function () {
+  this.timeout(TIMEOUT_MS);
+  useWorkspaceStorage(true);
+  const project = useProjectFiles();
+
+  it("dry-run-figures: a dry run on the project files answers the figures of the real run when a write adds or removes the row of a module key, or uncovers the text of another file", async () => {
+    const title = { workspace: "default", locale: "fr", key: "dms_lang.title" };
+    const language = { workspace: "default", locale: "fr" };
+    const overridden = {
+      shop: { title: "Boutique", pay: "Payer {price}" },
+      dms_lang: { title: "Nos textes" },
+    };
+    const cases: FiguresCase[] = [
+      {
+        label: "first override of a module key",
+        files: {},
+        action: setTranslationAction,
+        input: { ...title, text: "Nos textes" },
+      },
+      {
+        label: "last own text of a module key cleared",
+        files: { "app-fr-FR.json": overridden },
+        action: setTranslationAction,
+        input: { ...title, text: "" },
+      },
+      {
+        label: "text another project file also defines cleared",
+        files: { "app-crm-fr-FR.json": { shop: { title: "Magasin" } } },
+        action: setTranslationAction,
+        input: { ...language, key: "shop.title", text: "" },
+      },
+      {
+        label: "import over module keys",
+        files: {},
+        action: importLanguageAction,
+        input: {
+          ...language,
+          messages: { "dms_lang.title": "Nos textes", "shop.cancel": "Non" },
+        },
+      },
+      {
+        label: "import replacing overrides and a text of two files",
+        files: {
+          "app-crm-fr-FR.json": { shop: { title: "Magasin" } },
+          "app-fr-FR.json": overridden,
+        },
+        action: importLanguageAction,
+        input: {
+          ...language,
+          mode: "replace",
+          messages: { "shop.pay": "Payer {price}" },
+        },
+      },
+    ];
+    for (const { label, files, action, input } of cases) {
+      project.reset();
+      for (const [name, messages] of Object.entries(files))
+        project.put(name, messages);
+      const simulated = await step(action, input, true);
+      expect(await step(action, input), label).to.deep.equal(simulated);
+    }
   });
 });

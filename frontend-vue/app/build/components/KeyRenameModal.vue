@@ -70,7 +70,8 @@ function conflictText(
   )
 }
 
-const error = computed(() => {
+/** What is wrong with the path itself: a request that failed can be sent again. */
+const pathProblem = computed(() => {
   if (trimmed.value === props.path) return ''
   if (!isValidKeyPath(trimmed.value)) return t('dms_lang.key_add.path_invalid')
   return (
@@ -81,11 +82,13 @@ const error = computed(() => {
     conflictText(
       keyPathConflict(trimmed.value, props.moduleKeys ?? []),
       MODULE_CONFLICT_LABELS,
-    ) ||
-    submitError.value
+    )
   )
 })
-const isValid = computed(() => trimmed.value !== props.path && !error.value)
+const error = computed(() => pathProblem.value || submitError.value)
+const isValid = computed(
+  () => trimmed.value !== props.path && !pathProblem.value,
+)
 
 watch(trimmed, () => (submitError.value = ''))
 
@@ -97,6 +100,7 @@ function close(value: string | null) {
 async function submit() {
   if (!isValid.value || isSubmitting.value) return
   isSubmitting.value = true
+  submitError.value = ''
   const target = trimmed.value
   try {
     const response = await renameKey(props.workspace, props.path, target)

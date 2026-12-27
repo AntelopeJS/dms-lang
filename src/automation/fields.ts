@@ -2,7 +2,9 @@ import type { JsonSchema } from "@antelopejs/interface-dms-automation";
 import { z } from "zod";
 import { type FlatResult, isRowMissing } from "../utils/resolve";
 import { coveragePercent } from "../utils/coverage";
+import { hasLeaf, type KeyStore } from "../utils/keys";
 import { ownValue } from "../utils/own-value";
+import { getValueAtPath, isMissing } from "../utils/tree";
 
 export const MAX_WORKSPACE_LENGTH = 64;
 export const MAX_KEY_LENGTH = 512;
@@ -78,24 +80,51 @@ export interface LocaleFigures {
   missing: number;
 }
 
-/** The coverage of a language, after a write that changes its missing count by `missingDelta` and its keys by `keysDelta`. */
-export function figuresOf(
-  flat: FlatResult,
-  locale: string,
-  missingDelta = 0,
-  keysDelta = 0,
-): LocaleFigures {
-  const total = flat.totalKeys + keysDelta;
-  const missing = (ownValue(flat.localeMissing, locale) ?? 0) + missingDelta;
-  return { coverage: coveragePercent(total - missing, total), missing };
+/** The coverage of a language as the rows of its workspace count it. */
+export function figuresOf(flat: FlatResult, locale: string): LocaleFigures {
+  const missing = ownValue(flat.localeMissing, locale) ?? 0;
+  return {
+    coverage: coveragePercent(flat.totalKeys - missing, flat.totalKeys),
+    missing,
+  };
 }
 
-/** Whether a key has no text in a language, as the figures count it; a key not there counts as not missing. */
-export function rowMissing(
+/** The keys a write gives a text in one language, and those whose text it clears. */
+export interface PlannedKeys {
+  written: string[];
+  cleared: string[];
+}
+
+/** The {@link figuresOf} a language will have once a write to `store` is done, from the rows before it. */
+export function figuresAfter(
   flat: FlatResult,
-  key: string,
+  store: KeyStore,
   locale: string,
-): boolean {
-  const row = flat.rows.find((entry) => entry.key === key);
-  return row !== undefined && isRowMissing(row, locale);
+  { written, cleared }: PlannedKeys,
+): LocaleFigures {
+  const rows = new Map(flat.rows.map((row) => [row.key, row]));
+  const { [locale]: _written, ...others } = store.messages;
+  let totalKeys = flat.totalKeys;
+  let missing = ownValue(flat.localeMissing, locale) ?? 0;
+  const count = (key: string, isListed: boolean, hasText: boolean) => {
+    const row = rows.get(key);
+    totalKeys += Number(isListed) - Number(row !== undefined);
+    missing += Number(isListed && !hasText);
+    if (row !== undefined) missing -= Number(isRowMissing(row, locale));
+  };
+  for (const key of written) count(key, true, true);
+  for (const key of cleared) {
+    const segments = key.split(".");
+    const uncovered = store.uncovered?.(locale, segments);
+    const inherited = getValueAtPath(ownValue(store.reference, locale), key);
+    count(
+      key,
+      uncovered !== undefined || hasLeaf(others, segments),
+      !isMissing(uncovered) || !isMissing(inherited),
+    );
+  }
+  return {
+    coverage: coveragePercent(totalKeys - missing, totalKeys),
+    missing,
+  };
 }

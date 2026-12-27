@@ -81,7 +81,10 @@ watch(
 function saveDescription() {
   isTypingDescription.value = false
   const text = description.value.trim()
-  if (text === (current.value?.description ?? '')) return
+  if (text === (current.value?.description ?? '')) {
+    if (stateOf('description') === 'error') setState('description', 'idle')
+    return
+  }
   const id = workspaceId.value
   afterPress(
     () =>

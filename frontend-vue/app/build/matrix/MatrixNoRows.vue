@@ -13,7 +13,7 @@ const props = defineProps<{
   canManageKeys: boolean
   formatCount: (value: number) => string
   resetFilters: () => void
-  addKey: () => void
+  addKey: (initialPath?: string) => void
 }>()
 
 const { t } = useI18n()
@@ -53,7 +53,7 @@ const actions = computed((): ButtonProps[] => {
           icon: 'i-ph-plus',
           color: 'neutral',
           variant: 'ghost',
-          onClick: () => props.addKey(),
+          onClick: () => props.addKey(props.filters.search || undefined),
         },
       ]
     : []

@@ -197,12 +197,14 @@ export function freshId(ctx, prefix) {
 }
 
 /**
- * Puts the project files back as the playground ships them and removes any other locale file, so a journey starts from the same project.
+ * Puts the project files back as the playground ships them and removes any other locale file and layer, so a journey starts from the same project.
  *
  * @param {Ctx} ctx The journey
  */
 export function resetProjectFiles(ctx) {
-  const folder = join(ctx.state.runPlayground ?? "", "frontend-vue", "i18n", "locales");
+  const module = join(ctx.state.runPlayground ?? "", "frontend-vue");
+  const folder = join(module, "i18n", "locales");
+  rmSync(join(module, "layers"), { recursive: true, force: true });
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(folder, { recursive: true });
   for (const [name, messages] of Object.entries(PROJECT_FILES)) {

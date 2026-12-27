@@ -58,6 +58,8 @@ export const getKeyAction = readAction({
     const flat = resolveFlat(workspace);
     const row = flat.rows.find((entry) => entry.key === key);
     const lookup = lookupTexts(workspace, key);
+    const values = present(row?.values);
+    const inherited = present(row?.inherited);
     return {
       exists: row !== undefined,
       isNamespace: lookup.isNamespace,
@@ -65,9 +67,11 @@ export const getKeyAction = readAction({
       workspace,
       baseLocale: flat.defaultLocale,
       baseText: ownValue(lookup.texts, flat.defaultLocale) ?? "",
-      values: present(row?.values),
-      inherited: present(row?.inherited),
-      overridden: row?.overridden === true,
+      values,
+      inherited,
+      overridden:
+        row?.overridden === true ||
+        Object.keys(values).some((locale) => Object.hasOwn(inherited, locale)),
       missingLocales: row
         ? flat.locales.filter((locale) => isRowMissing(row, locale))
         : [],

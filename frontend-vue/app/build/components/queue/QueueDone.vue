@@ -57,7 +57,10 @@ function languageDescription(): string {
 
 const DONE_TEXTS: Record<QueueMode, DoneTexts> = {
   missing: {
-    title: () => t('dms_lang.queue.done_title', { name: languageName.value }),
+    title: () =>
+      missingTotal.value
+        ? t('dms_lang.queue.reviewed_title')
+        : t('dms_lang.queue.done_title', { name: languageName.value }),
     description: languageDescription,
   },
   issues: {
@@ -73,10 +76,12 @@ const DONE_TEXTS: Record<QueueMode, DoneTexts> = {
 /** A pass over one namespace: what is left is in the other namespaces. */
 const SCOPED_TEXTS: DoneTexts = {
   title: () =>
-    t('dms_lang.queue.done_scope_title', {
-      namespace: namespace.value,
-      name: languageName.value,
-    }),
+    counts.value.missing
+      ? t('dms_lang.queue.reviewed_title')
+      : t('dms_lang.queue.done_scope_title', {
+          namespace: namespace.value,
+          name: languageName.value,
+        }),
   description: () =>
     t(
       'dms_lang.queue.missing_elsewhere',

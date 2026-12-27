@@ -4,15 +4,14 @@ import { resolveWorkspaceId } from "../../utils/catalog";
 import { isString } from "../../utils/guards";
 import { findLocale } from "../../utils/locale-codes";
 import { resolveFlat } from "../../utils/resolve";
-import { isMissing } from "../../utils/tree";
 import {
+  figuresAfter,
   figuresOf,
   LOCALE_PORT,
   localeField,
   MAX_TEXT_LENGTH,
   NUMBER,
   OBJECT,
-  rowMissing,
   STRING,
   STRINGS,
   WORKSPACE_PORT,
@@ -103,7 +102,7 @@ export const importLanguageAction = writeAction({
       throw new Error(
         `${ID}: mode "replace" would clear texts of the base language ${before.defaultLocale}; use "merge" (replace_base)`,
       );
-    const { workspace, imported } = importLanguageService(
+    const { workspace, store, imported } = importLanguageService(
       {
         workspace: request.workspace,
         locale: request.locale,
@@ -115,17 +114,8 @@ export const importLanguageAction = writeAction({
       options,
     );
     const { locale } = imported;
-    const created = new Set(imported.created);
-    const filled = imported.written.filter(
-      (key) => !created.has(key) && rowMissing(before, key, locale),
-    ).length;
-    const emptied = imported.cleared.filter((key) =>
-      isMissing(
-        before.rows.find((row) => row.key === key)?.inherited?.[locale],
-      ),
-    ).length;
     const figures = options.dryRun
-      ? figuresOf(before, locale, emptied - filled, created.size)
+      ? figuresAfter(before, store, locale, imported)
       : figuresOf(resolveFlat(workspace), locale);
     return {
       workspace,

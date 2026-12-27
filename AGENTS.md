@@ -8,7 +8,7 @@ An AntelopeJS DMS module for language management over i18n workspaces (own, modu
 | --------------- | -------------------------------------------------------------------------------------------------- |
 | `src`           | The backend module: routes, pages, validation. Builds to `dist`                                    |
 | `src/test`      | Mocha suites that `ajs module test` runs from `dist/test` against a booted DMS (`harness.ts`)      |
-| `tests`         | `node:test` suites for the frontend helpers and the locale files. One reads the build output        |
+| `tests`         | `node:test` suites for the frontend, the key writes and the package. Build first: some read `dist` |
 | `frontend-vue`  | The Vue layer the DMS loads. ESLint and Prettier own it, not oxlint and oxfmt                      |
 | `playground`    | A DMS project that loads this module, for `pnpm dev`                                               |
 | `skills`        | Ships with the package and reaches users through `antelopeJs.skills`                               |
@@ -18,9 +18,9 @@ The module rewrites `**/i18n/locales/*.json` at run time with tab indentation, s
 
 ## Versions
 
-The supported DMS versions are in the README's compatibility table. Keep these in step when you move to a new DMS minor:
+The README's compatibility table gives the supported `@antelopejs/interface-dms` range, which decides the DMS releases that work. Keep these in step when you move to a new DMS minor:
 
-- `@antelopejs/dms` in `devDependencies`, `playground/package.json` and the `dms` module of `src/test/harness.ts`.
+- `@antelopejs/dms` in the root and `frontend-vue/package.json` `devDependencies`, `playground/package.json`, and the `dms` module of `playground/antelope.config.ts` and `e2e/playground/antelope.config.ts`.
 - `@antelopejs/interface-dms` in `dependencies` and `playground/package.json`.
 - `@antelopejs/dms-frontend`, pinned in the root and playground `devDependencies`, and capped below the next minor in `frontend-vue/package.json` `engines`.
 

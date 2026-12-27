@@ -101,19 +101,26 @@ function textOf(value: TranslationValue): string {
   return isNumberOrBoolean(value) ? String(value) : "";
 }
 
+/** The base a text is compared with: none when it is missing or does not compile, which names no variable to keep. */
+function comparableBase(base: string): CompiledMessage | undefined {
+  if (isMissing(base)) return undefined;
+  const compiled = compile(base);
+  return compiled.compiles ? compiled : undefined;
+}
+
 function checkPair(base: string, value: string): boolean {
   const compiled = compile(value);
   if (!compiled.compiles || hasExtraSpaces(base, value)) return true;
-  if (isMissing(base)) return false;
-  return differsFromBase(compile(base), compiled);
+  const comparable = comparableBase(base);
+  return comparable !== undefined && differsFromBase(comparable, compiled);
 }
 
 /**
  * Whether a text has an issue, read as a vue-i18n message: it does not
  * compile, it has spaces at an end the base does not have, it leaves out a
  * variable of the base or uses one the base does not have, or it has another
- * number of plural forms. An empty base checks the text alone (the base text
- * itself); an empty text has no issue, it is missing. The rule the frontend
+ * number of plural forms. An empty base, or one that does not compile, checks
+ * the text alone; an empty text has no issue, it is missing. The rule the frontend
  * applies to the text being typed (`checkMessage`).
  */
 export function hasMessageIssue(
@@ -145,13 +152,14 @@ export interface MessageCheck {
 /**
  * The reasons behind {@link hasMessageIssue}: whether the text compiles and
  * the compiler's problems, base variables left out, variables the base lacks,
- * another number of plural forms, spaces at an end. An empty base checks the
- * text alone; an empty text has no issue, it is missing.
+ * another number of plural forms, spaces at an end. An empty base, or one that
+ * does not compile, checks the text alone; an empty text has no issue, it is
+ * missing.
  */
 export function messageCheck(base: string, value: string): MessageCheck {
   const isEmpty = isMissing(value);
   const compiled = compile(value);
-  const baseCompiled = isMissing(base) ? undefined : compile(base);
+  const baseCompiled = comparableBase(base);
   const implicit = compiled.forms > SINGLE_FORM ? IMPLICIT_PLURAL_NAMES : [];
   const baseNames = baseCompiled?.names ?? new Set<string>();
   const comparable = !isEmpty && baseCompiled !== undefined;

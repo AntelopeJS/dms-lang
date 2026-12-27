@@ -30,6 +30,8 @@ interface Props {
   existingKeys: string[]
   /** Project files only: the keys the installed modules provide. */
   moduleRows?: FlatTranslationRow[]
+  /** The path the form opens with. */
+  initialPath?: string
 }
 
 interface Emits {
@@ -51,7 +53,11 @@ const MODULE_CONFLICT_LABELS: Record<KeyPathConflict['kind'], string> = {
   leafParent: 'dms_lang.key_add.module_parent',
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  locales: undefined,
+  moduleRows: undefined,
+  initialPath: '',
+})
 const emit = defineEmits<Emits>()
 
 const { t } = useI18n()
@@ -63,7 +69,7 @@ const { nativeName } = useLocaleNames()
 const { applyRow } = useWorkspaceFlat()
 
 const isOpen = ref(true)
-const path = ref('')
+const path = ref(props.initialPath)
 const values = ref<Record<string, string>>({})
 const addAnother = ref(false)
 const showAll = ref(false)
@@ -100,21 +106,23 @@ const moduleConflict = computed(() =>
         (props.moduleRows ?? []).map((row) => row.key),
       ),
 )
-const pathError = computed(() => {
+/** What is wrong with the path itself: a request that failed can be sent again. */
+const pathProblem = computed(() => {
   if (!trimmedPath.value) return ''
   if (!isValidKeyPath(trimmedPath.value))
     return t('dms_lang.key_add.path_invalid')
   if (conflict.value) return conflictText(conflict.value, CONFLICT_LABELS)
   if (moduleConflict.value)
     return conflictText(moduleConflict.value, MODULE_CONFLICT_LABELS)
-  return submitError.value
+  return ''
 })
+const pathError = computed(() => pathProblem.value || submitError.value)
 const pathHelp = computed(() => {
   if (!trimmedPath.value) return t('dms_lang.key_add.path_help')
   if (isOverride.value)
     return t('dms_lang.key_add.module_override', { path: trimmedPath.value })
   const namespace = namespaceOf(trimmedPath.value)
-  const siblings = props.existingKeys.filter(
+  const siblings = [...props.existingKeys, ...added.value].filter(
     (key) => namespaceOf(key) === namespace,
   ).length
   return t(
@@ -136,7 +144,7 @@ const hasBlockedValue = computed(() =>
 const isValid = computed(
   () =>
     Boolean(trimmedPath.value) &&
-    !pathError.value &&
+    !pathProblem.value &&
     Object.keys(written.value).length > 0 &&
     !hasBlockedValue.value,
 )
@@ -209,6 +217,7 @@ function write(key: string): Promise<KeyRowResponse> {
 async function submit() {
   if (!isValid.value || isSubmitting.value) return
   isSubmitting.value = true
+  submitError.value = ''
   const key = trimmedPath.value
   try {
     applyRow(props.workspace, key, await write(key))
