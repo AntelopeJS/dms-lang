@@ -22,6 +22,8 @@ const { useQueueSave } =
   await import("../frontend-vue/app/build/composables/useQueueSave.ts");
 const { provideQueue } =
   await import("../frontend-vue/app/build/composables/useQueueContext.ts");
+const { default: QueueDone } =
+  await import("../frontend-vue/app/build/components/queue/QueueDone.vue");
 
 /**
  * The queue of a language: its session, its editing and its saves.
@@ -86,5 +88,28 @@ void test("the queue checks a text against the base text an installed module giv
   assert.deepEqual(
     editing.issues.value.map((issue) => issue.kind),
     ["missing"],
+  );
+});
+
+void test("the end of a pass does not say a language is done while a key was left empty", async () => {
+  server.texts = { "a.one": { en: "One" }, "a.two": { en: "Two" } };
+  const { session, editing, save, ui } = await openQueue(
+    queueUrl("fr"),
+    (shown) => (shown.isFinished.value ? vue.h(QueueDone) : null),
+  );
+  editing.draft.value = "Un";
+  await save.save();
+  await vue.nextTick();
+  session.previous();
+  editing.draft.value = "";
+  await save.save();
+  await vue.nextTick();
+  editing.draft.value = "Deux";
+  await save.save();
+  await settle();
+  assert.equal(session.missingTotal.value, 1);
+  assert.equal(
+    ui.propsOf("DmsEmptyState")[0].title,
+    "dms_lang.queue.reviewed_title",
   );
 });
