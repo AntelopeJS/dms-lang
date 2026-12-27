@@ -6,6 +6,7 @@ import { resolveFlat } from "../../utils/resolve";
 import { isMissing } from "../../utils/tree";
 import {
   BOOLEAN,
+  figuresAfter,
   figuresOf,
   KEY_PORT,
   keyField,
@@ -13,7 +14,6 @@ import {
   localeField,
   MAX_TEXT_LENGTH,
   NUMBER,
-  rowMissing,
   STRING,
   WORKSPACE_PORT,
   workspaceField,
@@ -88,11 +88,13 @@ export const setTranslationAction = writeAction({
     const previousText = currentText(store.messages[locale], key) ?? "";
     const text = isMissing(request.text) ? "" : request.text;
     const flat = resolveFlat(workspace);
-    const row = flat.rows.find((entry) => entry.key === key);
-    const willMiss = text === "" && isMissing(row?.inherited?.[locale]);
-    const delta = options.dryRun
-      ? Number(willMiss) - Number(rowMissing(flat, key, locale))
-      : 0;
+    const planned =
+      text === ""
+        ? { written: [], cleared: [key] }
+        : { written: [key], cleared: [] };
+    const figures = options.dryRun
+      ? figuresAfter(flat, store, locale, planned)
+      : figuresOf(flat, locale);
     return {
       workspace,
       key,
@@ -101,7 +103,7 @@ export const setTranslationAction = writeAction({
       previousText,
       changed: text !== previousText,
       isBase: locale === store.baseLocale,
-      ...figuresOf(flat, locale, delta),
+      ...figures,
     };
   },
 });
