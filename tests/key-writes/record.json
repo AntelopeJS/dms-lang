@@ -5,6 +5,7 @@
     "ClearRemovesWinner",
     "CreateShows",
     "DeleteRemovesWinner",
+    "RenameMovesWinner",
     "DropOverrideRemovesWinner",
     "WritesWhereDocsSay",
     "CreatePlacedBefore",
@@ -14,10 +15,9 @@
     "CreatePlacedBefore.HandEdited"
   ],
   "violated": {
-    "RenameMovesWinner": 969,
     "UpdateShows.HandEdited": 180,
     "ClearRemovesWinner.HandEdited": 108,
     "CreateShows.HandEdited": 1440,
-    "RenameMovesWinner.HandEdited": 3171
+    "RenameMovesWinner.HandEdited": 2304
   }
 }

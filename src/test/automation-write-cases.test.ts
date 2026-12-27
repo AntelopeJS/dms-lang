@@ -1,9 +1,12 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect } from "chai";
 import { createKeyAction } from "../automation/actions/create-key";
 import { deleteKeyAction } from "../automation/actions/delete-key";
 import { deleteWorkspaceAction } from "../automation/actions/delete-workspace";
 import { importLanguageAction } from "../automation/actions/import-language";
 import { importWorkspaceAction } from "../automation/actions/import-workspace";
+import { markReviewedAction } from "../automation/actions/mark-reviewed";
 import { removeLanguageAction } from "../automation/actions/remove-language";
 import { removeOverrideAction } from "../automation/actions/remove-override";
 import { renameKeyAction } from "../automation/actions/rename-key";
@@ -55,6 +58,38 @@ describe("[integration] Lang write actions: dry runs write nothing and answer th
     expect(
       await step(renameWorkspaceAction, { workspace: "dry", newId: "wet" }),
     ).to.deep.equal(renamed);
+  });
+
+  it("corrupt-manifest: a manifest that is not valid JSON fails every write and its dry run before any file changes", async () => {
+    await seedWorkspace("broken", ["en", "fr"], { a: { en: "A", fr: "Ah" } });
+    writeFileSync(
+      join(storage.folder("broken"), ".workspace.json"),
+      "{ broken",
+    );
+    const before = contents("broken");
+    const cases = [
+      [
+        setTranslationAction,
+        { workspace: "broken", key: "a", locale: "fr", text: "Oh" },
+      ],
+      [createKeyAction, { workspace: "broken", key: "b", baseText: "B" }],
+      [renameKeyAction, { workspace: "broken", key: "a", newKey: "c" }],
+      [deleteKeyAction, { workspace: "broken", key: "a" }],
+      [
+        importLanguageAction,
+        { workspace: "broken", locale: "fr", messages: { a: "Oh" } },
+      ],
+      [markReviewedAction, { workspace: "broken", key: "a" }],
+      [updateWorkspaceAction, { workspace: "broken", description: "Shop" }],
+    ] as const;
+    for (const [action, input] of cases)
+      for (const dryRun of [true, false]) {
+        const label = `${action.id}, dry run: ${dryRun}`;
+        expect(await failureOf(step(action, input, dryRun)), label).to.match(
+          /manifest is not valid JSON \(server_error\)$/,
+        );
+        expect(contents("broken"), label).to.deep.equal(before);
+      }
   });
 });
 

@@ -167,6 +167,12 @@ export function checkWorkspace(id: string): string {
   return normalizeWorkspaceId(id);
 }
 
+/** {@link checkWorkspace} for a write to the manifest: 500 when it is not valid JSON, nothing written. */
+export function checkManifest(id: string): string {
+  manifestForWrite(workspaceDir(id));
+  return normalizeWorkspaceId(id);
+}
+
 /** The folder of an existing added workspace, or 404 without any disk path. */
 function workspaceDir(id: string): string {
   const folder = workspaceFolders().get(normalizeWorkspaceId(id));
@@ -588,10 +594,14 @@ export function setWorkspaceDefaultLocale(id: string, code: string): string {
   return stored;
 }
 
-/** The key store of an added workspace: one file per locale, no read-only layer. */
+/**
+ * The key store of an added workspace: one file per locale, no read-only layer.
+ * A write ends in the manifest, so one that is not valid JSON refuses the store
+ * before any language file changes.
+ */
 export function workspaceKeyStore(id: string): KeyStore {
   const dir = workspaceDir(id);
-  const manifest = readUntrackedAt(dir);
+  const manifest = manifestForWrite(dir);
   const locales = codesOf(manifest);
   return {
     locales,
