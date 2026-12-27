@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { DEFAULT_WORKSPACE } from '../../../composables/translation/useI18nWorkspaces'
+import {
+  DEFAULT_WORKSPACE,
+  useI18nWorkspaces,
+} from '../../../composables/translation/useI18nWorkspaces'
 import { useWorkspaceContext } from '../../../composables/translation/useWorkspaceContext'
 import { useWorkspaceFlat } from '../../../composables/translation/useWorkspaceFlat'
 import { useWorkspaceRoute } from '../../../composables/translation/useWorkspaceRoute'
@@ -16,6 +19,7 @@ import {
 import { textDirection } from '../../../utils/languages'
 import LocaleTile from '../LocaleTile.vue'
 import PlaceholderText from '../PlaceholderText.vue'
+import { useOverrideSeed } from '../../composables/useKeyPanel'
 import { useQueue } from '../../composables/useQueueContext'
 
 interface Props {
@@ -41,6 +45,8 @@ const KEY_SEPARATOR = '.'
 const props = defineProps<Props>()
 const { t } = useI18n()
 const { flat } = useWorkspaceFlat()
+const { editable: serverEditable } = useI18nWorkspaces()
+const seedOverride = useOverrideSeed()
 const { canEditValues, isModules } = useWorkspaceContext()
 const { switchLink } = useWorkspaceRoute()
 const { session, editing, save, languageName, nameOf } = useQueue()
@@ -299,7 +305,7 @@ defineExpose({
         "
       >
         <template
-          v-if="isModules"
+          v-if="isModules && serverEditable"
           #actions
         >
           <UButton
@@ -309,6 +315,7 @@ defineExpose({
             variant="outline"
             size="xs"
             :to="overrideLink"
+            @click="seedOverride(props.row)"
           />
         </template>
       </DmsNoticeBanner>

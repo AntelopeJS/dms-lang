@@ -70,12 +70,14 @@ interface PanelState {
   isDisposed: boolean
 }
 
+type OverrideSeeds = Ref<Record<string, FlatTranslationRow>>
+
 interface PanelContext {
   options: PanelOptions
   drawers: ReturnType<typeof useDrawer>
   router: ReturnType<typeof useDmsRouter>
   route: ReturnType<typeof useWorkspaceRoute>['route']
-  seeds: Ref<Record<string, FlatTranslationRow>>
+  seeds: OverrideSeeds
   workspace: Ref<string>
   shownKey: Ref<string>
   state: PanelState
@@ -133,14 +135,27 @@ function linkWithKey(context: PanelContext, key: string | undefined): string {
 }
 
 function seed(
-  context: PanelContext,
+  seeds: OverrideSeeds,
   key: string,
   texts: FlatTranslationRow['values'],
 ) {
-  context.seeds.value = {
-    ...context.seeds.value,
+  seeds.value = {
+    ...seeds.value,
     [key]: { key, values: { ...texts }, inherited: { ...texts } },
   }
+}
+
+function useSeedState(): OverrideSeeds {
+  return useDmsState('dms-lang-override-seeds', () => ({}))
+}
+
+/**
+ * Hands a module key over to the key panel of the project files, which do
+ * not hold it until it is overridden: call it before going there.
+ */
+export function useOverrideSeed() {
+  const seeds = useSeedState()
+  return (row: FlatTranslationRow) => seed(seeds, row.key, row.values)
 }
 
 function dropSeed(context: PanelContext, key: string) {
@@ -304,7 +319,7 @@ function watchPanel(context: PanelContext) {
         ?.inherited,
     (inherited) => {
       if (context.shownKey.value && inherited && Object.keys(inherited).length)
-        seed(context, context.shownKey.value, inherited)
+        seed(context.seeds, context.shownKey.value, inherited)
     },
   )
   watch([options.editable, options.manageKeys, options.canOverride], () =>
@@ -328,10 +343,7 @@ export function useKeyPanel(options: PanelOptions) {
     drawers: useDrawer(),
     router: useDmsRouter(),
     route: useWorkspaceRoute().route,
-    seeds: useDmsState<Record<string, FlatTranslationRow>>(
-      'dms-lang-override-seeds',
-      () => ({}),
-    ),
+    seeds: useSeedState(),
     workspace: useI18nWorkspaces().selectedWorkspace,
     shownKey: ref(''),
     state: {
@@ -349,7 +361,6 @@ export function useKeyPanel(options: PanelOptions) {
   })
   return {
     open: (request: PanelRequest) => open(context, request),
-    seedOverride: (row: FlatTranslationRow) =>
-      seed(context, row.key, row.values),
+    seedOverride: useOverrideSeed(),
   }
 }
