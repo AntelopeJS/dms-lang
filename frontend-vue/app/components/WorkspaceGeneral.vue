@@ -44,12 +44,23 @@ const saveStates = ref<Record<string, SaveState>>({})
 const { stateOf, setState, flashSaved } = useSaveStates(saveStates)
 const retries: Partial<Record<DetailField, () => void>> = {}
 
-/** Saves one setting, its state shown next to it and in the header pill. */
+/**
+ * Saves one setting, its state shown next to it and in the header pill unless
+ * the page shows another workspace by then.
+ */
 async function track(field: DetailField, run: () => Promise<boolean>) {
+  const id = workspaceId.value
   retries[field] = () => void track(field, run)
   setState(field, 'saving')
-  if (await run()) flashSaved(field)
+  const isSaved = await run()
+  if (workspaceId.value !== id) return
+  if (isSaved) flashSaved(field)
   else setState(field, 'error')
+}
+
+function forget(field: DetailField) {
+  setState(field, 'idle')
+  retries[field] = undefined
 }
 
 async function changeBase(code: string) {
@@ -68,8 +79,14 @@ const baseModel = computed({
 const description = ref('')
 const isTypingDescription = ref(false)
 watch(
-  () => current.value?.description,
-  (text) => {
+  [workspaceId, () => current.value?.description] as const,
+  ([id, text], [previousId]) => {
+    if (id !== previousId) {
+      isTypingDescription.value = false
+      forget('description')
+      forget('type')
+      forget('base')
+    }
     const state = stateOf('description')
     if (isTypingDescription.value || state === 'error' || state === 'saving')
       return
@@ -81,13 +98,16 @@ watch(
 function saveDescription() {
   isTypingDescription.value = false
   const text = description.value.trim()
-  if (text === (current.value?.description ?? '')) return
+  if (text === (current.value?.description ?? '')) {
+    if (stateOf('description') === 'error') forget('description')
+    return
+  }
   const id = workspaceId.value
   afterPress(
     () =>
       void track('description', async () => {
         const saved = await updateDetails(id, { description: text || null })
-        if (saved && !isTypingDescription.value)
+        if (saved && !isTypingDescription.value && workspaceId.value === id)
           description.value = current.value?.description ?? ''
         return saved
       }),
