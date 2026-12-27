@@ -28,6 +28,8 @@ export interface CellFailure {
   isConflict: boolean
   /** What the next attempt expects: the value sent, or the other's text after a conflict. */
   expected: ExpectedText
+  /** The text the edit began on: after a conflict, not the one stored now. */
+  start: ExpectedText
 }
 
 /** One cell of one workspace. */
@@ -118,6 +120,7 @@ function recordFailure(
     message: outcome.message,
     isConflict,
     expected: failureExpected(address, outcome),
+    start: ownValue(outcome.expected, address.code),
   })
   context.states.setState(id, 'error')
   if (outcome.failure.kind === 'deleted') context.saves.dropRow(address)
@@ -272,7 +275,13 @@ function keepCell(
   const expected = starts.has(id) ? starts.of(id) : undefined
   starts.end(id)
   const { draft, message } = kept
-  setFailure(context.store, id, { draft, message, isConflict: false, expected })
+  setFailure(context.store, id, {
+    draft,
+    message,
+    isConflict: false,
+    expected,
+    start: expected,
+  })
   context.states.setState(id, 'error')
 }
 

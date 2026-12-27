@@ -66,6 +66,11 @@ registerHooks({
         url: `data:text/javascript,${encodeURIComponent(BROWSER_ONLY[specifier])}`,
         shortCircuit: true,
       };
+    if (specifier.startsWith("@nuxt/ui/components/"))
+      return {
+        url: `data:text/javascript,${encodeURIComponent(`export default ${JSON.stringify({ name: specifier })}`)}`,
+        shortCircuit: true,
+      };
     if (specifier === "vue" || specifier.startsWith("vue/"))
       return next(specifier, { ...context, parentURL: RENDERER });
     const relative = specifier.startsWith(".");
@@ -107,7 +112,9 @@ const sfc = await import("vue/compiler-sfc");
 sfc.registerTS(() => ts);
 
 /** @typedef {{ [name: string]: string }} Query The query of a backend read: names and their text. */
-/** @typedef {{ url: string, method: string, query: Query }} Read */
+/** @typedef {{ [locale: string]: string | null }} WrittenTexts */
+/** @typedef {{ path?: string, newPath?: string, values?: WrittenTexts, expected?: WrittenTexts, id?: string, description?: string | null }} WriteBody The body of a write to a key or a workspace. */
+/** @typedef {{ url: string, method: string, query: Query, body?: WriteBody }} Read */
 /** @typedef {(read: Read) => unknown} Respond */
 /** @typedef {{ onFinish?: () => void }} VisitOptions */
 /** @typedef {{ url: string | undefined }} Page */
@@ -156,7 +163,7 @@ Object.assign(globalThis, {
   useAuthFetch: () => ({
     /**
      * @param {string} url
-     * @param {{ method?: string, query?: Query }} [options]
+     * @param {{ method?: string, query?: Query, body?: WriteBody }} [options]
      */
     async $authFetch(url, options = {}) {
       /** @type {Read} */
@@ -164,6 +171,7 @@ Object.assign(globalThis, {
         url,
         method: (options.method ?? "GET").toUpperCase(),
         query: options.query ?? {},
+        ...(options.body && { body: options.body }),
       };
       const response = await Promise.resolve(backend(read));
       reads.push({ ...read, response });
@@ -247,6 +255,150 @@ export function browserRun(setup, { respond, url } = {}) {
   const scope = vue.effectScope();
   const result = app.runWithContext(() => scope.run(setup));
   return { result, reads, stop: () => scope.stop() };
+}
+
+/** @typedef {{ label: string, onClick: () => void }} MountedAction */
+/**
+ * What the pages pass to the components of the DMS and Nuxt UI, as far as
+ * the tests read it.
+ *
+ * @typedef {object} MountedProps
+ * @property {string} [id]
+ * @property {string} [label]
+ * @property {string} [title]
+ * @property {string} [help]
+ * @property {string | null} [error]
+ * @property {string} [state]
+ * @property {string} [to]
+ * @property {boolean} [disabled]
+ * @property {string | boolean} [modelValue]
+ * @property {MountedAction[]} [actions]
+ * @property {() => void} [onClick]
+ * @property {() => void} [onFocus]
+ * @property {() => void} [onBlur]
+ * @property {(value: string | boolean) => void} [onUpdate:modelValue]
+ */
+/**
+ * A node of the tree `browserMount` renders into: its type, the props Vue set
+ * on it and its children. A component of the DMS or Nuxt UI is a node of its
+ * own name, the content of its slots under it.
+ *
+ * @typedef {object} MountedNode
+ * @property {string} type
+ * @property {MountedProps} props
+ * @property {MountedNode[]} children
+ * @property {MountedNode | null} parent
+ * @property {() => null} querySelector
+ */
+
+/**
+ * @param {string} type
+ * @returns {MountedNode}
+ */
+const mountedNode = (type) => ({
+  type,
+  props: {},
+  children: [],
+  parent: null,
+  querySelector: () => null,
+});
+
+/** @param {MountedNode} node */
+function detach(node) {
+  if (node.parent)
+    node.parent.children = node.parent.children.filter(
+      (child) => child !== node,
+    );
+  node.parent = null;
+}
+
+/** @type {import("vue").RendererOptions<MountedNode, MountedNode>} */
+const treeOperations = {
+  createElement: (type) => mountedNode(type),
+  createText: () => mountedNode("#text"),
+  createComment: () => mountedNode("#comment"),
+  setText() {},
+  setElementText(node) {
+    node.children = [];
+  },
+  insert(node, parent, anchor) {
+    detach(node);
+    node.parent = parent;
+    const index = anchor ? parent.children.indexOf(anchor) : -1;
+    parent.children.splice(index < 0 ? parent.children.length : index, 0, node);
+  },
+  remove: (node) => detach(node),
+  parentNode: (node) => node.parent,
+  nextSibling: (node) =>
+    node.parent?.children[node.parent.children.indexOf(node) + 1] ?? null,
+  patchProp(node, name, _previous, next) {
+    Reflect.set(node.props, name, next);
+  },
+};
+const treeRenderer = vue.createRenderer(treeOperations);
+
+/** @param {string} name */
+const libraryComponent = (name) =>
+  vue.defineComponent({
+    name,
+    inheritAttrs: false,
+    setup:
+      (_props, { attrs, slots }) =>
+      () =>
+        vue.h(
+          name,
+          attrs,
+          Object.values(slots).flatMap(
+            (slot) => slot?.({ id: "field", item: {} }) ?? [],
+          ),
+        ),
+  });
+
+/**
+ * @param {MountedNode} node
+ * @returns {MountedNode[]}
+ */
+const nodesOf = (node) => [node, ...node.children.flatMap(nodesOf)];
+
+/**
+ * Mounts a component in a browser's runtime without a DOM, on the page `url`,
+ * answering each backend request with `respond`. `library` names the DMS and
+ * Nuxt UI components it renders.
+ *
+ * @param {import("vue").Component} component
+ * @param {{ respond: Respond, url: string, library: string[], t: (key: string) => string }} options
+ */
+export function browserMount(component, { respond, url, library, t }) {
+  backend = respond;
+  reads.length = 0;
+  history.page.url = url;
+  history.visits.length = 0;
+  globalThis.__VITE_ENV__ = { SSR: false };
+  const app = treeRenderer.createApp(component);
+  engine.provideDmsFrontendRuntime(
+    app,
+    engine.createDmsFrontendRuntime(undefined, undefined, false),
+  );
+  app.config.globalProperties.$t = t;
+  app.config.warnHandler = () => {};
+  for (const name of library) app.component(name, libraryComponent(name));
+  const root = mountedNode("#root");
+  app.mount(root);
+  /**
+   * The props of each node of a type, in the order of the page.
+   *
+   * @param {string[]} types
+   */
+  const propsOf = (...types) =>
+    nodesOf(root)
+      .filter((node) => types.includes(node.type))
+      .map((node) => node.props);
+  return {
+    propsOf,
+    /** @param {string} label */
+    button: (label) =>
+      propsOf("UButton").find((props) => props.label === label),
+  };
 }
 
 export { vue };

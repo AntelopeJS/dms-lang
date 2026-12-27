@@ -5,6 +5,7 @@ import type { DrawerRowHeader } from '#dms-ui/app/composables/containers/types'
 import type { FlatTranslationRow, KeyPanelHeader } from '../../types/lang'
 import KeyEditorDrawer from '../components/KeyEditorDrawer.vue'
 import KeyStatus from '../components/KeyStatus.vue'
+import type { HandedText } from '../../utils/keySaves'
 import { NAMESPACE_SEPARATOR } from '../../utils/translations'
 import type { CellHold } from './useCellSaves'
 import { useI18nWorkspaces } from '../../composables/translation/useI18nWorkspaces.ts'
@@ -17,7 +18,7 @@ export interface PanelRequest {
   /** The language to put the cursor in. */
   focusLocale?: string
   /** Text typed in a cell and not saved yet: the panel takes it over. */
-  initialDrafts?: Record<string, string>
+  initialDrafts?: Record<string, HandedText>
 }
 
 export interface PanelOptions {
@@ -47,7 +48,7 @@ interface PanelProps {
   canOverride: boolean
   seed: FlatTranslationRow | undefined
   focusLocale: string | undefined
-  initialDrafts: Record<string, string> | undefined
+  initialDrafts: Record<string, HandedText> | undefined
   onNavigate: (key: string) => void
   onOverride: (key: string) => void
   onKeep: (holds: CellHold[]) => void

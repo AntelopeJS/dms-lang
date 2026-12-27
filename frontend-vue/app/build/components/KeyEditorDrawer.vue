@@ -8,6 +8,7 @@ import type { FlatTranslationRow, KeyPanelHeader } from '../../types/lang'
 import {
   storedText,
   type ExpectedText,
+  type HandedText,
   type SaveState,
 } from '../../utils/keySaves'
 import type { CellHold } from '../composables/useCellSaves'
@@ -47,7 +48,7 @@ interface Props {
   /** Language whose field gets the focus when a key opens. */
   focusLocale?: string
   /** Text typed elsewhere (a matrix cell) for the key that opens. */
-  initialDrafts?: Record<string, string>
+  initialDrafts?: Record<string, HandedText>
   /**
    * Set to `false` to close the panel from outside (the URL lost its key):
    * it saves what it can, hands the rest to the matrix cells, and closes.
@@ -375,12 +376,16 @@ async function flush(): Promise<boolean> {
   return save(changedCodes.value)
 }
 
-function takeDrafts(typed: Record<string, string> | undefined) {
-  for (const code of Object.keys(typed ?? {})) startEdit(code)
-  drafts.value = { ...drafts.value, ...typed }
+function takeDrafts(typed: Record<string, HandedText> = {}) {
+  for (const [code, handed] of Object.entries(typed)) {
+    const { text, start = expectedOf(code) } = handed
+    editStarts.set(code, start)
+    drafts.value = { ...drafts.value, [code]: text }
+  }
+  focusField(props.focusLocale)
 }
 
-function show(path: string) {
+function show(path: string, typed?: Record<string, HandedText>) {
   workspace.value = props.workspace
   currentKey.value = path
   fieldStates.value = {}
@@ -388,8 +393,7 @@ function show(path: string) {
   blocked.value = {}
   drafts.value = {}
   editStarts.clear()
-  if (path === props.keys[props.startIndex]) takeDrafts(props.initialDrafts)
-  focusField(props.focusLocale)
+  takeDrafts(typed)
 }
 
 async function go(step: number) {
@@ -420,12 +424,19 @@ function blockingText(code: string): string {
 
 function holdOf(code: string): CellHold {
   const isConflict = hasConflict(code)
-  const target = { workspace: workspace.value, key: key.value, code }
-  const message = isConflict
-    ? t('dms_lang.drawer.conflict')
-    : ownValue(fieldErrors.value, code) || blockingText(code)
-  const expected = isConflict ? storedOf(code) : expectedOf(code)
-  return { ...target, draft: draftOf(code), message, isConflict, expected }
+  const start = expectedOf(code)
+  return {
+    workspace: workspace.value,
+    key: key.value,
+    code,
+    draft: draftOf(code),
+    message: isConflict
+      ? t('dms_lang.drawer.conflict')
+      : ownValue(fieldErrors.value, code) || blockingText(code),
+    isConflict,
+    expected: isConflict ? storedOf(code) : start,
+    start,
+  }
 }
 
 async function closeFromOutside() {
@@ -480,17 +491,15 @@ watch(
       props.initialDrafts,
       props.workspace,
     ] as const,
-  async ([target, , next], _previous, onCleanup) => {
+  async ([target, typed, next], _previous, onCleanup) => {
     if (target === undefined) return
-    if (target === key.value && next === workspace.value) {
-      takeDrafts(props.initialDrafts)
-      return focusField(props.focusLocale)
-    }
+    if (target === key.value && next === workspace.value)
+      return takeDrafts(typed)
     let isSuperseded = false
     onCleanup(() => (isSuperseded = true))
     const isSaved = await flush()
     if (isSuperseded) return
-    if (isSaved) show(target)
+    if (isSaved) show(target, typed)
     else stayOnKey()
     emit('navigate', key.value)
   },
@@ -536,7 +545,7 @@ watchEffect(() =>
   }),
 )
 
-onMounted(() => show(key.value))
+onMounted(() => show(key.value, props.initialDrafts))
 </script>
 
 <template>

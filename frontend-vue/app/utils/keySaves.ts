@@ -4,6 +4,12 @@ import { isLocaleValueMissing } from './translations.ts'
 /** The text a save expects to replace (`null`: no text); `undefined` sends no check. */
 export type ExpectedText = string | null | undefined
 
+/** A text typed in a cell and not saved, handed over with the text its edit began on. */
+export interface HandedText {
+  text: string
+  start: ExpectedText
+}
+
 /** Where a text being saved stands, as `DmsSaveStatus` shows it. */
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error'
 
