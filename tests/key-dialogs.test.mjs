@@ -1,0 +1,55 @@
+/**
+ * @packageDocumentation
+ * The dialogs that add and rename a key.
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { LOCALES, MATRIX, mountOn, server, settle } from "./helpers/pages.mjs";
+
+const { default: KeyAddModal } =
+  await import("../frontend-vue/app/build/components/KeyAddModal.vue");
+const { default: KeyRenameModal } =
+  await import("../frontend-vue/app/build/components/KeyRenameModal.vue");
+
+const ADD_PROPS = {
+  workspace: "shop",
+  baseLocale: "en",
+  locales: LOCALES,
+  existingKeys: ["a.one", "a.two"],
+  moduleRows: [],
+};
+const ADD = "dms_lang.key_add.submit";
+const DIALOGS = [
+  { name: "Add key", component: KeyAddModal, props: ADD_PROPS, submit: ADD },
+  {
+    name: "Rename key",
+    component: KeyRenameModal,
+    props: {
+      workspace: "shop",
+      path: "a.one",
+      languageCount: 3,
+      existingKeys: ["a.one", "a.two"],
+      moduleKeys: [],
+    },
+    submit: "dms_lang.key_rename.submit",
+  },
+];
+
+for (const { name, component, props, submit } of DIALOGS)
+  void test(`${name} can be sent again after a failed request`, async () => {
+    const ui = await mountOn(MATRIX, component, props);
+    ui.propsOf("DmsInputText").at(-1)?.["onUpdate:modelValue"]?.("a.three");
+    ui.propsOf("DmsInputTextarea").at(0)?.["onUpdate:modelValue"]?.("Three");
+    await settle();
+    server.failNext = true;
+    ui.button(submit)?.onClick?.();
+    await settle();
+    assert.equal(Object.hasOwn(server.texts, "a.three"), false);
+    assert.ok(
+      ui.propsOf("UFormField").some((field) => field.error === "offline"),
+    );
+    assert.equal(ui.button(submit)?.disabled, false);
+    ui.button(submit)?.onClick?.();
+    await settle();
+    assert.equal(Object.hasOwn(server.texts, "a.three"), true);
+  });
