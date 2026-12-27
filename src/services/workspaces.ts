@@ -25,6 +25,7 @@ import {
 import type { ImportInput } from "../validation/workspace.schema";
 import {
   announceWrite,
+  countsBeforeWrite,
   recordChange,
   type WriteOptions,
   type Writer,
@@ -178,9 +179,10 @@ export function removeLanguageService(
   const id = resolveWorkspaceId(request.workspace);
   const code = checkRemoveLocale(id, request.code);
   if (options.dryRun) return { workspace: id, code };
+  const before = countsBeforeWrite(id, options);
   removeLocale(id, code);
   announceWrite(writer, id);
-  recordChange(writer, id, "language-removed", { locales: [code] });
+  recordChange(writer, id, "language-removed", { locales: [code] }, before);
   return { workspace: id, code };
 }
 

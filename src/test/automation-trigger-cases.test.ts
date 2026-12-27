@@ -414,4 +414,26 @@ describe("[integration] trigger cases: a write seen through what it leaves behin
       await watch.stop();
     }
   });
+
+  it("completion-by-removal: removing the only language that holds a key completes the languages that lacked it", async () => {
+    await seed("drop", {
+      locales: ["en", "fr", "de"],
+      keys: { a: { en: "A", fr: "Ah" }, only: { de: "Nur" } },
+    });
+    const watch = await capture(languageCompletedTrigger, {
+      workspace: "drop",
+    });
+    try {
+      await lang("DELETE", "/languages/drop/de");
+      expect(
+        watch.received.map((event) => [
+          event.locale,
+          event.operation,
+          event.totalKeys,
+        ]),
+      ).to.deep.equal([["fr", "language-removed", 1]]);
+    } finally {
+      await watch.stop();
+    }
+  });
 });
