@@ -6,8 +6,8 @@ import {
 } from "@antelopejs/interface-dms/page";
 import { createMemo, filesStamp, settledStamp } from "./cache";
 import { discoverLocaleRegistry, watchedFolders } from "./locale-discovery";
-import { nodeKindAt, readJson } from "./json";
-import { deepMerge, type LocaleMessages } from "./tree";
+import { type JsonValue, nodeKindAt, readJson } from "./json";
+import { deepMerge, getValueAtPath, type LocaleMessages } from "./tree";
 import { writeTargetOf } from "./write-target";
 
 export type OriginFilter = "own" | "external";
@@ -155,10 +155,19 @@ export function getOwnWriteTarget(
   return writeTargetOf(files, segments) ?? null;
 }
 
-/** How many project files of a locale define the key at `segments`: more than one keeps it shown when one loses it. */
-export function ownDefinitions(localeCode: string, segments: string[]): number {
+/** What the project files of a locale that define the key at `segments` hold there, the value that shows last. */
+function ownDefinitions(localeCode: string, segments: string[]): JsonValue[] {
   return (ownValue(currentRegistry(), localeCode) ?? [])
     .filter((e) => e.origin === "own")
-    .filter(({ path }) => nodeKindAt(readJson(path), segments) === "leaf")
-    .length;
+    .map(({ path }) => readJson(path))
+    .filter((data) => nodeKindAt(data, segments) === "leaf")
+    .flatMap((data) => getValueAtPath(data, segments.join(".")) ?? null);
+}
+
+/** The value another project file shows for a key once the file it is written to loses it; undefined when none does. */
+export function uncoveredValue(
+  localeCode: string,
+  segments: string[],
+): JsonValue | undefined {
+  return ownDefinitions(localeCode, segments).at(-2);
 }

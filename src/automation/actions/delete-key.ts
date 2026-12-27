@@ -2,10 +2,8 @@ import { z } from "zod";
 import { deleteKeyService } from "../../services/keys";
 import { resolveWorkspaceId } from "../../utils/catalog";
 import { currentText, hasLeaf, type KeyStore } from "../../utils/keys";
-import { ownDefinitions } from "../../utils/registry";
 import { keyStoreOf } from "../../utils/key-stores";
 import { resolveFlat } from "../../utils/resolve";
-import { workspaceKind } from "../../utils/workspaces";
 import {
   BOOLEAN,
   KEY_PORT,
@@ -21,14 +19,11 @@ import { objectSchema, writeAction } from "../support";
 const input = z.object({ workspace: workspaceField, key: keyField });
 
 /** Whether another project file still defines the key once the file it is written to loses it. */
-function definedElsewhere(
-  workspace: string,
-  store: KeyStore,
-  key: string,
-): boolean {
-  if (workspaceKind(workspace) !== "default") return false;
+function definedElsewhere(store: KeyStore, key: string): boolean {
   const segments = key.split(".");
-  return store.locales.some((locale) => ownDefinitions(locale, segments) > 1);
+  return store.locales.some(
+    (locale) => store.uncovered?.(locale, segments) !== undefined,
+  );
 }
 
 export const deleteKeyAction = writeAction({
@@ -50,7 +45,7 @@ export const deleteKeyAction = writeAction({
     const workspace = resolveWorkspaceId(request.workspace);
     const before = resolveFlat(workspace);
     const preview = keyStoreOf(workspace);
-    const elsewhere = definedElsewhere(workspace, preview, request.key);
+    const elsewhere = definedElsewhere(preview, request.key);
     const stillVisible =
       elsewhere || hasLeaf(preview.reference, request.key.split("."));
     const write = deleteKeyService(

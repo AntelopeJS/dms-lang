@@ -1,7 +1,12 @@
 import { fail } from "./errors";
 import { readJsonForWrite, writeJson } from "./json";
 import type { KeyStore } from "./keys";
-import { getLocaleCodes, getOwnWriteTarget, loadMessages } from "./registry";
+import {
+  getLocaleCodes,
+  getOwnWriteTarget,
+  loadMessages,
+  uncoveredValue,
+} from "./registry";
 import { projectBaseLocale } from "./catalog";
 
 function writeTarget(locale: string, segments: string[]): string {
@@ -19,6 +24,7 @@ export function ownKeyStore(): KeyStore {
     reference: loadMessages("external"),
     load: (locale, segments) => readJsonForWrite(writeTarget(locale, segments)),
     fileOf: writeTarget,
+    uncovered: uncoveredValue,
     save: (locale, data, segments) =>
       writeJson(writeTarget(locale, segments), data),
   };

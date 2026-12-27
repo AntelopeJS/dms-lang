@@ -46,6 +46,8 @@ export interface KeyStore {
   save(locale: string, data: JsonObject, segments: string[]): void;
   /** The file a key of a locale is written to, so a batch loads and saves each file once. */
   fileOf?(locale: string, segments: string[]): string;
+  /** What another file of the locale shows for a key once the file it is written to loses it. */
+  uncovered?: (locale: string, segments: string[]) => JsonValue | undefined;
   track?(change: KeyChange): void;
   /** Records several changes at once; {@link KeyStore.track} each otherwise. */
   trackAll?(changes: KeyChange[]): void;
@@ -69,6 +71,7 @@ export function previewStore(store: KeyStore): KeyStore {
     reference: store.reference,
     load: (locale, segments) => structuredClone(store.load(locale, segments)),
     save: () => undefined,
+    uncovered: store.uncovered,
   };
 }
 
@@ -241,16 +244,18 @@ function siblingNames(
   return namesFrom(files, parent, sibling.at(-1) ?? "");
 }
 
+/** What the store holds per locale once `texts` are written. */
 function applyInMemory(
-  messages: LocaleMessages,
+  store: KeyStore,
   segments: string[],
   texts: LocaleTexts,
 ): LocaleMessages {
-  const next = { ...messages };
+  const next = { ...store.messages };
   for (const [locale, text] of Object.entries(texts)) {
-    const data = structuredClone(messages[locale] ?? {});
-    if (text === null) deleteAtPath(data, segments);
-    else setAtPath(data, segments, text);
+    const data = structuredClone(store.messages[locale] ?? {});
+    const value = text ?? store.uncovered?.(locale, segments);
+    if (value === undefined) deleteAtPath(data, segments);
+    else setAtPath(data, segments, value);
     next[locale] = data;
   }
   return next;
@@ -307,7 +312,7 @@ export function createKey(
   store.track?.({
     path: key,
     texts: written,
-    messages: applyInMemory(store.messages, segments, written),
+    messages: applyInMemory(store, segments, written),
   });
 }
 
@@ -357,7 +362,7 @@ export function updateKey(
   const texts = validateTexts(store, values);
   assertExpected(store, key, texts, expected);
   assertWritable(store, segments, texts);
-  const next = applyInMemory(store.messages, segments, texts);
+  const next = applyInMemory(store, segments, texts);
   check(
     countTexts(next, key) > 0 ||
       hasLeaf(store.reference, segments) ||
@@ -452,7 +457,7 @@ export function removeOverride(
     (locale) => nodeKindAt(store.messages[locale], segments) === "leaf",
   );
   const next = applyInMemory(
-    store.messages,
+    store,
     segments,
     Object.fromEntries(removed.map((locale) => [locale, null])),
   );

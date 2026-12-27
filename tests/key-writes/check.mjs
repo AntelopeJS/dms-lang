@@ -201,6 +201,10 @@ function storeOver(files, reference) {
     save: (_locale, data, segments) => {
       pick(segments).data = structuredClone(data);
     },
+    uncovered: (_locale, segments) => {
+      const defining = files.filter((file) => nodeKindAt(file.data, segments) === "leaf").at(-2);
+      return defining && getValueAtPath(defining.data, segments.join("."));
+    },
   };
 }
 

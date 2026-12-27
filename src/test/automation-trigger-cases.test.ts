@@ -323,3 +323,49 @@ describe("[integration] trigger cases: lang.module-texts-changed origin", functi
     }
   });
 });
+
+describe("[integration] trigger cases: a write seen through what it leaves behind", function () {
+  this.timeout(TIMEOUT_MS);
+  useWorkspaceStorage(true);
+  const project = useProjectFiles();
+
+  it("base-text-two-files: clearing a text or removing an override reports the text another project file then shows, and nothing when it is the same", async () => {
+    project.reset();
+    project.put("app-crm-en-GB.json", {
+      shop: { title: "Store", pay: "Pay {price}" },
+      dms_lang: { title: "First" },
+    });
+    project.put("app-en-GB.json", {
+      shop: { title: "Shop", pay: "Pay {price}" },
+      dms_lang: { title: "Second" },
+    });
+    const watch = await capture(baseTextChangedTrigger, {
+      workspace: "default",
+    });
+    try {
+      for (const path of ["shop.title", "shop.pay"])
+        await lang("PUT", "/key", {
+          workspace: "default",
+          path,
+          values: { en: null },
+        });
+      await lang("DELETE", "/key/override", {
+        workspace: "default",
+        path: "dms_lang.title",
+      });
+      expect(
+        watch.received.map((event) => [
+          event.key,
+          event.previousText,
+          event.text,
+          event.removed,
+        ]),
+      ).to.deep.equal([
+        ["shop.title", "Shop", "Store", false],
+        ["dms_lang.title", "Second", "First", false],
+      ]);
+    } finally {
+      await watch.stop();
+    }
+  });
+});
