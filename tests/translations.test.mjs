@@ -309,6 +309,8 @@ void test("the server flags exactly the texts the editor finds an issue in", () 
     ["Go to @:nav.home", "Aller à @:nav.home"],
     ["Hi {name}", ""],
     ["", "Hello"],
+    ["Hi {first name}", "Bonjour"],
+    ["Hi {first name}", "Bonjour {first}"],
   ];
   for (const [base, value] of pairs)
     assert.equal(

@@ -542,22 +542,22 @@ function comparisonIssues(
  * What is wrong with a translation, read as a vue-i18n message: syntax that
  * does not compile (a bare `@`, an unclosed brace…), base variables it leaves
  * out, variables the base does not have, a different number of plural forms
- * and spaces at its ends the base does not have. Pass an empty base to check
- * the base text itself (syntax and spaces at its ends only). An empty value
- * has no issue: it is missing.
+ * and spaces at its ends the base does not have. An empty base (to check the
+ * base text itself) or one that does not compile checks the syntax and the
+ * spaces only. An empty value has no issue: it is missing.
  */
 export function checkMessage(
   base: TranslationValue,
   value: TranslationValue,
 ): MessageIssue[] {
   if (isLocaleValueMissing(value)) return []
-  const scan = scanMessage(value)
   const issues = [
     ...syntaxIssues(stringValue(value)),
     ...spacesIssue(base, value),
   ]
-  if (isLocaleValueMissing(base)) return issues
-  return [...issues, ...comparisonIssues(scanMessage(base), scan)]
+  if (isLocaleValueMissing(base) || syntaxIssues(stringValue(base)).length)
+    return issues
+  return [...issues, ...comparisonIssues(scanMessage(base), scanMessage(value))]
 }
 
 export function hasBlockingIssue(issues: MessageIssue[]): boolean {
