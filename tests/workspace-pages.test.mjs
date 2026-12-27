@@ -4,10 +4,13 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { vue } from "./helpers/frontend-runtime.mjs";
 import { goTo, mountOn, server, settle } from "./helpers/pages.mjs";
 
 const { default: WorkspaceGeneral } =
   await import("../frontend-vue/app/components/WorkspaceGeneral.vue");
+const { default: NamespaceCoverage } =
+  await import("../frontend-vue/app/components/NamespaceCoverage.vue");
 
 /** The settings of the workspace `shop`, which another one sits next to. */
 async function openSettings() {
@@ -56,4 +59,24 @@ void test("a description typed back to the stored one leaves nothing to retry", 
   await visit("New shop texts");
   await visit("Shop texts");
   assert.equal(state(), "idle");
+});
+
+const OVERVIEW = "/modules/lang/overview?workspace=shop";
+
+void test("the namespace heatmap says it could not load, and loads again on demand", async () => {
+  let reads = 0;
+  Object.assign(globalThis, {
+    useChartFetch: () => ({
+      data: vue.ref(null),
+      isLoading: vue.ref(false),
+      error: vue.ref(new Error("500")),
+      refresh: async () => {
+        reads += 1;
+      },
+    }),
+  });
+  const ui = await mountOn(OVERVIEW, NamespaceCoverage);
+  assert.equal(ui.propsOf("USkeleton").length, 0);
+  ui.propsOf("DmsEmptyState")[0].actions?.[0].onClick();
+  assert.equal(reads, 1);
 });

@@ -6,6 +6,7 @@ import { useLangFormat } from '../composables/translation/useLangFormat'
 import { useLangLinks } from '../composables/translation/useLangLinks'
 import { useLocaleNames } from '../composables/translation/useLocaleNames'
 import { useWorkspaceContext } from '../composables/translation/useWorkspaceContext'
+import { useWorkspaceLabel } from '../composables/translation/useWorkspaceLabel'
 import UButton from '@nuxt/ui/components/Button.vue'
 import type { NamespaceMatrix, NamespaceRow } from '../types/lang'
 import LocaleTile from '../build/components/LocaleTile.vue'
@@ -27,13 +28,14 @@ const HEAT_CLASSES: Record<'success' | 'warning' | 'error', string> = {
 }
 
 const { t } = useI18n()
-const { data } = useChartFetch<NamespaceMatrix>({
+const { data, error, isLoading, refresh } = useChartFetch<NamespaceMatrix>({
   fetchUrl: `${LANG_API}/namespaces?workspace={{query.workspace}}`,
   realtimeTopic: LANG_REALTIME_TOPIC,
 })
 const { formatCount } = useLangFormat()
 const links = useLangLinks()
 const { isResolved, isUnknown } = useWorkspaceContext()
+const { label } = useWorkspaceLabel()
 const { nameAmong } = useLocaleNames()
 const isFirstRun = useFirstRun()
 
@@ -128,8 +130,26 @@ usePageHeaderActions(() => [
       />
     </template>
 
+    <DmsEmptyState
+      v-if="error && !isLoaded"
+      variant="error"
+      size="sm"
+      :title="$t('dms_lang.errors.load_title', { name: label })"
+      :description="$t('dms_lang.errors.load_description')"
+      :actions="[
+        {
+          label: $t('dms_lang.actions.retry'),
+          icon: 'i-ph-arrow-clockwise',
+          color: 'neutral',
+          variant: 'outline',
+          loading: isLoading,
+          onClick: () => void refresh(),
+        },
+      ]"
+    />
+
     <div
-      v-if="!isLoaded"
+      v-else-if="!isLoaded"
       class="space-y-2 p-4"
     >
       <USkeleton
