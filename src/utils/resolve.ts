@@ -165,7 +165,9 @@ function own<T>(
 }
 
 function issueLocales(context: FlatContext, row: FlatRow): string[] {
-  const base = own(row.values, context.defaultLocale);
+  const base =
+    own(row.values, context.defaultLocale) ??
+    own(row.inherited, context.defaultLocale);
   return context.locales.filter((locale) =>
     hasMessageIssue(
       locale === context.defaultLocale ? "" : base,

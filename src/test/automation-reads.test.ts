@@ -160,6 +160,25 @@ describe("[integration] Lang read actions: keys and lists", function () {
   const project = useProjectFiles();
   before(seedStore);
 
+  it("get-key-override: a project text over a module key is overridden, and checked against the module's base text", async () => {
+    project.reset();
+    project.put("app-fr-FR.json", {
+      shop: { title: "Boutique" },
+      dms_lang: { matrix: { key_not_found: "Introuvable" } },
+    });
+    expect(
+      await step(getKeyAction, { key: "dms_lang.matrix.key_not_found" }),
+    ).to.deep.include({
+      values: { fr: "Introuvable" },
+      overridden: true,
+      issues: ["fr"],
+    });
+    expect(await step(getKeyAction, { key: "shop.title" })).to.deep.include({
+      overridden: false,
+      issues: [],
+    });
+  });
+
   it("get-key: every language with outdated, issues and module texts; unknown and namespace paths answer exists false", async () => {
     const row = await step(getKeyAction, {
       workspace: "store",
