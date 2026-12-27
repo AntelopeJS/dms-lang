@@ -155,6 +155,30 @@ describe("[integration] Lang read actions: translate cases", function () {
   this.timeout(TIMEOUT_MS);
   const storage = useWorkspaceStorage(true);
 
+  it("linked-name: a linked message whose key is a missing parameter shows nothing and lists the parameter", async () => {
+    await seed("named", {
+      keys: {
+        "menu.link": { en: "See @:{section}" },
+        "menu.home": { en: "Home" },
+      },
+    });
+    const ask = (params: Record<string, string>) =>
+      step(translateAction, {
+        workspace: "named",
+        key: "menu.link",
+        locale: "en",
+        params,
+      });
+    expect(await ask({})).to.deep.include({
+      text: "See ",
+      missingParams: ["section"],
+    });
+    expect(await ask({ section: "menu.home" })).to.deep.include({
+      text: "See Home",
+      missingParams: [],
+    });
+  });
+
   it("broken-text: a stored text that does not compile fails the step with the compiler's problem", async () => {
     await seed("broken", { keys: { hello: { en: "Hello" } } });
     writeFileSync(
