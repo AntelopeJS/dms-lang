@@ -30,6 +30,8 @@ interface Props {
   existingKeys: string[]
   /** Project files only: the keys the installed modules provide. */
   moduleRows?: FlatTranslationRow[]
+  /** The path the form opens with. */
+  initialPath?: string
 }
 
 interface Emits {
@@ -51,7 +53,11 @@ const MODULE_CONFLICT_LABELS: Record<KeyPathConflict['kind'], string> = {
   leafParent: 'dms_lang.key_add.module_parent',
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  locales: undefined,
+  moduleRows: undefined,
+  initialPath: '',
+})
 const emit = defineEmits<Emits>()
 
 const { t } = useI18n()
@@ -63,7 +69,7 @@ const { nativeName } = useLocaleNames()
 const { applyRow } = useWorkspaceFlat()
 
 const isOpen = ref(true)
-const path = ref('')
+const path = ref(props.initialPath)
 const values = ref<Record<string, string>>({})
 const addAnother = ref(false)
 const showAll = ref(false)
