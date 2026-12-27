@@ -29,7 +29,7 @@ ajs project modules add @antelopejs/dms-lang
 - Frontend modules registered or removed after Lang started (in their own `construct`/`start`) are picked up as soon as they register (the DMS fires `FrontendModulesChanged`), no restart; file edits show on the next read.
 - With `@antelopejs/dms-automation` installed, Lang registers `lang.*` procedure nodes: reads (`lang.translate`, `lang.missing-keys`…), writes with test runs (`lang.set-translation`, `lang.import-language`…), triggers (`lang.translations-changed`, `lang.language-completed`…) and data nodes. Their `workspace` port is a Lang translation workspace, never a tenant; writes fail with `read_only` where `editable` is off. Reference: https://dms.antelopejs.com/docs/modules/lang/extending#automation-nodes.
 - `config.workspacesDir` stores the created workspaces outside the module's install folder (default `i18n-workspaces/` inside it, wiped by a reinstall).
-- The requirements table of the package's README gives the supported DMS range. Upgrade the backend, the interface and the renderer together.
+- The requirements table of the package's README gives the supported `@antelopejs/interface-dms` range, which decides the DMS releases that work. Upgrade the backend, the interface and the renderer together.
 
 ## Workspaces
 

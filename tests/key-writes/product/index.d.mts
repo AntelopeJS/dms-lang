@@ -1,5 +1,5 @@
 /**
- * The product code the check runs, typed from `src/`: `product.mjs` loads it
+ * The product code the check runs, typed from `src/`: `index.mjs` loads it
  * from the build in `dist/`, which does not exist before `pnpm run build`.
  */
 export { isString } from "../../../src/utils/guards.ts";
