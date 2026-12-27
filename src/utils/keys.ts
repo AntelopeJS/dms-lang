@@ -402,8 +402,11 @@ export function renameKey(
   const target = to.join(".");
   check(source !== target, "invalid_key_path", { path }, "same_key_path");
   assertOwnKey(store, from);
-  const remaining = structuredClone(store.messages);
-  for (const data of layersOf(remaining)) deleteAtPath(data, from);
+  const remaining = applyInMemory(
+    store,
+    from,
+    Object.fromEntries(store.locales.map((locale) => [locale, null])),
+  );
   assertFreePath(remaining, store.reference, to);
   for (const locale of store.locales) {
     const value = getValueAtPath(store.messages[locale], source);
