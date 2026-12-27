@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect } from "chai";
 import { getKeyAction } from "../automation/actions/get-key";
 import { languageCoverageAction } from "../automation/actions/language-coverage";
@@ -146,5 +148,29 @@ describe("[integration] Lang read actions: cases", function () {
         await step(workspaceSummaryAction, { workspace: "cases" }),
       ).to.deep.include({ editable: false });
     });
+  });
+});
+
+describe("[integration] Lang read actions: translate cases", function () {
+  this.timeout(TIMEOUT_MS);
+  const storage = useWorkspaceStorage(true);
+
+  it("broken-text: a stored text that does not compile fails the step with the compiler's problem", async () => {
+    await seed("broken", { keys: { hello: { en: "Hello" } } });
+    writeFileSync(
+      join(storage.folder("broken"), "en.json"),
+      '{"hello":"Hello {name"}',
+    );
+    expect(
+      await failureOf(
+        step(translateAction, {
+          workspace: "broken",
+          key: "hello",
+          locale: "en",
+        }),
+      ),
+    ).to.match(
+      /the text in "en" is not a valid message \("unterminated_closing_brace"\) \(invalid_message\)$/,
+    );
   });
 });
