@@ -12,6 +12,7 @@ import {
   type DraftCheck,
   type DraftEntry,
   type DraftGroup,
+  type DraftId,
   type QueueDraft,
   type QueueDrafts,
   type SentDraft,
@@ -28,8 +29,7 @@ let isClearedOnLeave = false
 /**
  * Drops the drafts once the page shows anything else than the Language page
  * (the leave guard asked first). Watched once for the app, outside any page:
- * switching language or workspace remounts the page on the same path and
- * keeps them.
+ * switching language or workspace stays on the same path and keeps them.
  */
 function clearOnLeave(path: () => string, drafts: Ref<QueueDrafts>) {
   if (isClearedOnLeave || import.meta.env.SSR) return
@@ -71,10 +71,6 @@ function draftWrites(drafts: Ref<QueueDrafts>, idOf: DraftIdOf) {
       const draft = draftOf(key)
       if (draft) set(key, { ...draft, start: savedText(saved) })
     },
-    /** Once `sent` is saved: drops the draft, or keeps what was typed meanwhile. */
-    settle(key: string, sent: SentDraft) {
-      drafts.value = settledDrafts(drafts.value, idOf(key), sent)
-    },
     drop(key: string) {
       drafts.value = withoutDraft(drafts.value, idOf(key))
     },
@@ -87,11 +83,26 @@ function draftWrites(drafts: Ref<QueueDrafts>, idOf: DraftIdOf) {
   }
 }
 
+/** One draft by where it was typed, whatever language the page shows by now. */
+function draftAt(drafts: Ref<QueueDrafts>, target: DraftId) {
+  const id = draftIdOf(target)
+  return {
+    text: drafts.value[id]?.value,
+    /** Once `sent` is saved: drops the draft, or keeps what was typed meanwhile. */
+    settle(sent: SentDraft) {
+      drafts.value = settledDrafts(drafts.value, id, sent)
+    },
+    drop() {
+      drafts.value = withoutDraft(drafts.value, id)
+    },
+  }
+}
+
 /**
  * The drafts of the queue, per workspace, language and key, kept in the app
- * state: switching language or workspace remounts the page, and the drafts
- * left there are still there on the way back. They only go once the page is
- * left (the leave guard asked first) or once saved or discarded.
+ * state: the drafts left in another language or workspace are still there on
+ * the way back. They only go once the page is left (the leave guard asked
+ * first) or once saved or discarded.
  */
 export function useQueueDrafts(locale: Ref<string>) {
   const { selectedWorkspace } = useI18nWorkspaces()
@@ -104,6 +115,7 @@ export function useQueueDrafts(locale: Ref<string>) {
     group.workspace === selectedWorkspace.value && group.locale === locale.value
   return {
     ...draftWrites(drafts, idOf),
+    at: (target: DraftId) => draftAt(drafts, target),
     /** Every draft, wherever it was typed: leaving the page loses them all. */
     count: computed(() => Object.keys(drafts.value).length),
     groups,

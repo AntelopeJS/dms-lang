@@ -1,0 +1,78 @@
+/**
+ * @packageDocumentation
+ * The translation queue: what a save, a Retry and a language switch keep, and its last page.
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { vue } from "./helpers/frontend-runtime.mjs";
+import {
+  failures,
+  goTo,
+  mountSetup,
+  queueUrl,
+  server,
+  settle,
+} from "./helpers/pages.mjs";
+
+const { useQueueSession } =
+  await import("../frontend-vue/app/composables/translation/useQueueSession.ts");
+const { useQueueEditing } =
+  await import("../frontend-vue/app/build/composables/useQueueEditing.ts");
+const { useQueueSave } =
+  await import("../frontend-vue/app/build/composables/useQueueSave.ts");
+const { provideQueue } =
+  await import("../frontend-vue/app/build/composables/useQueueContext.ts");
+
+/**
+ * The queue of a language: its session, its editing and its saves.
+ *
+ * @param {string} [url]
+ * @param {(session: ReturnType<typeof useQueueSession>) => import("vue").VNode | null} [render]
+ */
+function openQueue(url = queueUrl("fr"), render = () => null) {
+  return mountSetup(
+    url,
+    () => {
+      const session = useQueueSession(4);
+      const editing = useQueueEditing(session);
+      const languageName = vue.computed(() => session.locale.value);
+      const save = useQueueSave(session, editing, languageName);
+      provideQueue({
+        session,
+        editing,
+        save,
+        languageName,
+        nameOf: (code) => code,
+        skip() {},
+      });
+      return { session, editing, save };
+    },
+    ({ session }) => render(session),
+  );
+}
+
+void test("Retry saves a text in the language it was typed in, whatever language shows", async () => {
+  const { editing, save } = await openQueue();
+  editing.draft.value = "Un";
+  server.failNext = true;
+  await save.save();
+  await goTo(queueUrl("de"));
+  failures[0].actions?.[0].onSelect();
+  await settle();
+  assert.deepEqual(server.texts["a.one"], { en: "One", fr: "Un" });
+});
+
+void test("a save that lands after a language switch settles its own draft and not the queue shown", async () => {
+  const { session, editing, save } = await openQueue();
+  /** @type {PromiseWithResolvers<void>} */
+  const { promise, resolve } = Promise.withResolvers();
+  server.hold = promise;
+  editing.draft.value = "Un";
+  const saving = save.save();
+  await goTo(queueUrl("de"));
+  resolve();
+  await saving;
+  assert.equal(session.current.value?.key, "a.one");
+  assert.equal(session.pending.value.length, 2);
+  assert.equal(session.drafts.count.value, 0);
+});
