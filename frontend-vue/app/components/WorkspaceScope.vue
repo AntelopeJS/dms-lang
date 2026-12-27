@@ -162,19 +162,23 @@ const firstRunSteps = computed(() => [
       scope.value.locales.length > 1 ? ('ok' as const) : ('pending' as const),
   },
 ])
-const firstRunActions = computed(() => [
-  {
-    label: t('dms_lang.first_run.add_key'),
-    icon: 'i-ph-plus',
-    to: addKeyLink.value,
-  },
-  {
-    label: t('dms_lang.first_run.add_language'),
-    color: 'neutral' as const,
-    variant: 'outline' as const,
-    onClick: () => void addLanguage(),
-  },
-])
+const firstRunActions = computed(() =>
+  isEditable.value
+    ? [
+        {
+          label: t('dms_lang.first_run.add_key'),
+          icon: 'i-ph-plus',
+          to: addKeyLink.value,
+        },
+        {
+          label: t('dms_lang.first_run.add_language'),
+          color: 'neutral' as const,
+          variant: 'outline' as const,
+          onClick: () => void addLanguage(),
+        },
+      ]
+    : [],
+)
 
 if (import.meta.env.SSR && !queryWorkspace.value && !pageAction.value) {
   await whenLoaded()
