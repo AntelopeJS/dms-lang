@@ -8,6 +8,7 @@ const IMPLICIT_PLURAL_NAMES = ["count", "n"];
 const LEADING_SPACE = /^\s/;
 const TRAILING_SPACE = /\s$/;
 const SINGLE_FORM = 1;
+const SYNTAX_CHARACTER = /[{}@|]/;
 /** Past this many checked texts, the remembered verdicts are dropped. */
 const MAX_REMEMBERED = 200_000;
 const PAIR_SEPARATOR = "\u0000";
@@ -56,6 +57,8 @@ function collectNames(node: AstNode, names: Set<string>): void {
 }
 
 function compile(message: string): CompiledMessage {
+  if (!SYNTAX_CHARACTER.test(message))
+    return { compiles: true, names: new Set(), forms: SINGLE_FORM };
   let compiles = true;
   const ast = createParser({
     location: false,

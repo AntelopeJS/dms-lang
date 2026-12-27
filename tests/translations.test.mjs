@@ -297,6 +297,7 @@ void test("the server flags exactly the texts the editor finds an issue in", () 
     ["Pay {amount} now", "Payer { amount }"],
     ["Pay {amount} now", "Pagar ahora"],
     ["Hi", "Salut {name}"],
+    ["Hi", "Salut {name"],
     ["One | Many", "Un | {count} plusieurs"],
     ["{n} item | {n} items", "{n} élément"],
     ["{0} files", "{0} fichiers"],
@@ -318,6 +319,14 @@ void test("the server flags exactly the texts the editor finds an issue in", () 
       checkMessage(base, value).length > 0,
       `${JSON.stringify(base)} → ${JSON.stringify(value)}`,
     );
+});
+
+void test("the vue-i18n parser gives a meaning to no other character than { } @ |", () => {
+  const parsed = "{'@'}";
+  const special = Array.from({ length: 65_536 }, (_, code) =>
+    String.fromCharCode(code),
+  ).filter((char) => hasMessageIssue(parsed, `${parsed}a${char}b`));
+  assert.deepEqual(special, ["@", "{", "|", "}"]);
 });
 
 void test("a new key path may not overlap an existing key", () => {
