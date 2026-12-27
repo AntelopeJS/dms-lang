@@ -48,6 +48,19 @@ void test("another format or a version that is no version is no backup", () => {
   }
 });
 
+void test("a backup whose name, base or description is no text is no backup", () => {
+  for (const field of ["id", "defaultLocale", "description"])
+    assert.deepEqual(
+      readBackup({ [field]: 2026, messages: MESSAGES }),
+      { problem: "invalid" },
+      field,
+    );
+  assert.equal(
+    readBackup({ description: null, messages: MESSAGES }).problem,
+    undefined,
+  );
+});
+
 void test("an export of every language and one language file are workspaces", () => {
   assert.deepEqual(readBackup(MESSAGES), { backup: { messages: MESSAGES } });
   assert.deepEqual(readBackup({ hello: "Ciao" }, "it.json"), {
