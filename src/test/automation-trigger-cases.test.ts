@@ -329,6 +329,31 @@ describe("[integration] trigger cases: a write seen through what it leaves behin
   useWorkspaceStorage(true);
   const project = useProjectFiles();
 
+  it("rename-out-of-prefix: a key renamed out of the watched prefix fires, a rename outside it does not", async () => {
+    await seed("moves", { keys: { "cart.a": { en: "A" } } });
+    const watch = await capture(translationsChangedTrigger, {
+      workspace: "moves",
+      keyPrefix: "cart",
+    });
+    try {
+      await lang("POST", "/key/rename", {
+        workspace: "moves",
+        path: "cart.a",
+        newPath: "basket.a",
+      });
+      await lang("POST", "/key/rename", {
+        workspace: "moves",
+        path: "basket.a",
+        newPath: "basket.b",
+      });
+      expect(
+        watch.received.map((event) => [event.previousKey, event.keys]),
+      ).to.deep.equal([["cart.a", ["basket.a"]]]);
+    } finally {
+      await watch.stop();
+    }
+  });
+
   it("base-text-two-files: clearing a text or removing an override reports the text another project file then shows, and nothing when it is the same", async () => {
     project.reset();
     project.put("app-crm-en-GB.json", {
