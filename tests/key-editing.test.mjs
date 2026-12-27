@@ -134,3 +134,16 @@ void test("a cell refused as a conflict is still one in the panel", async () => 
   await matrix.closePanel();
   assert.equal(server.texts["a.two"].fr, "Theirs");
 });
+
+void test("a cell typed back to its stored text drops the text that could not be saved", async () => {
+  const matrix = await openMatrix();
+  matrix.editor.startEdit("a.two", "fr");
+  server.failNext = true;
+  await matrix.editor.commitCell("a.two", "fr", "stay", "Two!");
+  await settle();
+  assert.equal(matrix.saves.failureOf(FRENCH_TWO)?.draft, "Two!");
+  matrix.editor.startEdit("a.two", "fr");
+  await matrix.editor.commitCell("a.two", "fr", "stay", "Deux");
+  assert.equal(matrix.saves.failureOf(FRENCH_TWO), undefined);
+  assert.equal(matrix.saves.hasUnsaved.value, false);
+});

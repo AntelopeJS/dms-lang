@@ -181,6 +181,7 @@ async function commitCell(
   const address = addressOf(context, key, code)
   if (draft === shownValue(key, code)) {
     saves.end(address)
+    if (saves.failureOf(address)) saves.discard(address)
     return moveFrom(context, key, code, move)
   }
   if (
@@ -201,7 +202,10 @@ function leaveEditing(context: EditorContext) {
   const draft = context.live.text ?? cell.draft
   close(context)
   const origin = saves.originOf(address)
-  if (storedText(draft) === (origin ?? null)) return saves.end(address)
+  if (storedText(draft) === (origin ?? null)) {
+    if (saves.failureOf(address)) saves.discard(address)
+    return saves.end(address)
+  }
   if (keepInvalid(context, address, draft)) return
   if (isBase && storedText(draft) === null && origin)
     return saves.keep(address, draft, context.clearBaseKept())
