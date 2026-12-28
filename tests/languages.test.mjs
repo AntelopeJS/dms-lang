@@ -24,6 +24,7 @@ const codesOf = (list) => list.map((candidate) => candidate.code);
 
 void test("a code is written in its canonical BCP 47 form", () => {
   assert.equal(canonicalLocale("fr_FR"), "fr-FR");
+  assert.equal(canonicalLocale(" pt-br "), "pt-BR");
   assert.equal(canonicalLocale("zh-hant-tw"), "zh-Hant-TW");
   assert.equal(canonicalLocale("de-CH-1996"), "de-CH-1996");
   assert.equal(canonicalLocale("i-klingon"), null);

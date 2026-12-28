@@ -104,6 +104,7 @@ describe("[integration] workspace data model", () => {
     expect(listWorkspaces().map((workspace) => workspace.id)).to.deep.equal([
       WORKSPACE,
     ]);
+    expect(resolveWorkspaceId("CORE-SHOP")).to.equal(WORKSPACE);
     expect(listWorkspaces()[0]).to.include({
       description: "Shop",
       type: "website",
@@ -269,12 +270,15 @@ function describePublicAccess(): void {
     expect(missing.headers.get("access-control-allow-origin")).to.equal("*");
   });
 
-  it("restores a backup without a base language on the first language it lists", () => {
+  it("restores a backup without a base language on the first language it lists, and the texts of a regional language", () => {
     const legacy = importWorkspace({
       id: "core-legacy",
       messages: { fr: { a: "A" }, en: { a: "B" } },
     });
     expect(backupWorkspace(legacy).defaultLocale).to.equal("fr");
+    const messages = { "en-GB": { a: "A" } };
+    const regional = importWorkspace({ id: "core-regional", messages });
+    expect(backupWorkspace(regional).messages).to.deep.equal(messages);
   });
 
   it("imports a backup through the checks of a key write", () => {

@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AddFrontendModule } from "@antelopejs/interface-dms/page";
 import { expect } from "chai";
+import { start, stop } from "../index";
 import type { JsonValue } from "../utils/json";
 import { type Answer, field, lang, objects, text } from "./helpers/api";
 import { useWorkspaceStorage } from "./helpers/api-suite";
@@ -43,6 +44,10 @@ describe("[integration] the project files over the HTTP API: reading", function 
     project.put("app-de-DE.txt", { ignored: { extension: "no" } });
     const flat = await lang("GET", "/flat?workspace=default");
     const rows = await projectRows();
+    expect(
+      (await lang("GET", "/flat")).body,
+      "a read that names no workspace",
+    ).to.deep.equal(flat.body);
     expect(field(flat.body, "locales")).to.deep.equal(["en", "fr"]);
     expect(rows.get("crm.deals.title")).to.deep.equal({
       en: "Deals",
@@ -206,6 +211,10 @@ describe("[integration] the project files over the HTTP API: changing and droppi
       two: "newer two",
       three: "newer three",
     });
+    expect(
+      JSON.stringify(project.read("b-en-GB.json", "dup")),
+      "the order of the file",
+    ).to.equal('{"two":"newer two","three":"newer three"}');
     expect(project.read("a-en-GB.json", "dup", "one")).to.equal("older one");
     expect(field(deleted.body, "row", "values")).to.deep.equal({
       en: "older one",
@@ -476,6 +485,8 @@ describe("[integration] frontend modules registered while the module runs", func
   });
 
   it("a-module-registered-after-start-appears: a frontend module registered after Lang started shows its texts in the installed modules without a restart", async () => {
+    await stop();
+    await start();
     expect(await settled("modules", "late.hello", undefined)).to.equal(
       undefined,
     );

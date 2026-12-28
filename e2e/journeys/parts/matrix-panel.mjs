@@ -34,7 +34,7 @@ async function panelWidth(tab) {
 export const panelJourneys = [
   {
     id: "key-panel-moves-between-keys",
-    title: "the panel's header places the key among the listed keys with its namespace, and the arrows and J / K move to the next and previous key",
+    title: "the panel's header places the key among the listed keys with its namespace, the arrows and J / K move to the next and previous key, and J typed in a field stays in the field",
     entryPoint: "/modules/lang/translations?key= > Previous, Next, J, K",
     async run(/** @type {Ctx} */ ctx) {
       const id = await panelWorkspace(ctx);
@@ -51,6 +51,9 @@ export const panelJourneys = [
       await ctx.verify("the up arrow opens the previous key", [tab.visible({ role: "heading", name: "shop.title" }), tab.shows(/1 of 3/)]);
       await tab.click({ role: "button", name: "Next", exact: true });
       await ctx.verify("the down arrow opens the next key", [tab.visible({ role: "heading", name: "shop.pay" })]);
+      await tab.fill({ role: "textbox", name: "Français" }, "Payer ");
+      await tab.press("j", { role: "textbox", name: "Français" });
+      await ctx.verify("J typed in a field is text, not a move", [tab.visible({ role: "heading", name: "shop.pay" }), ctx.equal("the field", await fieldValue(tab, { role: "textbox", name: "Français" }), "Payer j")]);
     },
   },
   {
