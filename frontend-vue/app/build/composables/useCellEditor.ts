@@ -119,6 +119,16 @@ function keepInvalid(
   return reason !== ''
 }
 
+/** Whether a cell is left on the text it opened with, still in conflict: only Overwrite or Discard settles it. */
+function isUntouchedConflict(
+  context: EditorContext,
+  address: CellAddress,
+  draft: string,
+): boolean {
+  const failure = context.options.saves.failureOf(address)
+  return failure?.isConflict === true && failure.draft === draft
+}
+
 function moveFrom(
   context: EditorContext,
   key: string,
@@ -184,6 +194,10 @@ async function commitCell(
     if (saves.failureOf(address)) saves.discard(address)
     return moveFrom(context, key, code, move)
   }
+  if (isUntouchedConflict(context, address, draft)) {
+    saves.end(address)
+    return moveFrom(context, key, code, move)
+  }
   if (
     isClearingBase(context, key, code, draft) &&
     !(await saves.confirmClearBase(key))
@@ -206,6 +220,7 @@ function leaveEditing(context: EditorContext) {
     if (saves.failureOf(address)) saves.discard(address)
     return saves.end(address)
   }
+  if (isUntouchedConflict(context, address, draft)) return saves.end(address)
   if (keepInvalid(context, address, draft)) return
   if (isBase && storedText(draft) === null && origin)
     return saves.keep(address, draft, context.clearBaseKept())
@@ -226,12 +241,14 @@ async function retryCell(context: EditorContext, key: string, code: string) {
 }
 
 function escapeFailure(context: EditorContext, key: string, code: string) {
+  const { saves } = context.options
   const address = addressOf(context, key, code)
-  const failure = context.options.saves.failureOf(address)
+  const failure = saves.failureOf(address)
   if (!failure) return
   const escaped = escapeMessage(failure.draft)
-  if (!keepInvalid(context, address, escaped))
-    void context.options.saves.save(address, escaped)
+  if (failure.isConflict)
+    return saves.hold([{ ...address, ...failure, draft: escaped }])
+  if (!keepInvalid(context, address, escaped)) void saves.save(address, escaped)
 }
 
 async function openKey(

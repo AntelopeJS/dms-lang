@@ -4,6 +4,7 @@ import { useDmsState } from '#dms/frontend-module'
 import type { FlatTranslationRow } from '../../types/lang'
 import {
   saveIdOf,
+  saveIdParts,
   saveIdPrefix,
   savedText,
   storedText,
@@ -18,7 +19,10 @@ import {
   type KeyWriteFailed,
   type KeyWriteOutcome,
 } from './useKeySaves'
+import { useQueueToasts } from './useQueueToasts'
+import { useI18nWorkspaces } from '../../composables/translation/useI18nWorkspaces.ts'
 import { useMutationToast } from '../../composables/translation/useMutationToast.ts'
+import { useWorkspaceFlat } from '../../composables/translation/useWorkspaceFlat.ts'
 
 export interface CellFailure {
   /** The text that could not be saved: kept until saved or discarded. */
@@ -47,9 +51,15 @@ interface KeptText extends CellAddress {
   message: string
 }
 
+/** A text on its way: the write that sends it tells it from the same text sent again. */
+interface PendingText {
+  draft: string
+  write: number
+}
+
 interface CellStore {
   states: Ref<Record<string, SaveState>>
-  pending: Ref<Record<string, string>>
+  pending: Ref<Record<string, PendingText>>
   failures: Ref<Record<string, CellFailure>>
 }
 
@@ -58,8 +68,11 @@ interface CellContext {
   saves: ReturnType<typeof useKeySaves>
   states: ReturnType<typeof useSaveStates>
   report: ReturnType<typeof useCellReports>
+  announceDeleted: ReturnType<typeof useQueueToasts>['announceDeleted']
   onTouched: (address: CellAddress) => void
 }
+
+let lastWrite = 0
 
 function idOfCell(address: CellAddress): string {
   return saveIdOf(address.workspace, address.key, address.code)
@@ -71,7 +84,7 @@ function useCellStore(): CellStore {
       'dms-lang-matrix-cell-states',
       () => ({}),
     ),
-    pending: useDmsState<Record<string, string>>(
+    pending: useDmsState<Record<string, PendingText>>(
       'dms-lang-matrix-cell-pending',
       () => ({}),
     ),
@@ -82,7 +95,11 @@ function useCellStore(): CellStore {
   }
 }
 
-function setPending(store: CellStore, id: string, value: string | undefined) {
+function setPending(
+  store: CellStore,
+  id: string,
+  value: PendingText | undefined,
+) {
   store.pending.value = withEntry(store.pending.value, id, value)
 }
 
@@ -106,6 +123,16 @@ function failureExpected(
     : ownValue(outcome.expected, address.code)
 }
 
+/** Drops a text whose key was deleted elsewhere: no cell shows it any more, a toast offers to copy it. */
+function dropDeleted(
+  context: CellContext,
+  address: CellAddress,
+  draft: string,
+) {
+  discardCell(context, address)
+  context.announceDeleted(address.key, draft)
+}
+
 function recordFailure(
   context: CellContext,
   address: CellAddress,
@@ -115,6 +142,10 @@ function recordFailure(
   const id = idOfCell(address)
   const isConflict = outcome.failure.kind === 'conflict'
   setPending(context.store, id, undefined)
+  if (outcome.failure.kind === 'deleted') {
+    dropDeleted(context, address, draft)
+    return context.saves.dropRow(address)
+  }
   setFailure(context.store, id, {
     draft,
     message: outcome.message,
@@ -123,7 +154,6 @@ function recordFailure(
     start: ownValue(outcome.expected, address.code),
   })
   context.states.setState(id, 'error')
-  if (outcome.failure.kind === 'deleted') context.saves.dropRow(address)
   if (isConflict) context.report.conflict(address, outcome.error)
   else context.report.failure(address, outcome.error)
 }
@@ -131,11 +161,11 @@ function recordFailure(
 function settle(
   context: CellContext,
   address: CellAddress,
-  draft: string,
+  { draft, write }: PendingText,
   outcome: KeyWriteOutcome,
 ) {
   const id = idOfCell(address)
-  if (context.store.pending.value[id] !== draft) return
+  if (context.store.pending.value[id]?.write !== write) return
   if (outcome.status === 'failed')
     return recordFailure(context, address, draft, outcome)
   setPending(context.store, id, undefined)
@@ -149,9 +179,10 @@ async function queueSave(
   expected: ExpectedText,
 ) {
   const id = idOfCell(address)
+  const pending = { draft, write: ++lastWrite }
   context.onTouched(address)
   setFailure(context.store, id, undefined)
-  setPending(context.store, id, draft)
+  setPending(context.store, id, pending)
   context.states.setState(id, 'saving')
   const outcome = await context.saves.write({
     workspace: address.workspace,
@@ -159,7 +190,7 @@ async function queueSave(
     values: { [address.code]: draft },
     expected: { [address.code]: expected },
   })
-  settle(context, address, draft, outcome)
+  settle(context, address, pending, outcome)
 }
 
 function useCellReports(
@@ -208,7 +239,7 @@ function useCellView(
     ),
     /** The text a cell shows: the one being saved, else the stored one. */
     shownValue: (address: CellAddress, stored: string): string =>
-      store.pending.value[idOfCell(address)] ?? stored,
+      store.pending.value[idOfCell(address)]?.draft ?? stored,
     stateOf: (address: CellAddress) => states.stateOf(idOfCell(address)),
     failureOf: (address: CellAddress): CellFailure | undefined =>
       store.failures.value[idOfCell(address)],
@@ -237,8 +268,8 @@ function useCellStarts(
     const id = idOfCell(address)
     const failure = store.failures.value[id]
     if (failure) return failure.expected
-    const typed = store.pending.value[id]
-    if (typed !== undefined) return storedText(typed)
+    const pending = store.pending.value[id]
+    if (pending) return storedText(pending.draft)
     const row = rowOf(address)
     return row ? savedText(ownValue(row.values, address.code)) : undefined
   }
@@ -268,12 +299,10 @@ function changedElsewhere(
 
 function keepCell(
   context: CellContext,
-  starts: ReturnType<typeof useEditStarts>,
+  expected: ExpectedText,
   kept: KeptText,
 ) {
   const id = idOfCell(kept)
-  const expected = starts.has(id) ? starts.of(id) : undefined
-  starts.end(id)
   const { draft, message } = kept
   setFailure(context.store, id, {
     draft,
@@ -303,6 +332,27 @@ function discardCell(context: CellContext, address: CellAddress) {
   context.states.setState(id, 'idle')
 }
 
+/** Drops the texts of the workspace shown whose key left its translations. */
+function useDeletedCells(context: CellContext) {
+  const { flat, isLoaded } = useWorkspaceFlat()
+  const { selectedWorkspace } = useI18nWorkspaces()
+  watch(
+    [flat, isLoaded],
+    () => {
+      if (!isLoaded.value) return
+      for (const [id, { draft }] of Object.entries(
+        context.store.failures.value,
+      )) {
+        const [workspace, key, code] = saveIdParts(id)
+        if (workspace !== selectedWorkspace.value) continue
+        if (flat.value.rows.some((row) => row.key === key)) continue
+        dropDeleted(context, { workspace, key, code }, draft)
+      }
+    },
+    { immediate: true },
+  )
+}
+
 async function markCellReviewed(context: CellContext, address: CellAddress) {
   const outcome = await context.saves.markReviewed(address, address.code)
   if (outcome.status === 'failed')
@@ -327,7 +377,16 @@ export function useCellSaves(
     (address) => retryCell(context, address),
     (address) => discardCell(context, address),
   )
-  const context: CellContext = { store, saves, states, report, onTouched }
+  const { announceDeleted } = useQueueToasts()
+  const context: CellContext = {
+    store,
+    saves,
+    states,
+    report,
+    announceDeleted,
+    onTouched,
+  }
+  useDeletedCells(context)
 
   return {
     ...useCellView(store, states),
@@ -340,7 +399,7 @@ export function useCellSaves(
     save: (address: CellAddress, draft: string) =>
       queueSave(context, address, draft, take(address)),
     keep: (address: CellAddress, draft: string, message: string) =>
-      keepCell(context, starts, { ...address, draft, message }),
+      keepCell(context, take(address), { ...address, draft, message }),
     hold: (holds: CellHold[]) =>
       holds.forEach((hold) => holdCell(context, hold)),
     retry: (address: CellAddress) => retryCell(context, address),

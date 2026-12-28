@@ -13,6 +13,7 @@ import {
   mountSetup,
   server,
   settle,
+  toasts,
 } from "./helpers/pages.mjs";
 
 const { useWorkspaceFlat } =
@@ -146,4 +147,148 @@ void test("a cell typed back to its stored text drops the text that could not be
   await matrix.editor.commitCell("a.two", "fr", "stay", "Deux");
   assert.equal(matrix.saves.failureOf(FRENCH_TWO), undefined);
   assert.equal(matrix.saves.hasUnsaved.value, false);
+});
+
+const FRENCH_ONE = { workspace: "shop", key: "a.one", code: "fr" };
+
+void test("passing through a cell in conflict keeps the text saved elsewhere", async () => {
+  const matrix = await openMatrix();
+  matrix.editor.startEdit("a.two", "fr");
+  server.texts["a.two"].fr = "Theirs";
+  await matrix.editor.commitCell("a.two", "fr", "stay", "Mine");
+  await settle();
+  matrix.editor.startEdit("a.two", "fr");
+  await matrix.editor.commitCell("a.two", "fr", "stay", "Mine");
+  await settle();
+  matrix.editor.startEdit("a.two", "fr");
+  matrix.editor.leaveEditing();
+  await settle();
+  assert.equal(server.texts["a.two"].fr, "Theirs");
+  assert.equal(matrix.saves.failureOf(FRENCH_TWO)?.isConflict, true);
+});
+
+void test("a cell in conflict saves the text typed over it", async () => {
+  const matrix = await openMatrix();
+  matrix.editor.startEdit("a.two", "fr");
+  server.texts["a.two"].fr = "Theirs";
+  await matrix.editor.commitCell("a.two", "fr", "stay", "Mine");
+  await settle();
+  matrix.editor.startEdit("a.two", "fr");
+  await matrix.editor.commitCell("a.two", "fr", "stay", "Both");
+  await settle();
+  assert.equal(server.texts["a.two"].fr, "Both");
+});
+
+void test("a text escaped but still refused stays in conflict with the one saved elsewhere since", async () => {
+  const matrix = await openMatrix();
+  matrix.editor.startEdit("a.two", "fr");
+  await matrix.editor.commitCell("a.two", "fr", "stay", "Mail @ {a b}");
+  matrix.editor.escapeFailure("a.two", "fr");
+  server.texts["a.two"].fr = "Theirs";
+  matrix.editor.startEdit("a.two", "fr");
+  await matrix.editor.commitCell("a.two", "fr", "stay", "Mine");
+  await settle();
+  assert.equal(server.texts["a.two"].fr, "Theirs");
+  assert.equal(matrix.saves.failureOf(FRENCH_TWO)?.isConflict, true);
+});
+
+void test("escaping a text in conflict does not save it over the other", async () => {
+  const matrix = await openMatrix();
+  server.texts["a.two"].fr = "Theirs";
+  await matrix.reload();
+  matrix.saves.hold([
+    {
+      ...FRENCH_TWO,
+      draft: "Mail @",
+      message: "conflict",
+      isConflict: true,
+      expected: "Theirs",
+      start: "Deux",
+    },
+  ]);
+  matrix.editor.escapeFailure("a.two", "fr");
+  await settle();
+  assert.equal(server.texts["a.two"].fr, "Theirs");
+  const failure = matrix.saves.failureOf(FRENCH_TWO);
+  assert.equal(failure?.draft, "Mail {'@'}");
+  assert.equal(failure.isConflict, true);
+});
+
+void test("a text typed on a key deleted elsewhere is offered in a toast, not kept unsaved", async () => {
+  const matrix = await openMatrix();
+  matrix.editor.startEdit("a.two", "fr");
+  delete server.texts["a.two"];
+  await matrix.editor.commitCell("a.two", "fr", "stay", "Mine");
+  await settle();
+  assert.equal(matrix.saves.hasUnsaved.value, false);
+  assert.deepEqual(
+    toasts.flatMap(({ actions = [] }) => actions.map(({ label }) => label)),
+    ["dms_lang.queue.copy_draft"],
+  );
+});
+
+void test("a text that could not be saved is offered in a toast once its key is deleted elsewhere", async () => {
+  const matrix = await openMatrix();
+  matrix.editor.startEdit("a.two", "fr");
+  server.failNext = true;
+  await matrix.editor.commitCell("a.two", "fr", "stay", "Mine");
+  await settle();
+  delete server.texts["a.two"];
+  await matrix.reload();
+  await settle();
+  assert.equal(matrix.saves.hasUnsaved.value, false);
+  assert.equal(toasts[0]?.title, 'dms_lang.queue.deleted_title{"key":"a.two"}');
+});
+
+void test("a text that could not be saved waits in its workspace while another one shows", async () => {
+  server.workspaces.blog = { kind: "added", editable: true };
+  const matrix = await openMatrix();
+  matrix.editor.startEdit("a.two", "fr");
+  server.failNext = true;
+  await matrix.editor.commitCell("a.two", "fr", "stay", "Mine");
+  await settle();
+  const texts = server.texts;
+  server.texts = { "b.other": { en: "Other" } };
+  await goTo("/modules/lang/translations?workspace=blog");
+  await settle();
+  server.texts = texts;
+  await goTo(MATRIX);
+  await settle();
+  assert.equal(matrix.saves.failureOf(FRENCH_TWO)?.draft, "Mine");
+  assert.deepEqual(toasts, []);
+});
+
+/**
+ * Types B, C then B in a cell before the first answer, `refused` being the
+ * place of the write the server refuses.
+ *
+ * @param {number} refused
+ */
+async function typeBackAndForth(refused) {
+  const matrix = await openMatrix();
+  /** @type {PromiseWithResolvers<void>} */
+  const { promise, resolve } = Promise.withResolvers();
+  server.hold = promise;
+  server.failAt = refused;
+  for (const text of ["B", "C", "B"]) {
+    matrix.editor.startEdit("a.one", "fr");
+    await matrix.editor.commitCell("a.one", "fr", "stay", text);
+  }
+  resolve();
+  await settle();
+  return matrix;
+}
+
+void test("a text typed again after another says Not saved when its last write is refused", async () => {
+  const { saves } = await typeBackAndForth(3);
+  assert.equal(server.texts["a.one"].fr, "C");
+  assert.equal(saves.stateOf(FRENCH_ONE), "error");
+  assert.equal(saves.failureOf(FRENCH_ONE)?.draft, "B");
+});
+
+void test("a text typed again after another is saved when only its first write is refused", async () => {
+  const { saves } = await typeBackAndForth(1);
+  assert.equal(server.texts["a.one"].fr, "B");
+  assert.equal(saves.stateOf(FRENCH_ONE), "saved");
+  assert.equal(saves.hasUnsaved.value, false);
 });

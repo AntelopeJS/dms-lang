@@ -40,13 +40,14 @@ export const settle = () => sleep(SETTLE_MS);
 /** @typedef {import("./frontend-runtime.mjs").WriteBody} WriteBody */
 /** @typedef {{ description?: string | null, kind: string, editable: boolean }} Workspace */
 /** @typedef {{ actions?: { onSelect: () => void }[] }} Failure */
+/** @typedef {{ title: string, description?: string, actions?: { label: string, onClick: () => void }[] }} Toast */
 /** @typedef {{ [name: string]: unknown }} Props */
 /** @typedef {{ component: import("vue").Component, title: string, props: Props }} OpenDrawer */
 
 /**
  * What the server holds, and how it answers the next write.
  *
- * @type {{ texts: { [key: string]: Texts }, inherited: { [key: string]: Texts }, workspaces: { [id: string]: Workspace }, editable: boolean, failNext: boolean, hold: Promise<void> | undefined }}
+ * @type {{ texts: { [key: string]: Texts }, inherited: { [key: string]: Texts }, workspaces: { [id: string]: Workspace }, editable: boolean, failNext: boolean, failAt: number, hold: Promise<void> | undefined }}
  */
 export const server = {
   texts: {},
@@ -54,10 +55,14 @@ export const server = {
   workspaces: {},
   editable: true,
   failNext: false,
+  /** The place of the write refused among the next ones, 0 for none. */
+  failAt: 0,
   hold: undefined,
 };
 /** @type {Failure[]} */
 export let failures = [];
+/** @type {Toast[]} */
+export let toasts = [];
 /** @type {import("vue").ShallowRef<OpenDrawer | null>} */
 export const drawer = vue.shallowRef(null);
 
@@ -70,8 +75,10 @@ beforeEach(() => {
   server.workspaces = { shop: { kind: "added", editable: true } };
   server.editable = true;
   server.failNext = false;
+  server.failAt = 0;
   server.hold = undefined;
   failures = [];
+  toasts = [];
   drawer.value = null;
 });
 
@@ -99,8 +106,18 @@ const workspaceOf = (id) => ({
   ...counts(),
 });
 
-/** @param {WriteBody} body */
-function write({ path = "", newPath = path, values = {}, expected = {} }) {
+/**
+ * @param {string} method
+ * @param {WriteBody} body
+ */
+function write(
+  method,
+  { path = "", newPath = path, values = {}, expected = {} },
+) {
+  if (method !== "POST" && !Object.hasOwn(server.texts, path))
+    throw Object.assign(new Error("deleted"), {
+      data: { code: "key_not_found" },
+    });
   const texts = { ...server.texts[path] };
   for (const [code, text] of Object.entries(expected))
     if ((texts[code] ?? null) !== text)
@@ -119,11 +136,11 @@ function write({ path = "", newPath = path, values = {}, expected = {} }) {
 async function respond({ url, method, body = {} }) {
   if (method !== "GET") {
     await server.hold;
-    if (server.failNext) {
+    if (server.failNext || server.failAt-- === 1) {
       server.failNext = false;
       throw new Error("offline");
     }
-    if (url !== `${API}/workspace`) return write(body);
+    if (url !== `${API}/workspace`) return write(method, body);
     const { id = "", description } = body;
     server.workspaces[id] = { ...server.workspaces[id], description };
     return workspaceOf(id);
@@ -181,7 +198,10 @@ const useDrawer = () => ({
 Object.assign(globalThis, {
   useDrawer,
   useI18n: () => ({ t, locale: vue.ref("en"), locales: vue.ref(["en"]) }),
-  useToast: () => ({ add() {} }),
+  useToast: () => ({
+    /** @param {Toast} toast */
+    add: (toast) => toasts.push(toast),
+  }),
   useUserRealtime: () => ({ sessionId: vue.ref("own-tab") }),
   useRealtimeTopic() {},
   useUnsavedChanges() {},
