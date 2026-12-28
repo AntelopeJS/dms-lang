@@ -386,8 +386,9 @@ export function readWorkspaceLocale(
   id: string,
   code: string,
 ): ServedLocale | null {
-  if (!hasWorkspace(id)) return null;
-  const dir = workspaceDir(id);
+  const folder = workspaceFolders().get(normalizeWorkspaceId(id));
+  if (folder === undefined) return null;
+  const dir = insideRoot(folder);
   const codes = localeCodesOf(dir);
   const served = findLocale(codes, code) ?? findLocale(codes, languageOf(code));
   if (served === undefined) return null;

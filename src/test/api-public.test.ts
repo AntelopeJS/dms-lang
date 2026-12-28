@@ -1,5 +1,7 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect } from "chai";
-import { type Answer, lang, send } from "./helpers/api";
+import { type Answer, failure, lang, send } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -18,7 +20,7 @@ function checkoutWorkspace(id: string): Promise<Answer> {
 
 describe("[integration] the public translation files over HTTP", function () {
   this.timeout(REQUEST_TIMEOUT_MS);
-  useWorkspaceStorage(true);
+  const storage = useWorkspaceStorage(true);
 
   it("serves-the-nested-tree: serves a language as its nested tree without the keys it has no text for, and an edit shows on the next read", async () => {
     await checkoutWorkspace("storefront");
@@ -86,9 +88,26 @@ describe("[integration] the public translation files over HTTP", function () {
     ]);
   });
 
+  it("a-file-edited-by-hand-is-served-anew: answers the new text under a new tag to a client that holds the file as it was, not a 304 from a tag kept since the first read", async () => {
+    await checkoutWorkspace("storefront-hand");
+    const path = "/i18n/storefront-hand/fr.json";
+    const tag = (await send(path)).headers.get("etag") ?? "";
+    const messages = { checkout: { pay: "Régler la commande" } };
+    writeFileSync(
+      join(storage.folder("storefront-hand"), "fr.json"),
+      JSON.stringify(messages),
+    );
+    const edited = await send(path, { headers: { "if-none-match": tag } });
+    expect([edited.status, edited.body]).to.deep.equal([200, messages]);
+    expect(edited.headers.get("etag")).to.be.a("string").and.not.equal(tag);
+  });
+
   it("unknown-workspace-or-locale-is-404: answers 404 for a missing workspace or language, not for a valid language with no texts yet", async () => {
     await seed("storefront-empty", { locales: ["en", "fr"] });
-    expect((await send("/i18n/nowhere/fr.json")).status).to.equal(404);
+    expect(failure(await send("/i18n/nowhere/fr.json"))).to.deep.equal([
+      404,
+      "unknown_locale",
+    ]);
     expect((await send("/i18n/storefront-empty/de.json")).status).to.equal(404);
     const empty = await send("/i18n/storefront-empty/fr.json");
     expect([empty.status, empty.body]).to.deep.equal([200, {}]);
