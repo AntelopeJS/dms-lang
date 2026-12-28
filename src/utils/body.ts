@@ -22,12 +22,13 @@ function parseJson(raw: Buffer): JsonValue {
 
 /**
  * The parsed JSON body of a request, for its route schema to validate: a
- * malformed body answers 400 instead of the 500 of `JSONBody`.
+ * malformed body answers 400 instead of the 500 of `JSONBody`, and one above
+ * `limit` bytes 413 (1 MiB when the route names no limit).
  */
 export const JsonBody = MakeParameterAndPropertyDecorator(
-  (target, key, index) => {
+  (target, key, index, limit?: number) => {
     SetParameterProvider(target, key, index, (context: RequestContext) =>
-      ReadBody(context).then(parseJson),
+      ReadBody(context, limit).then(parseJson),
     );
   },
 );
