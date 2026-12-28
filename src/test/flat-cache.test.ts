@@ -1,7 +1,8 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect } from "chai";
+import { AddFrontendModule } from "@antelopejs/interface-dms/page";
 import { localeStats } from "../utils/blocks";
 import {
   getTranslationConfig,
@@ -12,8 +13,11 @@ import { keyStoreOf, reviewStoreOf } from "../utils/key-stores";
 import { createKey, markReviewed, updateKey } from "../utils/keys";
 import { hasMessageIssue } from "../utils/message-check";
 import { namespaceCoverage } from "../utils/namespaces";
+import { ownKeyStore } from "../utils/own";
+import { initializeLocaleRegistry } from "../utils/registry";
 import { flatCounts, resolveFlat, resolveRow } from "../utils/resolve";
 import { addLocale, createWorkspace } from "../utils/workspaces";
+import { useProjectFiles } from "./helpers/project";
 
 const WORKSPACE = "cache-shop";
 
@@ -100,5 +104,52 @@ describe("[integration] resolved workspaces are cached and checked once", () => 
       { namespace: "cart", keys: 2, missing: { de: 2, fr: 0 } },
       { namespace: "home", keys: 1, missing: { de: 1, fr: 0 } },
     ]);
+  });
+});
+
+describe("[integration] the rows of the project files over the installed modules", () => {
+  let directory: string;
+  const project = useProjectFiles();
+
+  before(() => {
+    directory = mkdtempSync(join(tmpdir(), "dms-lang-cache-module-"));
+  });
+  after(() => {
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  it("keeps the rows of the other keys after a write to a project key", () => {
+    project.reset();
+    const untouched = resolveRow("default", "shop.pay");
+    expect(untouched?.values.en).to.equal("Pay {price}");
+    updateKey(ownKeyStore(), "shop.title", { en: "Store" });
+    expect(resolveRow("default", "shop.title")?.values.en).to.equal("Store");
+    expect(resolveRow("default", "shop.pay")).to.equal(untouched);
+  });
+
+  it("rebuilds a project row when the module text under it is edited by hand, its issues included", async () => {
+    const locales = join(directory, "i18n", "locales");
+    mkdirSync(locales, { recursive: true });
+    const file = join(locales, "cached-en-GB.json");
+    writeFileSync(file, JSON.stringify({ cachedModule: { hello: "Hello" } }));
+    await AddFrontendModule({
+      name: "dms-lang-test-cached",
+      sourcePath: directory,
+      renderer: { name: "vue", version: "3" },
+      priority: 10,
+    });
+    await initializeLocaleRegistry();
+    project.reset();
+    project.put("app-fr-FR.json", { cachedModule: { hello: "Bonjour" } });
+    const before = resolveRow("default", "cachedModule.hello");
+    expect(before?.inherited?.en).to.equal("Hello");
+    expect(before).to.not.have.property("issues");
+    writeFileSync(
+      file,
+      JSON.stringify({ cachedModule: { hello: "Hello {name}" } }),
+    );
+    const after = resolveRow("default", "cachedModule.hello");
+    expect(after?.inherited?.en).to.equal("Hello {name}");
+    expect(after?.issues).to.deep.equal(["fr"]);
   });
 });
