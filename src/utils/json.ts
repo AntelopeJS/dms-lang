@@ -1,6 +1,18 @@
 import { ownValue } from "./own-value";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { basename } from "node:path";
+import { randomUUID } from "node:crypto";
+import {
+  accessSync,
+  chmodSync,
+  constants,
+  existsSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { markWritten } from "./cache";
 import { check, type ErrorReason, fail } from "./errors";
 import { isNumberOrBoolean, isObject, isString } from "./guards";
@@ -127,6 +139,29 @@ function layoutOf(path: string): JsonLayout {
   };
 }
 
+/**
+ * Puts a text in a file in one step, through a draft beside it: a write that
+ * fails or is cut short leaves the file as it was. A linked file stays linked,
+ * and a file keeps its rights.
+ */
+function replaceFile(path: string, text: string): void {
+  const exists = existsSync(path);
+  const target = exists ? realpathSync(path) : path;
+  if (exists) accessSync(target, constants.W_OK);
+  const draft = join(
+    dirname(target),
+    `.${basename(target)}.${randomUUID()}.tmp`,
+  );
+  try {
+    writeFileSync(draft, text, "utf-8");
+    if (exists) chmodSync(draft, statSync(target).mode);
+    renameSync(draft, target);
+  } catch (error) {
+    rmSync(draft, { force: true });
+    throw error;
+  }
+}
+
 /** Writes a JSON file the way it was laid out (indentation, line ends), so a diff shows only what changed. */
 export function writeJson(
   path: string,
@@ -138,7 +173,7 @@ export function writeJson(
     layout.lineEnd,
   );
   const end = layout.hasFinalLineEnd ? layout.lineEnd : "";
-  writeFileSync(path, `${body}${end}`, "utf-8");
+  replaceFile(path, `${body}${end}`);
   markWritten(path);
 }
 
