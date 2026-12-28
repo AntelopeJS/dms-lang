@@ -1,3 +1,4 @@
+import type { Ref } from 'vue'
 import KeyAddModal from '../../build/components/KeyAddModal.vue'
 import KeyRenameModal from '../../build/components/KeyRenameModal.vue'
 import type { FlatTranslationRow, KeyRowResponse } from '../../types/lang'
@@ -23,6 +24,7 @@ interface KeyActionsContext {
   isDefault: ReturnType<typeof useWorkspaceContext>['isDefault']
   workspaceLabel: ReturnType<typeof useWorkspaceLabel>['label']
   tryMutate: ReturnType<typeof useMutationToast>['tryMutate']
+  isDialogOpen: Ref<boolean>
 }
 
 /** A removal asked about in a dialog, then announced with an Undo. */
@@ -54,6 +56,23 @@ async function moduleRows(
 ): Promise<FlatTranslationRow[]> {
   if (!context.isDefault.value) return []
   return (await context.translations.loadModules()).rows
+}
+
+/**
+ * Runs `ask` unless a key dialog is already open or on its way: the module
+ * rows a dialog waits for leave the time for a second press.
+ */
+async function askOnce<Answer>(
+  { isDialogOpen }: KeyActionsContext,
+  ask: () => Promise<Answer>,
+): Promise<Answer | undefined> {
+  if (isDialogOpen.value) return undefined
+  isDialogOpen.value = true
+  try {
+    return await ask()
+  } finally {
+    isDialogOpen.value = false
+  }
 }
 
 async function addKey(
@@ -230,10 +249,13 @@ export const useKeyActions = () => {
     isDefault: useWorkspaceContext().isDefault,
     workspaceLabel: useWorkspaceLabel().label,
     tryMutate: useMutationToast().tryMutate,
+    isDialogOpen: ref(false),
   }
   return {
-    addKey: (initialPath?: string) => addKey(context, initialPath),
-    renameKey: (path: string) => renameKey(context, path),
+    addKey: (initialPath?: string) =>
+      askOnce(context, () => addKey(context, initialPath)),
+    renameKey: (path: string) =>
+      askOnce(context, () => renameKey(context, path)),
     deleteKey: (path: string) => deleteKey(context, path),
     revertToModule: (path: string) => revertToModule(context, path),
   }

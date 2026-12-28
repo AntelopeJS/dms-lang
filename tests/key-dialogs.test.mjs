@@ -8,6 +8,7 @@ import {
   LOCALES,
   MATRIX,
   mountOn,
+  mountSetup,
   rowOf,
   server,
   settle,
@@ -18,6 +19,8 @@ const { default: KeyAddModal } =
   await import("../frontend-vue/app/build/components/KeyAddModal.vue");
 const { default: KeyRenameModal } =
   await import("../frontend-vue/app/build/components/KeyRenameModal.vue");
+const { useKeyActions } =
+  await import("../frontend-vue/app/composables/translation/useKeyActions.ts");
 const { default: MatrixNoRows } =
   await import("../frontend-vue/app/build/matrix/MatrixNoRows.vue");
 
@@ -163,4 +166,47 @@ void test("Add key names the search and starts from it", async () => {
     initialPath: "shop.a",
   });
   assert.equal(dialog.propsOf("DmsInputText")[0].modelValue, "shop.a");
+});
+
+const PROJECT_FILES = "/modules/lang/translations?workspace=default";
+
+/**
+ * Runs `press` twice in a row on the project files, then once more after the
+ * dialog closed, and answers how many dialogs were open each time.
+ *
+ * @param {(actions: ReturnType<typeof useKeyActions>) => unknown} press
+ */
+async function dialogsOpenedBy(press) {
+  /** @type {((value: null) => void)[]} */
+  const open = [];
+  Object.assign(globalThis, {
+    useOverlay: () => ({
+      create: () => ({ open: () => new Promise((close) => open.push(close)) }),
+    }),
+  });
+  server.workspaces = { default: { kind: "default", editable: true } };
+  const actions = await mountSetup(PROJECT_FILES, useKeyActions);
+  press(actions);
+  press(actions);
+  await settle();
+  const twice = open.length;
+  for (const close of open.splice(0)) close(null);
+  await settle();
+  press(actions);
+  await settle();
+  return [twice, open.length];
+}
+
+void test("a double press on Add key opens one dialog, and a later press another", async () => {
+  assert.deepEqual(
+    await dialogsOpenedBy(({ addKey }) => addKey("shop.a")),
+    [1, 1],
+  );
+});
+
+void test("a double press on Rename opens one dialog, and a later press another", async () => {
+  assert.deepEqual(
+    await dialogsOpenedBy(({ renameKey }) => renameKey("a.one")),
+    [1, 1],
+  );
 });
