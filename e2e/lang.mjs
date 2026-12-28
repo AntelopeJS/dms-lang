@@ -289,30 +289,6 @@ export function renderedUrl(html) {
 }
 
 /**
- * Asks the playground's app module, while the backend runs, to register frontend modules again
- * (`playground/index.cjs`), and waits until `accept` sees the change through the API.
- *
- * @param {Ctx} ctx The journey
- * @param {"app-unflagged" | "app-flagged" | "late-installed" | "late-app-layer"} wanted The registration
- * @param {() => Promise<Answer>} read One read of the API
- * @param {(answer: Answer) => boolean} accept Whether the answer shows the new registration
- * @returns {Promise<Answer>} The last answer
- */
-export function reregister(ctx, wanted, read, accept) {
-  writeFileSync(join(ctx.state.home, "e2e-frontend-modules.txt"), `${wanted}\n`);
-  return eventually(read, accept, 20_000);
-}
-
-/**
- * Removes the registrations file, so a later write of it is a change the playground sees.
- *
- * @param {Ctx} ctx The journey
- */
-export function forgetRegistrations(ctx) {
-  rmSync(join(ctx.state.home, "e2e-frontend-modules.txt"), { force: true });
-}
-
-/**
  * Reads until an answer is accepted or the time is up, for a change the dashboard saves a moment after the click.
  *
  * @param {() => Promise<Answer>} read One read of the API

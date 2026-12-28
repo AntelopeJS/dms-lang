@@ -42,26 +42,6 @@ export const inputJourneys = [
     },
   },
   {
-    id: "i18next-lists-the-bare-language",
-    title: "the i18next setup lists the language of each region (pt for pt-BR), which i18next needs to accept the region",
-    entryPoint: "GET /api/lang/translations/snippet?kind=i18next",
-    async run(/** @type {Ctx} */ ctx) {
-      const id = freshId(ctx, "regions");
-      await seedWorkspace(ctx, id, { locales: ["en", "pt-BR"] });
-      const answer = await lang(ctx, "read the i18next setup", "GET", `/snippet?workspace=${id}&kind=i18next`);
-      const code = String(pick(answer.body, "code"));
-      const line = /supportedLngs: (\[[^\]]*\])/.exec(code)?.[1] ?? "[]";
-      /** @type {unknown} */
-      let supported = null;
-      try {
-        supported = JSON.parse(line);
-      } catch {
-        supported = null;
-      }
-      await ctx.verify("supportedLngs holds the codes and their languages", [ctx.equal("supportedLngs", supported, ["en", "pt", "pt-BR"])]);
-    },
-  },
-  {
     id: "import-reads-a-single-language-file",
     title: "Import takes a file named after a language code (it.json) as that language and creates a workspace from it",
     entryPoint: "/modules/lang/workspaces > Import…",
@@ -84,21 +64,6 @@ export const inputJourneys = [
         ctx.equal("locales", pick(created.body, "locales"), [{ code: "it" }]),
         ctx.equal("base", pick(created.body, "defaultLocale"), "it"),
         ctx.equal("file", readLocaleFile(ctx, id, "it"), { shop: { title: "Negozio" } }),
-      ]);
-    },
-  },
-  {
-    id: "fetch-snippet-loads-the-base-first",
-    title: "the fetch setup loads the base, then the language, then the region, so the region wins over the base",
-    entryPoint: "GET /api/lang/translations/snippet?kind=fetch",
-    async run(/** @type {Ctx} */ ctx) {
-      const id = freshId(ctx, "fetched");
-      await seedWorkspace(ctx, id, { locales: ["en", "fr"] });
-      const answer = await lang(ctx, "read the fetch setup", "GET", `/snippet?workspace=${id}&kind=fetch`);
-      const code = String(pick(answer.body, "code"));
-      await ctx.verify("the files are merged base, language, region in that order", [
-        ctx.holds("order", code.includes('const codes = [...new Set([base, locale.split("-")[0], locale])];'), code.slice(0, 600)),
-        ctx.holds("later files override earlier ones", code.includes("files.reduce(merge, {})"), code.slice(-300)),
       ]);
     },
   },

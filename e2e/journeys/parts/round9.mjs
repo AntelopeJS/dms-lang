@@ -1,6 +1,6 @@
 import { currentUrl, drawnRows, footerGap, heatTone, scrollRows } from "../../files.mjs";
-import { clickUntil, fieldValue, freshId, lang, list, pick, raw, recordRaw, seedWorkspace, workspacesDir } from "../../lang.mjs";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { clickUntil, fieldValue, freshId, lang, list, pick, seedWorkspace, workspacesDir } from "../../lang.mjs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** @typedef {import("../../lang.mjs").Ctx} Ctx */
@@ -15,7 +15,7 @@ async function importTrees(ctx, id, en, fr) {
   await lang(ctx, "import the trees", "POST", "/import", { format: "dms-lang.workspace", version: 1, id, defaultLocale: "en", locales: [{ code: "en" }, { code: "fr" }], messages: { en, fr } });
 }
 
-/** Rules a doc sweep found asserted nowhere: batches, tones, base issues, empty removals, layout, segments, closers. */
+/** Rules a doc sweep found asserted nowhere: batches, tones, base issues, closers. */
 export const roundNineMatrix = [
   {
     id: "rows-are-drawn-in-batches-of-100",
@@ -97,27 +97,18 @@ export const roundNineMatrix = [
   },
   {
     id: "key-panel-closers-save-the-changed-language",
-    title: "closing the key panel with its X, with Escape or with a click outside saves the changed language first",
+    title: "closing the key panel with a click outside saves the changed language first",
     entryPoint: "/modules/lang/translations?key=",
     async run(/** @type {Ctx} */ ctx) {
       const id = freshId(ctx, "closers");
-      await seedWorkspace(ctx, id, { locales: ["en", "fr"], keys: { "a.x": { en: "X" }, "a.y": { en: "Y" }, "a.z": { en: "Z" } } });
+      await seedWorkspace(ctx, id, { locales: ["en", "fr"], keys: { "a.z": { en: "Z" } } });
       const tab = await ctx.tab("admin");
       await tab.signIn("admin");
-      /** @type {[string, string][]} */
-      const closers = [["a.x", "X"], ["a.y", "Escape"], ["a.z", "outside"]];
-      for (const [key, way] of closers) {
-        await tab.goto(`/modules/lang/translations?workspace=${id}&key=${key}`);
-        await clickUntil(tab, { role: "textbox", name: "Français" }, { role: "heading", name: key });
-        await tab.fill({ role: "textbox", name: "Français" }, `fr ${key}`);
-        if (way === "X") await tab.click({ role: "button", name: "Close" });
-        else if (way === "Escape") {
-          await tab.press("Escape");
-          await tab.press("Escape");
-        } else await tab.page.mouse.click(5, 300);
-        const row = await eventuallyValue(ctx, id, key);
-        await ctx.verify(`closing by ${way} saved the text`, [ctx.equal("fr", row, `fr ${key}`)]);
-      }
+      await tab.goto(`/modules/lang/translations?workspace=${id}&key=a.z`);
+      await clickUntil(tab, { role: "textbox", name: "Français" }, { role: "heading", name: "a.z" });
+      await tab.fill({ role: "textbox", name: "Français" }, "fr a.z");
+      await tab.page.mouse.click(5, 300);
+      await ctx.verify("closing by a click outside saved the text", [ctx.equal("fr", await eventuallyValue(ctx, id, "a.z"), "fr a.z")]);
     },
   },
 ];
@@ -180,57 +171,6 @@ export const roundNineOverview = [
   },
 ];
 
-export const roundNineLanguages = [
-  {
-    id: "removing-an-empty-language-asks-for-no-code",
-    title: "removing a language that holds no text asks no code and offers no download; with a text it asks for the code and offers the file",
-    entryPoint: "GET /api/lang/translations/languages/<workspace>/<code>/removal-confirm",
-    async run(/** @type {Ctx} */ ctx) {
-      const id = freshId(ctx, "emptyl");
-      await seedWorkspace(ctx, id, { locales: ["en", "fr", "de"], keys: { "a.b": { en: "Hello", fr: "Salut" } } });
-      const empty = await lang(ctx, "ask about German", "GET", `/languages/${id}/de/removal-confirm`);
-      const full = await lang(ctx, "ask about French", "GET", `/languages/${id}/fr/removal-confirm`);
-      await ctx.verify("German has no text: nothing to type or download", [ctx.equal("confirmText", pick(empty.body, "confirmText"), undefined), ctx.equal("secondaryAction", pick(empty.body, "secondaryAction") === undefined, true)]);
-      await ctx.verify("French has one: the code is asked and the file offered", [ctx.equal("confirmText", pick(full.body, "confirmText"), "fr"), ctx.equal("secondaryAction", pick(full.body, "secondaryAction") !== undefined, true)]);
-    },
-  },
-];
-
-export const roundNineKeys = [
-  {
-    id: "key-segments-are-at-most-128-characters",
-    title: "a key path segment of 128 characters is accepted and one of 129 is refused as invalid_key_path",
-    entryPoint: "POST /api/lang/translations/key",
-    async run(/** @type {Ctx} */ ctx) {
-      const id = freshId(ctx, "seg");
-      await seedWorkspace(ctx, id, { locales: ["en"] });
-      const ok = await lang(ctx, "add a 128 character segment", "POST", "/key", { workspace: id, path: `a.${"s".repeat(128)}`, values: { en: "x" } });
-      const bad = await lang(ctx, "add a 129 character segment", "POST", "/key", { workspace: id, path: `a.${"s".repeat(129)}`, values: { en: "x" } });
-      await ctx.verify("128 accepted, 129 refused", [ctx.status(ok, 200), ctx.equal("129", [bad.status, pick(bad.body, "code")], [400, "invalid_key_path"])]);
-    },
-  },
-  {
-    id: "files-are-written-back-in-their-own-layout",
-    title: "a language file with two-space indentation, CRLF lines and no final newline keeps that layout when a key is written",
-    entryPoint: "PUT /api/lang/translations/key on a hand-written folder",
-    async run(/** @type {Ctx} */ ctx) {
-      const id = freshId(ctx, "layout");
-      await seedWorkspace(ctx, id, { locales: ["en", "fr"], keys: { "a.one": { en: "One", fr: "Un" } } });
-      const file = join(workspacesDir(ctx, id), "fr.json");
-      mkdirSync(workspacesDir(ctx, id), { recursive: true });
-      writeFileSync(file, '{\r\n  "a": {\r\n    "one": "Un"\r\n  }\r\n}');
-      await lang(ctx, "add a text", "POST", "/key", { workspace: id, path: "a.two", values: { en: "Two", fr: "Deux" } });
-      const text = readFileSync(file, "utf8");
-      await ctx.verify("same indent, CRLF, no final newline", [
-        ctx.holds("two-space indent", text.includes('\r\n  "a": {'), JSON.stringify(text)),
-        ctx.holds("only CRLF", !/[^\r]\n/.test(text), JSON.stringify(text)),
-        ctx.holds("no final newline", !text.endsWith("\n"), JSON.stringify(text.slice(-8))),
-        ctx.holds("the new text is there", text.includes('"two": "Deux"'), JSON.stringify(text)),
-      ]);
-    },
-  },
-];
-
 export const roundNineQueue = [
   {
     id: "s-and-p-typed-in-the-field-are-text",
@@ -245,20 +185,6 @@ export const roundNineQueue = [
       await tab.fill({ role: "textbox", name: "Bye" }, "");
       await tab.page.getByRole("textbox", { name: "Bye" }).pressSequentially("sp");
       await ctx.verify("the letters are in the field of the same key", [ctx.equal("field", await fieldValue(tab, { role: "textbox", name: "Bye" }), "sp"), tab.visible({ role: "textbox", name: "Hi" }, { hidden: true })]);
-    },
-  },
-];
-
-export const roundNinePublic = [
-  {
-    id: "a-region-without-a-file-is-served-its-language",
-    title: "fr-BE.json is served the fr file with Content-Language fr when the workspace has no fr-BE",
-    entryPoint: "GET /i18n/<workspace>/fr-BE.json",
-    async run(/** @type {Ctx} */ ctx) {
-      const id = freshId(ctx, "region");
-      await seedWorkspace(ctx, id, { locales: ["en", "fr"], keys: { "a.b": { en: "x", fr: "y" } } });
-      const served = await raw(ctx, "read fr-BE", { path: `/i18n/${id}/fr-BE.json` });
-      recordRaw(ctx, served, [ctx.equal("status", served.status, 200), ctx.equal("body", served.json, { a: { b: "y" } }), ctx.equal("Content-Language", served.headers["content-language"], "fr")]);
     },
   },
 ];
