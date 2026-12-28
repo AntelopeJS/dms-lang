@@ -179,6 +179,50 @@ describe("[integration] Lang read actions: translate cases", function () {
     });
   });
 
+  it("linked-params: a parameter a linked message lacks is listed with the message's own", async () => {
+    await seed("params", {
+      keys: { brand: { en: "Hi {name}" }, mail: { en: "@:brand / {other}" } },
+    });
+    const ask = (params: Record<string, string>) =>
+      step(translateAction, {
+        workspace: "params",
+        key: "mail",
+        locale: "en",
+        params,
+      });
+    const none = await ask({});
+    expect(none.missingParams).to.have.members(["name", "other"]);
+    expect(await ask({ name: "Ann" })).to.deep.include({
+      text: "Hi Ann / ",
+      missingParams: ["other"],
+    });
+  });
+
+  it("linked-without-text: a link to a key without a text shows the key, as vue-i18n does", async () => {
+    await seed("gone", {
+      keys: { gone: { en: "See @:nope.key or @.upper:nope.key" } },
+    });
+    expect(
+      await step(translateAction, {
+        workspace: "gone",
+        key: "gone",
+        locale: "en",
+      }),
+    ).to.deep.include({ text: "See nope.key or NOPE.KEY", found: true });
+  });
+
+  it("list-members: an item of a list is a text, its length is not", async () => {
+    await seed("lists", { keys: { hello: { en: "Hello" } } });
+    writeFileSync(
+      join(storage.folder("lists"), "en.json"),
+      '{"list":["a","b"]}',
+    );
+    const ask = (key: string) =>
+      step(translateAction, { workspace: "lists", key, locale: "en" });
+    expect(await ask("list.1")).to.deep.include({ text: "b" });
+    expect(await failureOf(ask("list.length"))).to.match(/\(missing_text\)$/);
+  });
+
   it("broken-text: a stored text that does not compile fails the step with the compiler's problem", async () => {
     await seed("broken", { keys: { hello: { en: "Hello" } } });
     writeFileSync(

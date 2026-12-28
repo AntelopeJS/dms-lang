@@ -165,6 +165,33 @@ describe("[integration] backup and import over the HTTP API", function () {
   });
 });
 
+describe("[integration] a broken text in a backup over the HTTP API", function () {
+  this.timeout(REQUEST_TIMEOUT_MS);
+  useWorkspaceStorage(true);
+
+  it("backup-names-the-text-to-fix: the refusal of a broken text names its key and its language", async () => {
+    const broken = await lang("POST", "/import", {
+      id: "syntax-e",
+      messages: { fr: { cart: { mail: "jane@example.com" } } },
+    });
+    const number = await lang("POST", "/import", {
+      id: "text-e",
+      messages: { fr: { cart: { total: 5 } } },
+    });
+    expect([
+      field(broken.body, "message"),
+      field(broken.body, "params"),
+      field(number.body, "message"),
+      field(number.body, "params"),
+    ]).to.deep.equal([
+      "$dms_lang.errors.backup_message",
+      { path: "cart.mail", locale: "fr" },
+      "$dms_lang.errors.backup_value",
+      { path: "cart.total", locale: "fr" },
+    ]);
+  });
+});
+
 describe("[integration] export and empty backups over the HTTP API", function () {
   this.timeout(REQUEST_TIMEOUT_MS);
   const storage = useWorkspaceStorage(true);

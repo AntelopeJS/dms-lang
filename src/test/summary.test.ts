@@ -83,7 +83,7 @@ function describeBlockRoutes(): void {
     });
     const about = workspaceAbout(WORKSPACE).items;
     expect(about.find((item) => item.id === "folder")?.value).to.equal(
-      `i18n-workspaces/${WORKSPACE}`,
+      `workspaces/${WORKSPACE}`,
     );
     const stats = localeStats(WORKSPACE, "it-IT").items;
     expect(stats.map((item) => [item.id, item.value])).to.deep.include.members([

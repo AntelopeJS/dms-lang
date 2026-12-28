@@ -302,16 +302,29 @@ describe("[integration] the texts of the installed modules over the HTTP API", f
       workspace: "modules",
       path: KEY,
     });
-    const locale = await lang("POST", "/locale", {
-      workspace: "modules",
-      code: "de",
-    });
     for (const answer of [put, post, del])
       expect([answer.status, field(answer.body, "code")]).to.deep.equal([
         403,
         "read_only",
       ]);
-    expect(locale.status).to.be.at.least(400);
+  });
+
+  it("languages-of-created-workspaces-only: adding, removing or rebasing a language of the project files or the modules is refused, not said missing", async () => {
+    for (const workspace of ["default", "modules"]) {
+      const answers = [
+        await lang("POST", "/locale", { workspace, code: "de" }),
+        await lang("DELETE", `/languages/${workspace}/fr`),
+        await lang("POST", `/languages/${workspace}/fr/base`),
+      ];
+      for (const answer of answers)
+        expect([
+          answer.status,
+          field(answer.body, "code"),
+          field(answer.body, "message"),
+        ]).to.deep.equal([403, "read_only", "$dms_lang.errors.added_only"]);
+    }
+    const unknown = await lang("DELETE", "/languages/nowhere/fr");
+    expect(unknown.status).to.equal(404);
   });
 
   it("override-a-module-text: overrides a module's key in the project files without touching the module, and dropping the override brings the module's text back", async () => {

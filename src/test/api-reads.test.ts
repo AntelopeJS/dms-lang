@@ -33,6 +33,10 @@ describe("[integration] read routes over the HTTP API", function () {
     const kpis = await lang("GET", `/kpis?workspace=${id}`);
     const stats = await lang("GET", `/locale-stats?workspace=${id}&locale=fr`);
     const about = await lang("GET", `/about?workspace=${id}`);
+    const folder = objects(about.body, "items").find(
+      (item) => item.id === "folder",
+    );
+    expect(folder?.value).to.equal(`ws/${id}`);
     const endpoint = await lang("GET", `/endpoint?workspace=${id}`);
     const languages = await lang("GET", `/languages?workspace=${id}`);
 

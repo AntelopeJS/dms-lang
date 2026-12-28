@@ -95,6 +95,9 @@ describe("[unit] Lang data nodes", () => {
       languageNameData.evaluate({ code: "pt-BR", siblings: ["pt-PT"] }).name,
     ).to.equal("Português (Brasil)");
     expect(
+      languageNameData.evaluate({ code: "luo", inLanguage: "fr" }).name,
+    ).to.equal("Luo");
+    expect(
       languageNameData.evaluate({ code: "fr", inLanguage: "en" }).name,
     ).to.equal("French");
     expect(languageNameData.evaluate({ code: "zz-??" })).to.deep.include({

@@ -200,6 +200,16 @@ describe("[integration] Lang read actions: keys and lists", function () {
       await step(getKeyAction, { workspace: "store", key: "nope" }),
     ).to.deep.include({ exists: false, isNamespace: false });
     project.reset();
+    expect(await step(getKeyAction, { key: "dms_lang.title" })).to.deep.include(
+      {
+        exists: true,
+        overridden: false,
+        baseText: "Translations",
+        values: {},
+        inherited: { en: "Translations", fr: "Traductions" },
+        missingLocales: [],
+      },
+    );
     project.put("app-en-GB.json", { dms_lang: { title: "Ours" } });
     expect(await step(getKeyAction, { key: "dms_lang.title" })).to.deep.include(
       {
