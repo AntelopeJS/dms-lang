@@ -213,16 +213,24 @@ function liveRun() {
       held?.resolve();
       held = undefined;
     },
-    /** @param {string[]} keys */
-    hear: async (keys) => {
-      realtime.handler({
-        type: "changed",
-        payload: { session: "other", keys },
-      });
+    /** @param {string[][]} messages The keys each message names. */
+    hear: async (...messages) => {
+      for (const keys of messages)
+        realtime.handler({
+          type: "changed",
+          payload: { session: "other", keys },
+        });
       await sleep(REALTIME_DEBOUNCE_MS + 50);
     },
+    /** @param {string} endpoint */
+    readsOf: (endpoint) =>
+      run.reads.filter((read) => read.url === `${API}/${endpoint}`).length,
   };
 }
+
+/** @param {number} count */
+const manyKeys = (count) =>
+  Array.from({ length: count }, (_, index) => `key${index}`);
 
 void test("a change heard while another one is read is read too", async () => {
   const { run, texts, hold, release, hear } = liveRun();
@@ -253,4 +261,56 @@ void test("a text saved while the translations are read stays on screen", async 
   await sleep(REALTIME_DEBOUNCE_MS + 100);
   assert.equal(keysOf(run.result), "Mine,B2");
   run.stop();
+});
+
+void test("messages that only together name more than 20 keys are read whole, once", async () => {
+  const { run, texts, hear, readsOf } = liveRun();
+  await sleep(10);
+  const keys = manyKeys(21);
+  for (const key of keys) texts[key] = "new";
+  await hear(keys.slice(0, 7), keys.slice(7, 14), keys.slice(14));
+  run.stop();
+  assert.deepEqual(
+    { flat: readsOf("flat"), row: readsOf("row") },
+    { flat: 2, row: 0 },
+  );
+  assert.equal(
+    keysOf(run.result),
+    ["A", "B", ...keys.map(() => "new")].join(","),
+  );
+});
+
+void test("20 changed keys are read row by row, a key named twice counting once", async () => {
+  const { run, texts, hear, readsOf } = liveRun();
+  await sleep(10);
+  const keys = manyKeys(20);
+  for (const key of keys) texts[key] = "new";
+  await hear(keys.slice(0, 15), keys.slice(5));
+  run.stop();
+  assert.deepEqual(
+    { flat: readsOf("flat"), row: readsOf("row") },
+    { flat: 1, row: 20 },
+  );
+});
+
+void test("a text saved while many changes are read whole is read again after them", async () => {
+  const { run, texts, hold, release, hear } = liveRun();
+  await sleep(10);
+  hold();
+  const keys = manyKeys(21);
+  for (const key of keys) texts[key] = "new";
+  await hear(keys);
+  texts.a = "Mine";
+  run.result.applyRow("default", "a", {
+    row: row("a", "Mine"),
+    counts: counts(23),
+  });
+  release();
+  await sleep(50);
+  const beforeNextBurst = keysOf(run.result);
+  await sleep(REALTIME_DEBOUNCE_MS);
+  run.stop();
+  const expected = ["Mine", "B", ...keys.map(() => "new")].join(",");
+  assert.equal(beforeNextBurst, expected);
+  assert.equal(keysOf(run.result), expected);
 });
