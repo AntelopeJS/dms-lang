@@ -1,5 +1,57 @@
 # Changelog
 
+## v0.16.0
+
+[compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.15.0...v0.16.0)
+
+### 🚀 Enhancements
+
+- Move to dms 0.34, with the corrections of the review ([#284](https://github.com/AntelopeJS/dms-lang/pull/284))
+
+### 🔥 Performance
+
+- **import:** Read the project files of a language once per import ([#268](https://github.com/AntelopeJS/dms-lang/pull/268))
+- **translations:** Check a text without message syntax without parsing it ([#269](https://github.com/AntelopeJS/dms-lang/pull/269))
+- **public:** Keep the tag of a public file until it changes ([#270](https://github.com/AntelopeJS/dms-lang/pull/270))
+- **registry:** Stamp the project files and the module files apart ([#271](https://github.com/AntelopeJS/dms-lang/pull/271))
+- **matrix:** Read the workspace once when many keys change ([#272](https://github.com/AntelopeJS/dms-lang/pull/272))
+- **modules:** Keep the module rows when only the project files change ([#276](https://github.com/AntelopeJS/dms-lang/pull/276))
+- **workspaces:** Parse and rewrite the manifest of a workspace less on a key write ([#273](https://github.com/AntelopeJS/dms-lang/pull/273))
+
+### 🩹 Fixes
+
+- Repair the defects a full review of dms-lang found ([#262](https://github.com/AntelopeJS/dms-lang/pull/262))
+- **workspaces:** Refuse writes that would leave stored translations broken ([#265](https://github.com/AntelopeJS/dms-lang/pull/265))
+- **deps:** Update non-major dependencies ([#267](https://github.com/AntelopeJS/dms-lang/pull/267))
+- **files:** Replace a language file in one step ([#274](https://github.com/AntelopeJS/dms-lang/pull/274))
+- **frontend:** Keep a text in its workspace, and say what the panels will do ([#277](https://github.com/AntelopeJS/dms-lang/pull/277))
+- Name the text that stops a backup, and correct nine other answers ([#278](https://github.com/AntelopeJS/dms-lang/pull/278))
+- **matrix:** Keep the text of a cell in conflict, sent twice or on a deleted key ([#275](https://github.com/AntelopeJS/dms-lang/pull/275))
+- **import:** Restore a backup of up to 32 MiB ([#280](https://github.com/AntelopeJS/dms-lang/pull/280))
+- **snippets:** Load the texts with i18next-http-backend 3 and 4 ([#281](https://github.com/AntelopeJS/dms-lang/pull/281))
+- **keys:** Open one dialog for a double press on Add key or Rename ([#282](https://github.com/AntelopeJS/dms-lang/pull/282))
+
+### ✅ Tests
+
+- **e2e:** Fail when a write tells nobody or a sign-in is refused ([#279](https://github.com/AntelopeJS/dms-lang/pull/279))
+- Remove 57 redundant tests and split the browser suite by time ([#283](https://github.com/AntelopeJS/dms-lang/pull/283))
+
+### 🤖 CI
+
+- **e2e:** Run the full suite in eight balanced shards ([#263](https://github.com/AntelopeJS/dms-lang/pull/263))
+- **e2e:** Share the module cache between the e2e runs ([#264](https://github.com/AntelopeJS/dms-lang/pull/264))
+
+#### ⚠️ Breaking Changes
+
+- Move to dms 0.34, with the corrections of the review ([#284](https://github.com/AntelopeJS/dms-lang/pull/284))
+
+  - **Update this module together with `@antelopejs/dms` 0.34**,
+  `@antelopejs/interface-dms` 0.24 and `@antelopejs/core` 1.27.2.
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v0.15.0
 
 [compare changes](https://github.com/AntelopeJS/dms-lang/compare/v0.14.0...v0.15.0)
