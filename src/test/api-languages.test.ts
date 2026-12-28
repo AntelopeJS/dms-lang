@@ -1,10 +1,35 @@
 import { join } from "node:path";
+import { runInNewContext } from "node:vm";
 import { expect } from "chai";
+import { isString } from "../utils/guards";
 import { failure, field, lang, objects, send, text } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 import { readJson } from "./helpers/files";
 
 const REQUEST_TIMEOUT_MS = 20_000;
+const IMPORT_LINE_RE = /^import .*$/gm;
+
+interface I18nextOptions {
+  backend: { loadPath: string | ((languages: string[]) => string) };
+}
+
+/** The URL i18next-http-backend 4 requests for a language once `snippet` ran. */
+async function i18nextUrl(snippet: string, language: string): Promise<string> {
+  const given: I18nextOptions[] = [];
+  const i18next = {
+    use: () => i18next,
+    init: (options: I18nextOptions) => given.push(options),
+  };
+  const body = snippet.replace(IMPORT_LINE_RE, "");
+  await runInNewContext(`(async () => {${body}})()`, {
+    i18next,
+    HttpBackend: {},
+    navigator: { language },
+  });
+  const loadPath = given[0]?.backend.loadPath ?? "";
+  const template = isString(loadPath) ? loadPath : loadPath([language]);
+  return template.replaceAll("{{lng}}", language);
+}
 
 describe("[integration] languages over the HTTP API", function () {
   this.timeout(REQUEST_TIMEOUT_MS);
@@ -175,6 +200,20 @@ describe("[integration] language confirmations and app snippets over the HTTP AP
     const answer = await lang("GET", "/snippet?workspace=regions&kind=i18next");
     const line = /supportedLngs: (\[[^\]]*\])/.exec(text(answer.body, "code"));
     expect(JSON.parse(line?.[1] ?? "[]")).to.deep.equal(["en", "pt", "pt-BR"]);
+  });
+
+  it("i18next-loads-the-public-files: gives i18next-http-backend 4, which fills only {{lng}} and {{ns}}, a load path that reaches the file of a language", async () => {
+    await seed("pasted", {
+      locales: ["en", "pt-BR"],
+      keys: { "app.title": { en: "Hello", "pt-BR": "Olá" } },
+    });
+    const answer = await lang("GET", "/snippet?workspace=pasted&kind=i18next");
+    const url = await i18nextUrl(text(answer.body, "code"), "pt-BR");
+    const served = await send(new URL(url).pathname);
+    expect([served.status, served.body]).to.deep.equal([
+      200,
+      { app: { title: "Olá" } },
+    ]);
   });
 
   it("fetch-snippet-loads-the-base-first: merges the base, then the language, then the region, so the region wins over the base", async () => {
