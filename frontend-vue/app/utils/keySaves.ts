@@ -30,6 +30,12 @@ export function saveIdOf(workspace: string, key: string, code: string): string {
   return [workspace, key, code].join(SAVE_ID_SEPARATOR)
 }
 
+/** The workspace, the key and the language a save id names (see `saveIdOf`). */
+export function saveIdParts(id: string): [string, string, string] {
+  const [workspace = '', key = '', code = ''] = id.split(SAVE_ID_SEPARATOR)
+  return [workspace, key, code]
+}
+
 /** The prefix every save id of a key starts with. */
 export function saveIdPrefix(workspace: string, key: string): string {
   return saveIdOf(workspace, key, '')

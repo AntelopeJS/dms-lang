@@ -14,7 +14,8 @@ const STEP_TOASTS: Partial<Record<QueueStep, string>> = {
 }
 
 async function copyText({ t, toast }: ToastContext, value: string) {
-  const copied = await navigator.clipboard.writeText(value).then(
+  const clipboard: Clipboard | undefined = navigator.clipboard
+  const copied = await clipboard?.writeText(value).then(
     () => true,
     () => false,
   )
@@ -87,7 +88,7 @@ function warnConflict({ t, toast }: ToastContext, key: string) {
   })
 }
 
-/** The toasts of the translation queue: where it moved, a conflict, a deleted key. */
+/** The toasts of the translation queue: where it moved, a conflict, a deleted key (said by the matrix too). */
 export function useQueueToasts() {
   const context: ToastContext = { t: useI18n().t, toast: useToast() }
   return {
@@ -97,7 +98,7 @@ export function useQueueToasts() {
     warnBlocked: () => warnBlocked(context),
     notify: (title: string) =>
       context.toast.add({ title, color: 'success', icon: 'i-ph-check' }),
-    /** Says a key left the queue because it was deleted elsewhere, offering its draft. */
+    /** Says a key left the page because it was deleted elsewhere, offering its draft. */
     announceDeleted: (key: string, draftText?: string) =>
       announceDeleted(context, key, draftText),
   }
