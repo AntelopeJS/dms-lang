@@ -153,3 +153,65 @@ describe("[integration] the rows of the project files over the installed modules
     expect(after?.issues).to.deep.equal(["fr"]);
   });
 });
+
+describe("[integration] the rows of the installed modules under the project files", () => {
+  let directory: string;
+  const project = useProjectFiles();
+
+  before(async () => {
+    directory = mkdtempSync(join(tmpdir(), "dms-lang-cache-kept-"));
+    const locales = join(directory, "i18n", "locales");
+    mkdirSync(locales, { recursive: true });
+    writeFileSync(
+      join(locales, "kept-en-GB.json"),
+      JSON.stringify({
+        kept: { steps: { 0: "First" }, box: { title: "Box" }, alone: "Alone" },
+      }),
+    );
+    await AddFrontendModule({
+      name: "dms-lang-test-kept",
+      sourcePath: directory,
+      renderer: { name: "vue", version: "3" },
+      priority: 10,
+    });
+    await initializeLocaleRegistry();
+  });
+  beforeEach(() => project.reset());
+  after(() => {
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  it("drops the override of a list item once the project has a text there, which a list of the keys written misses", () => {
+    project.put("app-en-GB.json", { kept: { steps: ["Mine"] } });
+    expect(resolveRow("modules", "kept.steps.0")?.overrides).to.deep.equal({
+      en: "Mine",
+    });
+    project.put("app-en-GB.json", { kept: { steps: "Mine" } });
+    const row = resolveRow("modules", "kept.steps.0");
+    expect(row?.overridden).to.equal(false);
+    expect(row).to.not.have.property("overrides");
+  });
+
+  it("reads an override under a namespace another language holds as a text, which the merged keys of the languages miss", () => {
+    project.put("app-fr-FR.json", { kept: { box: "Boîte" } });
+    project.put("app-en-GB.json", { kept: { box: { title: "Mine" } } });
+    expect(resolveRow("modules", "kept.box.title")?.overrides).to.deep.equal({
+      en: "Mine",
+    });
+    project.put("app-en-GB.json", { kept: { box: { title: "Ours!" } } });
+    expect(resolveRow("modules", "kept.box.title")?.overrides).to.deep.equal({
+      en: "Ours!",
+    });
+  });
+
+  it("keeps the texts of a row whose override is removed, not the override nor the row a caller holds", () => {
+    project.put("app-en-GB.json", { kept: { alone: "Mine" } });
+    const overridden = resolveRow("modules", "kept.alone");
+    project.put("app-en-GB.json", {});
+    const row = resolveRow("modules", "kept.alone");
+    expect(row?.overridden).to.equal(false);
+    expect(row).to.not.have.property("overrides");
+    expect(row?.values).to.equal(overridden?.values);
+    expect(overridden?.overrides).to.deep.equal({ en: "Mine" });
+  });
+});
