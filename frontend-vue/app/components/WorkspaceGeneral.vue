@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useLanguageActions } from '../composables/translation/useLanguageActions'
 import { useLocaleNames } from '../composables/translation/useLocaleNames'
+import { useI18nWorkspaces } from '../composables/translation/useI18nWorkspaces'
 import { useWorkspaceActions } from '../composables/translation/useWorkspaceActions'
 import { useWorkspaceTypes } from '../composables/translation/useWorkspaceTypes'
 import { useWorkspaceContext } from '../composables/translation/useWorkspaceContext'
@@ -21,6 +22,7 @@ const { current, canManage, isAdded, isUnknown, allows } = useWorkspaceContext()
 const { fullName } = useLocaleNames()
 const { addLanguage, makeBase } = useLanguageActions()
 const { updateDetails } = useWorkspaceActions()
+const { workspaces } = useI18nWorkspaces()
 const { typeItems, typeOf, descriptionMax } = useWorkspaceTypes()
 const { route } = useWorkspaceRoute()
 const afterPress = useAfterPress()
@@ -66,12 +68,13 @@ const baseModel = computed({
 })
 
 const description = ref('')
-const isTypingDescription = ref(false)
+/** The workspace whose description is being typed: Back blurs the field once the URL names another one. */
+const typingIn = ref<string | null>(null)
 watch(
   () => current.value?.description,
   (text) => {
     const state = stateOf('description')
-    if (isTypingDescription.value || state === 'error' || state === 'saving')
+    if (typingIn.value !== null || state === 'error' || state === 'saving')
       return
     description.value = text ?? ''
   },
@@ -79,18 +82,19 @@ watch(
 )
 
 function saveDescription() {
-  isTypingDescription.value = false
+  const id = typingIn.value ?? workspaceId.value
+  typingIn.value = null
   const text = description.value.trim()
-  if (text === (current.value?.description ?? '')) {
+  const stored = workspaces.value.find((workspace) => workspace.id === id)
+  if (text === (stored?.description ?? '')) {
     if (stateOf('description') === 'error') setState('description', 'idle')
     return
   }
-  const id = workspaceId.value
   afterPress(
     () =>
       void track('description', async () => {
         const saved = await updateDetails(id, { description: text || null })
-        if (saved && !isTypingDescription.value)
+        if (saved && typingIn.value === null)
           description.value = current.value?.description ?? ''
         return saved
       }),
@@ -170,7 +174,7 @@ usePageHeaderActions(() =>
           :placeholder="
             $t('dms_lang.workspace_details.description_placeholder')
           "
-          @focus="isTypingDescription = true"
+          @focus="typingIn = workspaceId"
           @blur="saveDescription"
         />
         <p

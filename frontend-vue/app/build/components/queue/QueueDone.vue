@@ -73,7 +73,7 @@ const DONE_TEXTS: Record<QueueMode, DoneTexts> = {
   },
 }
 
-/** A pass over one namespace: what is left is in the other namespaces. */
+/** A pass over one namespace: what is left is in it, else in the other namespaces. */
 const SCOPED_TEXTS: DoneTexts = {
   title: () =>
     counts.value.missing
@@ -83,11 +83,13 @@ const SCOPED_TEXTS: DoneTexts = {
           name: languageName.value,
         }),
   description: () =>
-    t(
-      'dms_lang.queue.missing_elsewhere',
-      { n: formatCount(missingElsewhere.value) },
-      missingElsewhere.value,
-    ),
+    counts.value.missing
+      ? languageDescription()
+      : t(
+          'dms_lang.queue.missing_elsewhere',
+          { n: formatCount(missingElsewhere.value) },
+          missingElsewhere.value,
+        ),
 }
 
 /** Modes whose end says nothing about the namespace (no issue is no issue anywhere it was looked for). */

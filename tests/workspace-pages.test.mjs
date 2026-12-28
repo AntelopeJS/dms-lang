@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { vue } from "./helpers/frontend-runtime.mjs";
-import { mountOn, server, settle } from "./helpers/pages.mjs";
+import { goTo, mountOn, server, settle } from "./helpers/pages.mjs";
 
 const { default: WorkspaceGeneral } =
   await import("../frontend-vue/app/components/WorkspaceGeneral.vue");
@@ -35,6 +35,26 @@ void test("a description typed back to the stored one leaves nothing to retry", 
   assert.equal(state(), "error");
   await describe("Shop texts");
   assert.equal(state(), "idle");
+});
+
+void test("a description left by Back while it was typed is saved in its own workspace", async () => {
+  server.workspaces.shop.description = "Shop texts";
+  server.workspaces.blog = {
+    ...server.workspaces.shop,
+    description: "Blog texts",
+  };
+  const ui = await mountOn(
+    "/modules/lang/workspace?workspace=shop",
+    WorkspaceGeneral,
+  );
+  const field = ui.propsOf("DmsInputTextarea")[0];
+  field.onFocus?.();
+  field["onUpdate:modelValue"]?.("New shop texts");
+  await goTo("/modules/lang/workspace?workspace=blog");
+  field.onBlur?.();
+  await settle();
+  assert.equal(server.workspaces.shop.description, "New shop texts");
+  assert.equal(server.workspaces.blog.description, "Blog texts");
 });
 
 const OVERVIEW = "/modules/lang/overview?workspace=shop";

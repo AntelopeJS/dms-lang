@@ -64,6 +64,66 @@ for (const { name, component, props, submit } of DIALOGS)
     assert.equal(Object.hasOwn(server.texts, "a.three"), true);
   });
 
+void test("a rename on its way cannot be cancelled: the dialog closes on the new path", async () => {
+  /** @type {(string | null)[]} */
+  const closed = [];
+  const ui = await mountOn(MATRIX, KeyRenameModal, {
+    ...DIALOGS[1].props,
+    /** @param {string | null} path */
+    onClose: (path) => closed.push(path),
+  });
+  ui.propsOf("DmsInputText").at(-1)?.["onUpdate:modelValue"]?.("a.three");
+  await settle();
+  /** @type {PromiseWithResolvers<void>} */
+  const { promise, resolve } = Promise.withResolvers();
+  server.hold = promise;
+  ui.button("dms_lang.key_rename.submit")?.onClick?.();
+  await settle();
+  assert.equal(ui.button("dms_lang.actions.cancel")?.disabled, true);
+  const [modal] = ui.propsOf("UModal");
+  assert.equal(modal.dismissible, false);
+  assert.deepEqual(modal.close, { disabled: true });
+  resolve();
+  await settle();
+  assert.equal(ui.propsOf("UModal")[0].dismissible, true);
+  assert.deepEqual(closed, ["a.three"]);
+});
+
+const FIVE_LOCALES = [...LOCALES, "es", "it"];
+
+void test("Add key keeps a refused text in sight when it shows fewer languages", async () => {
+  const ui = await mountOn(MATRIX, KeyAddModal, {
+    ...ADD_PROPS,
+    locales: FIVE_LOCALES,
+  });
+  ui.propsOf("DmsInputText")[0]["onUpdate:modelValue"]?.("a.three");
+  ui.propsOf("DmsInputTextarea")[0]["onUpdate:modelValue"]?.("Three");
+  ui.button(t("dms_lang.key_add.more_languages", 2))?.onClick?.();
+  await settle();
+  ui.propsOf("DmsInputTextarea")[3]["onUpdate:modelValue"]?.("a@b");
+  await settle();
+  ui.button("dms_lang.key_add.fewer_languages")?.onClick?.();
+  await settle();
+  assert.equal(ui.button(ADD)?.disabled, true);
+  assert.equal(ui.propsOf("DmsInputTextarea").length, 4);
+  assert.equal(
+    ui.propsOf("UFormField").filter((field) => field.error).length,
+    1,
+  );
+});
+
+void test("Add key does not refuse a module's own text, which it does not send", async () => {
+  const ui = await mountOn(MATRIX, KeyAddModal, {
+    ...ADD_PROPS,
+    locales: FIVE_LOCALES,
+    moduleRows: [{ key: "dms.mail", values: { en: "Mail", it: "a@b" } }],
+  });
+  ui.propsOf("DmsInputText")[0]["onUpdate:modelValue"]?.("dms.mail");
+  ui.propsOf("DmsInputTextarea")[0]["onUpdate:modelValue"]?.("E-mail");
+  await settle();
+  assert.equal(ui.button("dms_lang.key_add.submit_override")?.disabled, false);
+});
+
 void test("Add another counts the keys just added in the namespace of the next one", async () => {
   const ui = await mountOn(MATRIX, KeyAddModal, ADD_PROPS);
   /** @param {string} path */

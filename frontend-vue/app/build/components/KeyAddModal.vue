@@ -83,10 +83,14 @@ const orderedLocales = computed(() => [
   props.baseLocale,
   ...(props.locales ?? []).filter((code) => code !== props.baseLocale),
 ])
+/** The first languages, and every one typed in: its text may hold an error. */
 const shownLocales = computed(() =>
-  showAll.value
-    ? orderedLocales.value
-    : orderedLocales.value.slice(0, VISIBLE_LOCALES),
+  orderedLocales.value.filter(
+    (code, index) =>
+      showAll.value ||
+      index < VISIBLE_LOCALES ||
+      Object.hasOwn(values.value, code),
+  ),
 )
 const hiddenCount = computed(
   () => orderedLocales.value.length - shownLocales.value.length,
@@ -139,7 +143,7 @@ const written = computed(() =>
   ),
 )
 const hasBlockedValue = computed(() =>
-  orderedLocales.value.some((code) => hasBlockingIssue(issuesOf(code))),
+  Object.keys(written.value).some((code) => hasBlockingIssue(issuesOf(code))),
 )
 const isValid = computed(
   () =>
@@ -316,7 +320,7 @@ async function submit() {
           </FormFieldRow>
         </FormRows>
         <UButton
-          v-if="orderedLocales.length > VISIBLE_LOCALES"
+          v-if="showAll || hiddenCount > 0"
           class="mt-2"
           color="neutral"
           variant="link"

@@ -117,6 +117,8 @@ async function submit() {
 <template>
   <UModal
     v-model:open="isOpen"
+    :dismissible="!isSubmitting"
+    :close="{ disabled: isSubmitting }"
     :title="$t('dms_lang.key_rename.title')"
     :description="$t('dms_lang.key_rename.description', props.languageCount)"
     :ui="{ content: 'sm:max-w-lg' }"
@@ -168,6 +170,7 @@ async function submit() {
           color="neutral"
           variant="outline"
           :label="$t('dms_lang.actions.cancel')"
+          :disabled="isSubmitting"
           @click="close(null)"
         />
         <UButton
