@@ -22,10 +22,11 @@ function heard(ctx) {
  * @param {Ctx} ctx The journey
  * @param {string} workspace The workspace
  * @param {string} key The key path a write changed
- * @returns {Promise<Record<string, unknown> | undefined>} The message the write published on the topic, once the subscriber heard it
+ * @param {number} [write] Which write of the key, counted from 1: the seed's creation is the first
+ * @returns {Promise<Record<string, unknown> | undefined>} The message that write published on the topic, once the subscriber heard it
  */
-async function messageFor(ctx, workspace, key) {
-  const find = () => heard(ctx).find((message) => pick(message, "payload", "workspace") === workspace && toKeys(message).includes(key));
+async function messageFor(ctx, workspace, key, write = 1) {
+  const find = () => heard(ctx).filter((message) => pick(message, "payload", "workspace") === workspace && toKeys(message).includes(key))[write - 1];
   await eventually(async () => ({ status: find() ? 200 : 204, body: undefined, error: null }), (answer) => answer.status === 200, 15_000);
   return find();
 }
@@ -82,7 +83,7 @@ export const journeys = guarded([
       const id = freshId(ctx, "topic");
       await seedWorkspace(ctx, id, { locales: ["en", "fr"], keys: { "a.one": { en: "One" } } });
       await lang(ctx, "translate a.one", "PUT", "/key", { workspace: id, path: "a.one", values: { fr: "Un" } });
-      const saved = await messageFor(ctx, id, "a.one");
+      const saved = await messageFor(ctx, id, "a.one", 2);
       await ctx.verify("the subscriber of the documented topic hears the write", [
         ctx.holds("a message names the workspace and the key", saved !== undefined, JSON.stringify(heard(ctx).slice(-3))),
         ctx.equal("the topic", pick(saved, "topic"), "dms-lang.translations"),

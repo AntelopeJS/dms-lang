@@ -330,7 +330,7 @@ export async function eventually(read, accept, timeoutMs = 10_000) {
   return answer;
 }
 
-const GONE = /signs in and leaves \/auth|ECONNREFUSED|ECONNRESET|fetch failed|socket hang up|Target closed|has been closed|browser has disconnected|terminated/i;
+const GONE = /ECONNREFUSED|ECONNRESET|fetch failed|socket hang up|Target closed|has been closed|browser has disconnected|terminated/i;
 
 /**
  * Whether the run's backend and dashboard still answer, probed synchronously so any recorded step can be judged.
