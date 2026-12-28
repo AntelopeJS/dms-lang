@@ -85,7 +85,7 @@ export const journeys = guarded([
         ctx.equal("type", pick(saved.body, "type"), "mobile"),
         tab.shows(/kind\s*workspace/i),
         tab.shows(/editable\s*yes/i),
-        tab.shows(new RegExp(`folder\\s*i18n-workspaces/${id}`, "i")),
+        tab.shows(new RegExp(`folder\\s*dms-lang-workspaces/${id}`, "i")),
         tab.shows(/keys\s*1\s*translated strings\s*2/i),
       ]);
     },

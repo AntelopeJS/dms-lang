@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { mock } from "node:test";
 import { internal } from "@antelopejs/interface-dms-automation";
 import { AddFrontendModule } from "@antelopejs/interface-dms/page";
 import { expect } from "chai";
@@ -266,6 +267,58 @@ describe("[integration] trigger cases: pollers", function () {
       });
     } finally {
       await prefixed.stop();
+    }
+  });
+});
+
+describe("[integration] trigger cases: lang.module-texts-changed waits for quiet files", function () {
+  this.timeout(TIMEOUT_MS);
+  useWorkspaceStorage(true);
+  let directory = "";
+  before(() => {
+    directory = mkdtempSync(join(tmpdir(), "dms-lang-module-quiet-"));
+  });
+  after(() => rmSync(directory, { recursive: true, force: true }));
+
+  it("module-quiet: files still changing after the poll that saw them fire once, five seconds after the last change", async () => {
+    const locales = join(directory, "i18n", "locales");
+    mkdirSync(locales, { recursive: true });
+    const write = (quiet: Record<string, string>) =>
+      writeFileSync(
+        join(locales, "quiet-en-GB.json"),
+        JSON.stringify({ quiet }),
+      );
+    write({ a: "A" });
+    await AddFrontendModule({
+      name: "dms-lang-test-quiet",
+      sourcePath: directory,
+      renderer: { name: "vue", version: "3" },
+      priority: 10,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+    const watch = await capture(moduleTextsChangedTrigger, {
+      intervalSeconds: 60,
+    });
+    try {
+      mock.timers.tick(5000);
+      write({ a: "Aa" });
+      mock.timers.tick(55_000);
+      mock.timers.tick(4000);
+      write({ a: "Aa", b: "Bbb" });
+      mock.timers.tick(1000);
+      expect(watch.received).to.deep.equal([]);
+      mock.timers.tick(5000);
+      expect(watch.received).to.have.length(1);
+      expect(watch.received[0]).to.deep.include({
+        keysAdded: ["quiet.b"],
+        keysChanged: ["quiet.a"],
+      });
+      mock.timers.tick(120_000);
+      expect(watch.received).to.have.length(1);
+    } finally {
+      await watch.stop();
+      mock.timers.reset();
     }
   });
 });

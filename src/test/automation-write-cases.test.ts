@@ -282,6 +282,27 @@ describe("[integration] Lang write actions on the project files: cases", functio
     );
   });
 
+  it("import-language over a file that is not JSON: fails before it writes any file", async () => {
+    project.reset();
+    project.remove("app-fr-FR.json");
+    project.put("a-fr-FR.json", { a: { one: "Vieux" } });
+    writeFileSync(
+      join(project.root(), "i18n", "locales", "z-fr-FR.json"),
+      "{ broken",
+    );
+    expect(
+      await failureOf(
+        step(importLanguageAction, {
+          workspace: "default",
+          locale: "fr",
+          createKeys: true,
+          messages: { "a.one": "Neuf", "new.key": "Clé" },
+        }),
+      ),
+    ).to.match(/"z-fr-FR.json" is not valid JSON \(server_error\)$/);
+    expect(project.read("a-fr-FR.json", "a", "one")).to.equal("Vieux");
+  });
+
   it("import-language over three project files: each text lands in the last file defining its key, else the one holding its namespace, else the app file, not in the first file that matches", async () => {
     project.reset();
     project.put("app-crm-fr-FR.json", { crm: { title: "Clients" } });

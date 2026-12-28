@@ -1,3 +1,4 @@
+import { basename } from "node:path";
 import { ownValue } from "./own-value";
 import type { KeyValueListItem } from "@antelopejs/interface-dms/base/key-value-list";
 import type { StatGroupItem } from "@antelopejs/interface-dms/base/stat-group";
@@ -7,6 +8,7 @@ import type {
   Tone,
 } from "@antelopejs/interface-dms/base/types";
 import { findWorkspace } from "./catalog";
+import { getTranslationConfig } from "./config";
 import { LANG_TEXTS } from "./constants";
 import { coveragePercent } from "./coverage";
 import { percentParam } from "./languages";
@@ -21,7 +23,6 @@ import {
 import type { WorkspaceSummary } from "./workspaces";
 
 const NAMESPACE_SEPARATOR = ".";
-const WORKSPACES_FOLDER = "i18n-workspaces";
 const HIGH_COVERAGE = 90;
 const MID_COVERAGE = 60;
 const NO_VALUE = "—";
@@ -128,7 +129,7 @@ export function workspaceKpis(workspace: string): BlockItems<StatGroupItem> {
 
 function folderOf(summary: WorkspaceSummary): BlockText {
   return summary.kind === "added"
-    ? `${WORKSPACES_FOLDER}/${summary.id}`
+    ? `${basename(getTranslationConfig().workspacesDir)}/${summary.id}`
     : { key: `${LANG_TEXTS}.workspace_kinds.${summary.kind}.folder` };
 }
 

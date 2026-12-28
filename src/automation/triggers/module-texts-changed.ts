@@ -59,6 +59,15 @@ export interface ModuleTextsHandle {
   settle(): void;
 }
 
+/** The stamp of the module files, or none while they cannot be listed. */
+function stampNow(): string | undefined {
+  try {
+    return registryStamp();
+  } catch {
+    return undefined;
+  }
+}
+
 function snapshot(): Snapshot {
   const flat = resolveFlat(MODULES_WORKSPACE);
   const base = flat.defaultLocale;
@@ -217,7 +226,11 @@ export const moduleTextsChangedTrigger: TriggerType<
     const schedule = () => {
       if (stopped) return;
       clearTimeout(settleTimer);
-      settleTimer = setTimeout(settle, SETTLE_MS);
+      const armed = stampNow();
+      settleTimer = setTimeout(
+        () => (stampNow() === armed ? settle() : schedule()),
+        SETTLE_MS,
+      );
     };
     const unsubscribe = onRegistryChanged(() => {
       windowOrigin = currentProcedureOrigin() ?? windowOrigin;

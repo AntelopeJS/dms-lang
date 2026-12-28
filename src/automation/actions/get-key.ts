@@ -2,7 +2,12 @@ import { z } from "zod";
 import { resolveWorkspaceId } from "../../utils/catalog";
 import { validateKeyPath } from "../../utils/json";
 import { ownValue } from "../../utils/own-value";
-import { isRowMissing, lookupTexts, resolveFlat } from "../../utils/resolve";
+import {
+  type FlatRow,
+  isRowMissing,
+  lookupTexts,
+  resolveFlat,
+} from "../../utils/resolve";
 import { isMissing, type TranslationValue } from "../../utils/tree";
 import {
   BOOLEAN,
@@ -28,6 +33,16 @@ function present(
         : [[locale, String(value)]],
     ),
   );
+}
+
+/** The row of a key only the modules hold: none when no language has a text for it. */
+function moduleRow(
+  key: string,
+  texts: Record<string, string>,
+): FlatRow | undefined {
+  return Object.keys(texts).length > 0
+    ? { key, values: {}, inherited: texts }
+    : undefined;
 }
 
 export const getKeyAction = readAction({
@@ -56,8 +71,10 @@ export const getKeyAction = readAction({
     const workspace = resolveWorkspaceId(request.workspace);
     const key = validateKeyPath(request.key).join(".");
     const flat = resolveFlat(workspace);
-    const row = flat.rows.find((entry) => entry.key === key);
     const lookup = lookupTexts(workspace, key);
+    const row =
+      flat.rows.find((entry) => entry.key === key) ??
+      moduleRow(key, lookup.texts);
     const values = present(row?.values);
     const inherited = present(row?.inherited);
     return {
