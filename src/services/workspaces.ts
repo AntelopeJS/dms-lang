@@ -1,6 +1,10 @@
 import { resolveWorkspaceId } from "../utils/catalog";
 import { type PreparedImport, prepareImport } from "../utils/export";
 import {
+  validateLocaleEntry,
+  type WorkspaceLocale,
+} from "../utils/locale-codes";
+import {
   type AddedLocale,
   addLocale,
   assertEditable,
@@ -18,8 +22,6 @@ import {
   renameWorkspace,
   setWorkspaceDefaultLocale,
   updateWorkspaceDetails,
-  validateLocaleEntry,
-  type WorkspaceLocale,
   type WorkspaceSummary,
   writeNewWorkspace,
 } from "../utils/workspaces";

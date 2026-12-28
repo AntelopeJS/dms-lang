@@ -25,19 +25,26 @@ function baseText(
   return isString(value) && !isMissing(value) ? value : undefined;
 }
 
+/** Records the texts of a change, and answers whether that changed `sources`. */
 function recordTexts(
   sources: TranslationSources,
   base: string,
   change: KeyChange,
-): void {
+): boolean {
   const source = baseText(change.messages, base, change.path);
+  const current = source === undefined ? undefined : fingerprint(source);
+  let isChanged = false;
   for (const [locale, text] of Object.entries(change.texts ?? {})) {
     if (locale === base) continue;
+    const hash = text === null ? undefined : current;
+    const records = sources[locale];
+    if (records && ownValue(records, change.path) === hash) continue;
+    isChanged = true;
     sources[locale] ??= {};
-    if (text === null || source === undefined)
-      delete sources[locale][change.path];
-    else sources[locale][change.path] = fingerprint(source);
+    if (hash === undefined) delete sources[locale][change.path];
+    else sources[locale][change.path] = hash;
   }
+  return isChanged;
 }
 
 function moveKey(sources: TranslationSources, change: KeyChange): void {
@@ -49,11 +56,14 @@ function moveKey(sources: TranslationSources, change: KeyChange): void {
   }
 }
 
-function applyChange(manifest: WorkspaceManifest, change: KeyChange): void {
-  const sources = manifest.sources ?? {};
-  if (change.texts) recordTexts(sources, manifest.defaultLocale, change);
-  else moveKey(sources, change);
-  manifest.sources = sources;
+/** Applies a change to the review tracking, and answers whether the manifest must be written back. */
+function applyChange(manifest: WorkspaceManifest, change: KeyChange): boolean {
+  const isNew = manifest.sources === undefined;
+  const sources = (manifest.sources ??= {});
+  if (change.texts)
+    return recordTexts(sources, manifest.defaultLocale, change) || isNew;
+  moveKey(sources, change);
+  return true;
 }
 
 /** Records, in the manifest, the base text each translation of an added workspace was written for. */
@@ -63,9 +73,9 @@ export function trackSources(store: KeyStore, workspace: string): KeyStore {
     track: (change) =>
       updateManifest(workspace, (manifest) => applyChange(manifest, change)),
     trackAll: (changes) =>
-      updateManifest(workspace, (manifest) => {
-        for (const change of changes) applyChange(manifest, change);
-      }),
+      updateManifest(workspace, (manifest) =>
+        changes.map((change) => applyChange(manifest, change)).includes(true),
+      ),
   };
 }
 

@@ -1,6 +1,7 @@
 import type { PageRecordLoader } from "@antelopejs/interface-dms/base/layouts";
 import { getTranslationConfig } from "./config";
 import { fail } from "./errors";
+import type { WorkspaceLocale } from "./locale-codes";
 import { getLocaleCodes, type OriginFilter } from "./registry";
 import {
   DEFAULT_WORKSPACE,
@@ -8,7 +9,6 @@ import {
   listWorkspaces,
   MODULES_WORKSPACE,
   normalizeWorkspaceId,
-  type WorkspaceLocale,
   type WorkspaceSummary,
 } from "./workspaces";
 

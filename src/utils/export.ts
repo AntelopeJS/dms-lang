@@ -11,7 +11,11 @@ import {
   validateKeyPath,
 } from "./json";
 import { assertMessageSyntax } from "./message-syntax";
-import { findLocale } from "./locale-codes";
+import {
+  findLocale,
+  validateLocaleEntry,
+  type WorkspaceLocale,
+} from "./locale-codes";
 import { loadMessages } from "./registry";
 import { leafPaths, type LocaleMessages } from "./tree";
 import {
@@ -19,8 +23,6 @@ import {
   loadWorkspaceMessages,
   type WorkspaceDetails,
   type WorkspaceKind,
-  type WorkspaceLocale,
-  validateLocaleEntry,
   workspaceKind,
   type WorkspaceSeed,
   writeNewWorkspace,
