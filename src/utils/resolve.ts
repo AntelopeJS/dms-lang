@@ -265,6 +265,17 @@ function hasSameLayers(left: FlatContext, right: FlatContext): boolean {
   );
 }
 
+/** A copy of a row of the installed modules with its overrides read again. */
+function withOverrides(
+  { key, values, issues }: FlatRow,
+  context: FlatContext,
+): FlatRow {
+  const row: FlatRow = { key, values };
+  addOverrides(row, context);
+  if (issues) row.issues = issues;
+  return row;
+}
+
 /** The rows of `previous` by key, without those a change of a file made stale. */
 function currentRows(
   { context: before, flat }: ComputedFlat,
@@ -290,6 +301,16 @@ function currentRows(
 
 function computeFlat(workspace: string, previous?: ComputedFlat): ComputedFlat {
   const context = contextOf(workspace);
+  if (
+    previous &&
+    context.overrides &&
+    previous.context.presence === context.presence &&
+    previous.context.defaultLocale === context.defaultLocale &&
+    previous.context.locales.join() === context.locales.join()
+  ) {
+    const rows = previous.flat.rows.map((row) => withOverrides(row, context));
+    return { context, flat: { ...previous.flat, rows } };
+  }
   const current = previous && currentRows(previous, context);
   const rows = leafPaths(keysOf(context)).map(
     (key) => current?.get(key) ?? buildFlatRow(context, key),
