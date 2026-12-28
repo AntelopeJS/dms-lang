@@ -24,16 +24,12 @@ import {
   findLocale,
   LOCALE_CODE_RE,
   languageOf,
-  normalizeLocaleCode,
+  storedLocale,
+  validateLocaleEntry,
+  type WorkspaceLocale,
 } from "./locale-codes";
 import type { LocaleMessages } from "./tree";
 import { isString } from "./guards";
-
-export interface WorkspaceLocale {
-  code: string;
-  name?: string;
-  flag?: string;
-}
 
 export const WORKSPACE_TYPES = ["dms", "website", "mobile", "other"] as const;
 type WorkspaceType = (typeof WORKSPACE_TYPES)[number];
@@ -208,16 +204,6 @@ function storedDetails(stored: StoredDetails): WorkspaceDetails {
 }
 
 type JsonReader = typeof readJson;
-
-/** A stored language entry, kept as it is when its code, name and flag are texts. */
-function storedLocale(entry: JsonValue): WorkspaceLocale | undefined {
-  if (!isJsonObject(entry)) return undefined;
-  const { code, name, flag } = entry;
-  const isText = (field: JsonValue | undefined) =>
-    field === undefined || isString(field);
-  if (!isString(code) || !isText(name) || !isText(flag)) return undefined;
-  return { ...entry, code };
-}
 
 function isTextTable(table: JsonObject): table is Record<string, string> {
   return Object.values(table).every(isString);
@@ -422,15 +408,6 @@ function cleanDetails(input: DetailsInput): WorkspaceDetails {
     description: cleanDescription(input.description),
     type: cleanType(input.type),
   });
-}
-
-/** A language entry as stored: its canonical code, its name and flag when not empty. */
-export function validateLocaleEntry(locale: WorkspaceLocale): WorkspaceLocale {
-  const { code, name, flag } = locale;
-  const entry: WorkspaceLocale = { code: normalizeLocaleCode(code) };
-  if (isString(name) && name.trim() !== "") entry.name = name.trim();
-  if (isString(flag) && flag.trim() !== "") entry.flag = flag.trim();
-  return entry;
 }
 
 export interface WorkspaceSeed extends DetailsInput {

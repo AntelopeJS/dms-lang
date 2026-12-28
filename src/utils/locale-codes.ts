@@ -1,4 +1,6 @@
 import { check } from "./errors";
+import { isString } from "./guards";
+import { isJsonObject, type JsonValue } from "./json";
 
 const SUBTAG_SEPARATOR = /_/g;
 
@@ -69,4 +71,30 @@ export function languageOf(code: string): string {
 export function findLocale(codes: string[], code: string): string | undefined {
   const key = localeKey(code);
   return codes.find((candidate) => localeKey(candidate) === key);
+}
+
+/** A language of a workspace, as its manifest lists it. */
+export interface WorkspaceLocale {
+  code: string;
+  name?: string;
+  flag?: string;
+}
+
+/** A stored language entry, kept as it is when its code, name and flag are texts. */
+export function storedLocale(entry: JsonValue): WorkspaceLocale | undefined {
+  if (!isJsonObject(entry)) return undefined;
+  const { code, name, flag } = entry;
+  const isText = (field: JsonValue | undefined) =>
+    field === undefined || isString(field);
+  if (!isString(code) || !isText(name) || !isText(flag)) return undefined;
+  return { ...entry, code };
+}
+
+/** A language entry as stored: its canonical code, its name and flag when not empty. */
+export function validateLocaleEntry(locale: WorkspaceLocale): WorkspaceLocale {
+  const { code, name, flag } = locale;
+  const entry: WorkspaceLocale = { code: normalizeLocaleCode(code) };
+  if (isString(name) && name.trim() !== "") entry.name = name.trim();
+  if (isString(flag) && flag.trim() !== "") entry.flag = flag.trim();
+  return entry;
 }
