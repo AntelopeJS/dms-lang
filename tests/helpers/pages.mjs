@@ -106,9 +106,15 @@ const workspaceOf = (id) => ({
   ...counts(),
 });
 
-/** @param {WriteBody} body */
-function write({ path = "", newPath = path, values = {}, expected = {} }) {
-  if (!Object.hasOwn(server.texts, path))
+/**
+ * @param {string} method
+ * @param {WriteBody} body
+ */
+function write(
+  method,
+  { path = "", newPath = path, values = {}, expected = {} },
+) {
+  if (method !== "POST" && !Object.hasOwn(server.texts, path))
     throw Object.assign(new Error("deleted"), {
       data: { code: "key_not_found" },
     });
@@ -134,7 +140,7 @@ async function respond({ url, method, body = {} }) {
       server.failNext = false;
       throw new Error("offline");
     }
-    if (url !== `${API}/workspace`) return write(body);
+    if (url !== `${API}/workspace`) return write(method, body);
     const { id = "", description } = body;
     server.workspaces[id] = { ...server.workspaces[id], description };
     return workspaceOf(id);
