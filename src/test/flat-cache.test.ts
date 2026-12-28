@@ -105,6 +105,15 @@ describe("[integration] resolved workspaces are cached and checked once", () => 
       { namespace: "home", keys: 1, missing: { de: 1, fr: 0 } },
     ]);
   });
+
+  it("marks a text translated after its key as outdated once the base text changes", () => {
+    updateKey(keyStoreOf(WORKSPACE), "cart.items", { de: "Eins | Viele" });
+    updateKey(keyStoreOf(WORKSPACE), "cart.items", { en: "One item | Many" });
+    expect(resolveRow(WORKSPACE, "cart.items")?.outdated).to.deep.equal([
+      "fr",
+      "de",
+    ]);
+  });
 });
 
 describe("[integration] the rows of the project files over the installed modules", () => {
