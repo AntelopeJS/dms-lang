@@ -101,17 +101,22 @@ function currentRegistry(): I18nRegistry {
   return registry;
 }
 
-/** Tracks file contents and module metadata, including origin changes at unchanged paths. */
-export function registryStamp(): string {
-  const files = Object.values(currentRegistry()).flatMap((entries) =>
-    entries.map((entry) => entry.path),
-  );
+function stampOf(entries: RegistryEntry[]): string {
+  const files = entries.map((entry) => entry.path);
   return JSON.stringify([modulesStamp, filesStamp(files)]);
 }
 
-/** The messages of one origin, merged per language; refreshed when files or modules change. */
+/** Tracks file contents and module metadata, including origin changes at unchanged paths. */
+export function registryStamp(): string {
+  return stampOf(Object.values(currentRegistry()).flat());
+}
+
+/** The messages of one origin, merged per language; refreshed when its files or the modules change. */
 export function loadMessages(origin: OriginFilter): LocaleMessages {
-  return memoizeMessages(`messages:${origin}`, registryStamp(), () =>
+  const files = Object.values(currentRegistry())
+    .flat()
+    .filter((entry) => entry.origin === origin);
+  return memoizeMessages(`messages:${origin}`, stampOf(files), () =>
     readMessages(origin),
   );
 }
