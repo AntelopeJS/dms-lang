@@ -44,6 +44,7 @@
 			"key_not_found": "Cette clé n'existe plus. Elle a peut-être été supprimée.",
 			"module_key_locked": "C'est une clé de module : elle ne peut être ni renommée ni supprimée ici.",
 			"not_an_override": "Cette clé ne surcharge pas une clé de module.",
+			"added_only": "Seul un espace de travail créé peut être modifié ainsi.",
 			"review_added_only": "Seules les traductions d'un espace de travail créé sont suivies pour la relecture.",
 			"conflict": "Quelqu'un a modifié ce texte entre-temps.",
 			"key_exists": "Cette clé existe déjà.",
@@ -60,6 +61,8 @@
 			"corrupt_manifest": "Le fichier de réglages de l'espace de travail n'est pas un JSON valide : corrigez-le avant de modifier.",
 			"not_configured": "Le dossier des espaces de travail n'est pas configuré.",
 			"invalid_backup": "Ce fichier n'est pas une sauvegarde d'espace.",
+			"backup_message": "Le texte de {path} en {locale} n'est pas un message valide : corrigez-le dans le fichier de sauvegarde, puis importez-le à nouveau.",
+			"backup_value": "La valeur de {path} en {locale} n'est pas un texte : corrigez-la dans le fichier de sauvegarde, puis importez-le à nouveau.",
 			"newer_backup": "Cette sauvegarde a été enregistrée par une version plus récente du module Traductions : mettez le module à jour pour l'importer.",
 			"message_syntax": {
 				"expected_token": "Il manque un caractère là où le message en attend un.",
@@ -177,7 +180,7 @@
 				"hint": "Servi publiquement en JSON",
 				"description": "Un ensemble distinct de fichiers de traduction, publié pour qu'une autre application puisse le charger.",
 				"source": "Servi publiquement en JSON",
-				"files": "Un fichier JSON par langue dans i18n-workspaces/{name}.",
+				"files": "Un fichier JSON par langue dans le dossier de l'espace de travail.",
 				"folder": "i18n-workspaces"
 			},
 			"modules": {

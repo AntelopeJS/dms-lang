@@ -51,6 +51,7 @@ export type ErrorReason =
   | "module_key_locked"
   | "modules_read_only"
   | "review_added_only"
+  | "added_only"
   | "no_project_file"
   | "duplicate_locale"
   | "unknown_base_locale"
@@ -58,6 +59,8 @@ export type ErrorReason =
   | "corrupt_file"
   | "corrupt_manifest"
   | "invalid_backup"
+  | "backup_message"
+  | "backup_value"
   | "newer_backup"
   | "not_configured";
 

@@ -251,9 +251,7 @@ usePageHeaderActions(() =>
       v-if="canManageLanguages"
       layout="inline"
       :label="$t('dms_lang.workspace.languages_label')"
-      :description="
-        $t(`dms_lang.workspace_kinds.${kind}.files`, { name: workspaceId })
-      "
+      :description="$t(`dms_lang.workspace_kinds.${kind}.files`)"
     >
       <UButton
         icon="i-ph-plus"

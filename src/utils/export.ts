@@ -97,15 +97,18 @@ function cleanTree(
   node: JsonValue,
   at: TreeLocation,
 ): string | JsonObject | undefined {
+  const path = at.segments.join(".");
   if (isString(node)) {
     if (node.trim() === "") return undefined;
-    assertMessageSyntax(at.locale, node);
+    assertMessageSyntax(at.locale, node, path);
     return node;
   }
-  check(isJsonObject(node), "invalid_value", {
-    locale: at.locale,
-    path: at.segments.join("."),
-  });
+  check(
+    isJsonObject(node),
+    "invalid_value",
+    { locale: at.locale, path, params: { path, locale: at.locale } },
+    "backup_value",
+  );
   const entries = Object.entries(node).flatMap(
     ([key, child]): [string, string | JsonObject][] => {
       const cleaned = cleanTree(child, childLocation(at, key));

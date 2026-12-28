@@ -61,8 +61,8 @@ function textsOf(workspace: string, key: string): KeyTexts {
  * The text of a key in a language with its parameters filled: the language,
  * then its language subtag, then (with `fallback`) the fallback language and
  * its subtag, then the base language. Linked messages `@:key` are resolved
- * through the same chain; a cycle, a chain deeper than 8 or more than 1000
- * linked messages in all fail.
+ * through the same chain, and one without a text shows its key; a cycle, a
+ * chain deeper than 8 or more than 1000 linked messages in all fail.
  */
 export function translate(request: TranslateRequest): Translation {
   const served = serve(textsOf(request.workspace, request.key), request);
@@ -78,7 +78,8 @@ export function translate(request: TranslateRequest): Translation {
   assertMessageSyntax(served.locale, served.template);
   const chain: string[] = [request.key];
   let links = 0;
-  const resolve = (key: string): string | undefined => {
+  const linkedMissing = new Set<string>();
+  const resolve = (key: string): string => {
     links += 1;
     if (links > MAX_LINKS)
       throw new Error(
@@ -93,10 +94,11 @@ export function translate(request: TranslateRequest): Translation {
         `Lang: linked messages nest deeper than ${MAX_LINK_DEPTH} from "${request.key}" (linked_depth)`,
       );
     const linked = serve(textsOf(request.workspace, key), request);
-    if (linked === undefined) return undefined;
+    if (linked === undefined) return key;
     chain.push(key);
     const rendered = renderMessage(linked.template, request.params, resolve);
     chain.pop();
+    for (const name of rendered.missingParams) linkedMissing.add(name);
     return rendered.text;
   };
   const rendered = renderMessage(served.template, request.params, resolve);
@@ -107,6 +109,6 @@ export function translate(request: TranslateRequest): Translation {
     found: true,
     locale: served.locale,
     usedFallback: findLocale(asked, served.locale) === undefined,
-    missingParams: rendered.missingParams,
+    missingParams: [...new Set([...rendered.missingParams, ...linkedMissing])],
   };
 }

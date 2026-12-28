@@ -132,13 +132,13 @@ export const pageJourneys = [
       await ctx.verify("the name is a read-only field with its warning, and the languages table carries the coverage", [
         tab.visible({ role: "link", name: "Open overview" }),
         tab.shows(/Part of the public URL\. Renaming breaks apps still using the old one/),
-        tab.shows(new RegExp(`One JSON file per language in i18n-workspaces/${id}`)),
+        tab.shows(/One JSON file per language in the folder of the workspace\./),
         tab.visible({ role: "cell", name: "Français fr · 50% · 1 missing" }),
         tab.visible({ role: "button", name: "Rename…" }),
       ]);
       await ctx.verify("the read-only field holds the workspace name", [ctx.equal("read-only fields", await readOnlyValues(tab), id)]);
       await ctx.verify("the About card gives kind, editable, keys, translated strings and folder", [
-        tab.shows(/About\s*Kind\s*Workspace\s*Editable\s*Yes\s*Keys\s*2\s*Translated strings\s*3\s*Folder\s*i18n-workspaces\//i),
+        tab.shows(/About\s*Kind\s*Workspace\s*Editable\s*Yes\s*Keys\s*2\s*Translated strings\s*3\s*Folder\s*dms-lang-workspaces\//i),
         tab.shows(/Keys are shared by every language/),
       ]);
       await tab.click({ role: "link", name: "Open overview" });

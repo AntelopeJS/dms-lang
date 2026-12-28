@@ -47,6 +47,8 @@ const SENTENCES = new Map<string, (details: Details) => string>(
     modules_read_only: () => "the modules translation workspace is read-only",
     review_added_only: () =>
       "review tracking exists in added translation workspaces only",
+    added_only: (d) =>
+      `translation workspace ${named(d, "id")} is not an added one`,
     unknown_workspace: (d) =>
       `translation workspace ${named(d, "id")} not found`,
     unknown_locale: (d) =>
@@ -76,6 +78,10 @@ const SENTENCES = new Map<string, (details: Details) => string>(
     base_locale: (d) => `${named(d, "locale")} is the base language`,
     invalid_backup: () => "this is not a translation workspace backup",
     newer_backup: () => "the backup was made by a newer version of Lang",
+    backup_message: (d) =>
+      `the text of ${named(d, "path")} in ${named(d, "locale")} is not a valid message (${named(d, "problems")})`,
+    backup_value: (d) =>
+      `the text of ${named(d, "path")} in ${named(d, "locale")} is not a text`,
     corrupt_file: (d) => `language file ${named(d, "file")} is not valid JSON`,
     corrupt_manifest: () =>
       "the translation workspace manifest is not valid JSON",

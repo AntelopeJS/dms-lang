@@ -173,9 +173,12 @@ export function checkManifest(id: string): string {
   return normalizeWorkspaceId(id);
 }
 
-/** The folder of an existing added workspace, or 404 without any disk path. */
+/** The folder of an existing added workspace; 403 for the project files and the modules, else 404 without any disk path. */
 function workspaceDir(id: string): string {
-  const folder = workspaceFolders().get(normalizeWorkspaceId(id));
+  const normalized = normalizeWorkspaceId(id);
+  if (RESERVED_IDS.has(normalized))
+    fail("read_only", { id: normalized }, "added_only");
+  const folder = workspaceFolders().get(normalized);
   if (folder === undefined) fail("unknown_workspace", { id });
   return insideRoot(folder);
 }

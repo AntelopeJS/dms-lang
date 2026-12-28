@@ -24,16 +24,6 @@ export function deepMerge(target: JsonObject, source: JsonObject): JsonObject {
   return result;
 }
 
-/** The own property `key` of an object or an array (an index or `length`), as `node[key]` reads it. */
-function ownMember(
-  node: JsonObject | JsonValue[],
-  key: string,
-): JsonValue | undefined {
-  if (!Array.isArray(node))
-    return Object.hasOwn(node, key) ? node[key] : undefined;
-  return key === "length" ? node.length : node[Number(key)];
-}
-
 export function getValueAtPath(
   obj: JsonObject | undefined,
   path: string,
@@ -45,7 +35,7 @@ export function getValueAtPath(
 
   for (const key of keys) {
     if (isObject(current) && Object.hasOwn(current, key)) {
-      current = ownMember(current, key);
+      current = Array.isArray(current) ? current[Number(key)] : current[key];
     } else {
       return undefined;
     }

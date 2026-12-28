@@ -44,6 +44,7 @@
 			"key_not_found": "This key no longer exists. It may have been deleted.",
 			"module_key_locked": "This is a module key: it cannot be renamed or deleted here.",
 			"not_an_override": "This key does not override a module key.",
+			"added_only": "Only a created workspace can be changed this way.",
 			"review_added_only": "Only the translations of a created workspace are tracked for review.",
 			"conflict": "Someone changed this text in the meantime.",
 			"key_exists": "This key already exists.",
@@ -60,6 +61,8 @@
 			"corrupt_manifest": "The workspace settings file is not valid JSON: fix it before editing.",
 			"not_configured": "The workspaces folder is not configured.",
 			"invalid_backup": "This file is not a workspace backup.",
+			"backup_message": "The text of {path} in {locale} is not a valid message: fix it in the backup file, then import it again.",
+			"backup_value": "The value of {path} in {locale} is not a text: fix it in the backup file, then import it again.",
 			"newer_backup": "This backup was saved by a newer version of the Translations module: update the module to import it.",
 			"message_syntax": {
 				"expected_token": "A character is missing where the message expects one.",
@@ -177,7 +180,7 @@
 				"hint": "Served publicly as JSON",
 				"description": "A separate set of translation files, served publicly so another app can load them.",
 				"source": "Served publicly as JSON",
-				"files": "One JSON file per language in i18n-workspaces/{name}.",
+				"files": "One JSON file per language in the folder of the workspace.",
 				"folder": "i18n-workspaces"
 			},
 			"modules": {

@@ -85,9 +85,11 @@ function applyPlanned(
     if (group) group.push(entry);
     else groups.set(file, [entry]);
   }
-  for (const entries of groups.values()) {
+  const files = [...groups.values()].map((entries) => {
     const first = entries[0]?.[0].split(".") ?? [];
-    const data = store.load(locale, first);
+    return { entries, first, data: store.load(locale, first) };
+  });
+  for (const { entries, first, data } of files) {
     for (const [key, text] of entries) {
       if (text === null) deleteAtPath(data, key.split("."));
       else insertAtPath(data, key.split("."), text);

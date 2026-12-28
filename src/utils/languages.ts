@@ -70,10 +70,10 @@ function displayName(
   options: Intl.DisplayNamesOptions,
 ): string {
   try {
-    const name = new Intl.DisplayNames([code], options).of(subject) ?? code;
+    const name = new Intl.DisplayNames([code], options).of(subject) ?? subject;
     return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
   } catch {
-    return code;
+    return subject;
   }
 }
 

@@ -39,15 +39,26 @@ export function messageIssues(message: string): MessageIssue[] {
 /**
  * 400 `invalid_message` when a message would not compile in vue-i18n:
  * `problems` names each error, `details` its `$dms_lang.errors.message_syntax.*`
- * sentence and `issues` where it starts.
+ * sentence and `issues` where it starts. A `path` is named too: that of a text
+ * among many, in a backup.
  */
-export function assertMessageSyntax(locale: string, message: string): void {
+export function assertMessageSyntax(
+  locale: string,
+  message: string,
+  path?: string,
+): void {
   const issues = messageIssues(message);
   if (issues.length === 0) return;
-  fail("invalid_message", {
+  const details = {
     locale,
     problems: issues.map((issue) => issue.problem),
     details: issues.map((issue) => `${DETAIL_PREFIX}.${issue.problem}`),
     issues,
-  });
+  };
+  if (path === undefined) fail("invalid_message", details);
+  fail(
+    "invalid_message",
+    { ...details, path, params: { path, locale } },
+    "backup_message",
+  );
 }
