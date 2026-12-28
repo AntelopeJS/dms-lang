@@ -11,6 +11,7 @@ import {
 } from "@antelopejs/interface-api";
 import { PUBLIC_PATH } from "../utils/constants";
 import { errorResult } from "../utils/errors";
+import type { JsonObject } from "../utils/json";
 import { readWorkspaceLocale } from "../utils/workspaces";
 
 const JSON_SUFFIX_RE = /\.json$/i;
@@ -32,6 +33,16 @@ function openToAnyOrigin(response: HTTPResult): void {
 
 function entityTag(body: string): string {
   return `"${createHash("sha1").update(body).digest("base64url")}"`;
+}
+
+const keptTags = new WeakMap<JsonObject, string>();
+
+function tagOf(messages: JsonObject): string {
+  const kept = keptTags.get(messages);
+  if (kept !== undefined) return kept;
+  const tag = entityTag(JSON.stringify(messages));
+  keptTags.set(messages, tag);
+  return tag;
 }
 
 /** Whether an `If-None-Match` header lists `tag`, also as the weak tag a compressing proxy turns it into. */
@@ -66,10 +77,13 @@ export class PublicLocalesController extends Controller(PUBLIC_PATH) {
     if (served === null)
       return errorResult("unknown_locale", { workspace, locale });
     context.response.addHeader("Content-Language", served.code);
-    const body = JSON.stringify(served.messages);
-    const tag = entityTag(body);
+    const tag = tagOf(served.messages);
     context.response.addHeader("ETag", tag);
     if (listsTag(knownTags, tag)) return new HTTPResult(NOT_MODIFIED, null);
-    return new HTTPResult(200, body, "application/json");
+    return new HTTPResult(
+      200,
+      JSON.stringify(served.messages),
+      "application/json",
+    );
   }
 }
