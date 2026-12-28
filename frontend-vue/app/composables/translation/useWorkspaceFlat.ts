@@ -21,6 +21,8 @@ export const LANG_REALTIME_TOPIC = 'dms-lang.translations'
 const STALE_AFTER_MS = 5000
 /** Realtime messages arriving together trigger a single read. */
 const REALTIME_DEBOUNCE_MS = 300
+/** More changed keys than this are read with the whole workspace, in one request. */
+const MAX_ROW_READS = 20
 const FLAT_KEY_PREFIX = 'dms-lang-flat:'
 
 /** What the backend says about a write: the workspace, the tab that made it, the keys it changed. */
@@ -106,14 +108,16 @@ async function readRows(
 }
 
 /**
- * Reads the translations of a workspace: just the rows a realtime change
- * named when the workspace is held, else (or once a row fails) all of them.
+ * Reads the translations of a workspace: just the rows the realtime changes
+ * named when they are few and the workspace is held, else (or once a row
+ * fails) all of them.
  */
 async function readFlat(context: FlatReadContext): Promise<FlatTranslations> {
   const keys = changedKeys.get(context.workspace)
   changedKeys.delete(context.workspace)
   readAt.set(context.workspace, Date.now())
-  if (!keys || !context.current) return fetchFlat(context)
+  if (!keys || keys.size > MAX_ROW_READS || !context.current)
+    return fetchFlat(context)
   try {
     return await readRows(context, context.current, keys)
   } catch {
