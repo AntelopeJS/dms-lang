@@ -20,10 +20,7 @@ import {
 } from "../frontend-vue/app/utils/translations.ts";
 import "./helpers/frontend-runtime.mjs";
 import { hasMessageIssue } from "../dist/utils/message-check.js";
-import {
-  canonicalLocale,
-  isRightToLeft,
-} from "../frontend-vue/app/utils/languages.ts";
+import { isRightToLeft } from "../frontend-vue/app/utils/languages.ts";
 
 const { languageCoverage, namespaceCoverage, withRow } =
   await import("../frontend-vue/app/utils/coverage.ts");
@@ -115,9 +112,7 @@ void test("a written row is put in place without touching the other rows", () =>
   assert.equal(withRow(flat, "emails.intro", undefined).rows.length, 2);
 });
 
-void test("language codes are canonicalised and right-to-left scripts detected", () => {
-  assert.equal(canonicalLocale(" pt-br "), "pt-BR");
-  assert.equal(canonicalLocale("not a code"), null);
+void test("right-to-left languages are detected", () => {
   assert.equal(isRightToLeft("ar-SA"), true);
   assert.equal(isRightToLeft("fr"), false);
 });

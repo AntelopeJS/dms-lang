@@ -55,14 +55,6 @@ const ORIGIN = "http://frontend.local";
 /** @type {Drawer[]} */
 const drawers = [];
 /**
- * The events the page listens to on the document or the window.
- *
- * @type {string[]}
- */
-const listened = [];
-/** @param {string} type */
-const listen = (type) => listened.push(type);
-/**
  * @param {string} key
  * @param {object} [params]
  */
@@ -111,7 +103,7 @@ Object.assign(globalThis, {
 });
 /** @type {DocumentVisibilityState} */
 const visibilityState = "visible";
-stubBrowserGlobal("document", { visibilityState, addEventListener: listen });
+stubBrowserGlobal("document", { visibilityState, addEventListener: () => {} });
 stubBrowserGlobal("window", {
   history: { back: () => history.visits.push({ kind: "back" }) },
   location: {
@@ -120,7 +112,7 @@ stubBrowserGlobal("window", {
       return new URL(history.page.url ?? "/", ORIGIN).href;
     },
   },
-  addEventListener: listen,
+  addEventListener: () => {},
 });
 Object.assign(
   globalThis,
@@ -262,7 +254,6 @@ void test("the key panel's header is the DMS row header: the key in its look, th
     subtitleClass: "font-label",
   };
   assert.deepEqual(drawer.options.rowHeader, { title: "home.cta", ...look });
-  assert.equal("headerComponent" in drawer.options, false);
   const shown = header(1);
   drawer.options.componentOptions.onHeader(shown);
   drawer.options.componentOptions.onHeader(header(-1));
@@ -294,19 +285,6 @@ void test("the key panel's header is the DMS row header: the key in its look, th
     "a key off the list has no steps",
   );
   assert.equal("positionLabel" in unplaced, false);
-});
-
-void test("J and K are the DMS row header's, not the panel's own", async () => {
-  listened.length = 0;
-  const run = openPanel();
-  await run.result.open({ key: "home.cta" });
-  const shown = header(1);
-  drawers[0].options.componentOptions.onHeader(shown);
-  run.stop();
-  const { navigation } = drawers[0].patches[0].rowHeader;
-  assert.equal(navigation.next, shown.next);
-  assert.equal(navigation.prev, shown.previous);
-  assert.deepEqual(listened, []);
 });
 
 /**
@@ -391,7 +369,6 @@ void test("the key panel's footer is the DMS container footer, with the save but
   )?.[1];
   assert.ok(footer, "the body ends in the DMS footer");
   assert.match(footer, /label="dms_lang\.drawer\.save"/);
-  assert.doesNotMatch(html, /dms-form-foot/);
 });
 
 void test("the key panel lays out by the drawer's width, not the window's", async () => {

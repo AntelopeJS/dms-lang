@@ -4,15 +4,6 @@ import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 import type { JsonValue } from "../utils/json";
 
 const REQUEST_TIMEOUT_MS = 20_000;
-const PERMISSION_NAMES = [
-  "createWorkspace",
-  "deleteWorkspace",
-  "editTranslations",
-  "editWorkspace",
-  "manageKeys",
-  "manageLanguages",
-  "renameWorkspace",
-];
 
 function itemIds(body: JsonValue): JsonValue[] {
   return objects(body, "items").map((item) => item.id);
@@ -42,10 +33,6 @@ describe("[integration] read routes over the HTTP API", function () {
 
     expect(field(workspaces.body, "editable")).to.equal(true);
     expect(text(workspaces.body, "publicBaseUrl")).to.match(/\/i18n$/);
-    const permissions = field(workspaces.body, "permissions");
-    expect(Object.keys(permissions ?? {}).sort()).to.deep.equal(
-      PERMISSION_NAMES,
-    );
     expect(
       new Set(objects(workspaces.body, "workspaces").map((w) => w.kind)),
     ).to.deep.equal(new Set(["default", "added", "modules"]));

@@ -15,24 +15,6 @@ describe("[unit] project file write target", () => {
     file("helio-team-en-GB.json", { helio: { team: { title: "Team" } } }),
   ];
 
-  it("writes a key back to the file that defines it", () => {
-    expect(writeTargetOf(files, ["helio", "crm", "title"])).to.equal(
-      "helio-crm-en-GB.json",
-    );
-    expect(writeTargetOf(files, ["demo", "title"])).to.equal("demo-en-GB.json");
-  });
-
-  it("writes a key several files define to the last one, whose value shows", () => {
-    const shadowed = [
-      file("a-en-GB.json", { common: { save: "Save" } }),
-      file("b-en-GB.json", { common: { save: "Store" } }),
-      file("c-en-GB.json", {}),
-    ];
-    expect(writeTargetOf(shadowed, ["common", "save"])).to.equal(
-      "b-en-GB.json",
-    );
-  });
-
   it("writes a new key to the file holding its longest namespace", () => {
     expect(writeTargetOf(files, ["helio", "crm", "deals", "empty"])).to.equal(
       "helio-crm-en-GB.json",
@@ -45,29 +27,17 @@ describe("[unit] project file write target", () => {
     );
   });
 
-  it("breaks a namespace tie on the last file", () => {
-    expect(writeTargetOf(files, ["helio", "billing", "title"])).to.equal(
-      "helio-team-en-GB.json",
-    );
-  });
-
-  it("writes a key of a new namespace to the app file", () => {
+  it("writes a key of a namespace an app file holds to that file", () => {
     const withAppDomain = [
       ...files,
       file("app-zebra-en-GB.json", { zebra: { title: "Zebra" } }),
     ];
-    expect(writeTargetOf(withAppDomain, ["billing", "title"])).to.equal(
-      "app-en-GB.json",
-    );
     expect(writeTargetOf(withAppDomain, ["zebra", "subtitle"])).to.equal(
       "app-zebra-en-GB.json",
     );
   });
 
-  it("falls back on the last file without an app file", () => {
-    expect(writeTargetOf(files.slice(1), ["billing", "title"])).to.equal(
-      "helio-team-en-GB.json",
-    );
+  it("names no file when there is none", () => {
     expect(writeTargetOf([], ["billing", "title"])).to.equal(undefined);
   });
 

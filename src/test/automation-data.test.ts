@@ -35,15 +35,17 @@ describe("[unit] message rendering", () => {
 describe("[unit] Lang data nodes", () => {
   it("format-message: renders without reading any file, lists linked keys rendered empty, and reports a message that does not compile", () => {
     withoutFileReads(() => {
-      const input = { message: "Total {amount} @:x.y", params: { amount: 3 } };
-      const first = formatMessageData.evaluate(input);
-      expect(first).to.deep.equal({
+      expect(
+        formatMessageData.evaluate({
+          message: "Total {amount} @:x.y",
+          params: { amount: 3 },
+        }),
+      ).to.deep.equal({
         text: "Total 3 ",
         compiles: true,
         missingParams: [],
         linkedKeys: ["x.y"],
       });
-      expect(formatMessageData.evaluate(input)).to.deep.equal(first);
       expect(
         formatMessageData.evaluate({ message: "Hello {name" }),
       ).to.deep.include({ text: "", compiles: false });

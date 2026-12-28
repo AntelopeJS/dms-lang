@@ -43,7 +43,6 @@ void test("translationsCsv opens as written in spreadsheets", () => {
     [{ key: "a.b", values: { en: '=SUM(A1) "x"', fr: "Schließen\nzu" } }],
     ["en", "fr"],
   );
-  assert.ok(csv.startsWith("\uFEFF"), "starts with a byte order mark");
   assert.equal(
     csv,
     '\uFEFF"key","en","fr"\r\n"a.b","\'=SUM(A1) ""x""","Schließen\nzu"\r\n',

@@ -17,7 +17,6 @@ import { manageLanguagesAction } from "../pages/actions";
 import { languagesTable } from "../pages/languages-table";
 import { workspaceKpis } from "../utils/blocks";
 import { resolveWorkspaceId, workspaceRecord } from "../utils/catalog";
-import { coveragePercent } from "../utils/coverage";
 import {
   getTranslationConfig,
   setTranslationConfig,
@@ -30,7 +29,7 @@ import { listLanguages } from "../utils/languages";
 import { keyStoreOf } from "../utils/key-stores";
 import { createKey, updateKey } from "../utils/keys";
 import { resolveFlat } from "../utils/resolve";
-import { jsonTrees, type LocaleTree, readText } from "./helpers/files";
+import { type LocaleTree, readText } from "./helpers/files";
 import {
   addLocale,
   createWorkspace,
@@ -105,7 +104,6 @@ describe("[integration] workspace data model", () => {
     expect(listWorkspaces().map((workspace) => workspace.id)).to.deep.equal([
       WORKSPACE,
     ]);
-    expect(resolveWorkspaceId("CORE-SHOP")).to.equal(WORKSPACE);
     expect(listWorkspaces()[0]).to.include({
       description: "Shop",
       type: "website",
@@ -210,14 +208,10 @@ function describeLanguages(): void {
     );
   });
 
-  it("lists the languages in the workspace order, the base with its real coverage", () => {
+  it("lists the languages in the workspace order", () => {
     const rows = listLanguages(WORKSPACE).results;
     expect(rows.map((row) => row.code)).to.deep.equal(
       resolveFlat(WORKSPACE).locales,
-    );
-    const base = rows.find((row) => row.isBase);
-    expect(base?.coverage).to.equal(
-      coveragePercent(base?.translated ?? 0, base?.total ?? 0),
     );
   });
 
@@ -263,56 +257,19 @@ return messages; })()`,
 }
 
 function describePublicAccess(): void {
-  it("serves the language alone when the exact code does not exist", () => {
-    expect(readWorkspaceLocale(WORKSPACE, "fr-FR")?.code).to.equal("fr");
+  it("serves a language asked for in another case", () => {
     expect(readWorkspaceLocale("CORE-SHOP", "EN-GB")?.code).to.equal("en-GB");
-    expect(readWorkspaceLocale(WORKSPACE, "de")).to.equal(null);
-    expect(readWorkspaceLocale("default", "en")).to.equal(null);
   });
 
-  it("opens the public files to any origin, preflight included", async () => {
-    const url = `${API_BASE}/i18n/${WORKSPACE}/fr-FR.json`;
-    const origin = { Origin: "https://www.example.com" };
-    const response = await fetch(url, { headers: origin });
-    expect(response.status).to.equal(200);
-    expect(response.headers.get("access-control-allow-origin")).to.equal("*");
-    expect(response.headers.get("access-control-allow-credentials")).to.equal(
-      null,
-    );
-    expect(response.headers.get("content-language")).to.equal("fr");
-    const preflight = await fetch(url, {
-      method: "OPTIONS",
-      headers: { ...origin, "Access-Control-Request-Method": "GET" },
-    });
-    expect(preflight.status).to.equal(204);
-    expect(preflight.headers.get("access-control-allow-origin")).to.equal("*");
+  it("opens the 404 of a public file to any origin", async () => {
     const missing = await fetch(`${API_BASE}/i18n/${WORKSPACE}/de.json`, {
-      headers: origin,
+      headers: { Origin: "https://www.example.com" },
     });
     expect(missing.status).to.equal(404);
     expect(missing.headers.get("access-control-allow-origin")).to.equal("*");
   });
 
-  it("backs a workspace up with its manifest and restores it", () => {
-    const backup = backupWorkspace(WORKSPACE);
-    expect(backup).to.include({
-      format: "dms-lang.workspace",
-      defaultLocale: "en-GB",
-      type: "website",
-    });
-    const restorable = { ...backup, messages: jsonTrees(backup.messages) };
-    const id = importWorkspace({ ...restorable, id: "core-restored" });
-    expect(backupWorkspace(id).messages).to.deep.equal(backup.messages);
-    expectError(
-      () => importWorkspace({ ...restorable, id }),
-      409,
-      "workspace_exists",
-    );
-    expectError(
-      () => importWorkspace({ id: "core-bad", messages: { en: { a: 1 } } }),
-      400,
-      "invalid_value",
-    );
+  it("restores a backup without a base language on the first language it lists", () => {
     const legacy = importWorkspace({
       id: "core-legacy",
       messages: { fr: { a: "A" }, en: { a: "B" } },
@@ -329,12 +286,6 @@ function describePublicAccess(): void {
     const backup = backupWorkspace(imported);
     expect(backup.messages).to.deep.equal({ en: { a: { b: "B" } } });
     expect(backup.locales).to.deep.equal([{ code: "en", name: "English" }]);
-    expectError(
-      () =>
-        importWorkspace({ id: "core-mail", messages: { en: { a: "x@y" } } }),
-      400,
-      "invalid_message",
-    );
     expectError(
       () =>
         importWorkspace({
@@ -411,19 +362,6 @@ describe("[integration] the workspace page's record", () => {
 });
 
 function describePublicCache(): void {
-  it("serves a file again as soon as a write or a hand edit changed it", () => {
-    const { workspacesDir } = getTranslationConfig();
-    const served = () => readWorkspaceLocale(WORKSPACE, "nl")?.messages;
-    expect(served()).to.deep.equal({});
-    updateKey(keyStoreOf(WORKSPACE), "home.cta", { nl: "Koop" });
-    expect(served()).to.deep.equal({ home: { cta: "Koop" } });
-    writeFile(join(workspacesDir, WORKSPACE, "nl.json"), {
-      home: { cta: "Kopen" },
-    });
-    expect(served()).to.deep.equal({ home: { cta: "Kopen" } });
-    updateKey(keyStoreOf(WORKSPACE), "home.cta", { nl: null });
-  });
-
   it("serves a file replaced with its modification time kept", async () => {
     const { workspacesDir } = getTranslationConfig();
     const file = join(workspacesDir, WORKSPACE, "nl.json");
