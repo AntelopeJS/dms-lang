@@ -7,7 +7,7 @@
   "license": "Apache-2.0",
   "packageManager": "pnpm@10.34.10",
   "engines": {
-    "@antelopejs/dms-frontend": ">=0.15.0 <0.16.0"
+    "@antelopejs/dms-frontend": ">=0.16.0 <0.17.0"
   },
   "scripts": {
     "build": "pnpm --dir ../playground exec ajs dms build",
@@ -20,9 +20,9 @@
   },
   "devDependencies": {
     "@antelopejs/core": "~1.27.0",
-    "@antelopejs/dms": "~0.33.0",
+    "@antelopejs/dms": "~0.34.0",
     "@antelopejs/dms-eslint-plugin": "~0.0.7",
-    "@antelopejs/dms-frontend": "~0.15.0",
+    "@antelopejs/dms-frontend": "~0.16.0",
     "@antelopejs/tooling-configs": "~0.13.0",
     "@nuxt/eslint-config": "^1.17.0",
     "@vueuse/core": "^15.0.0",
@@ -39,6 +39,6 @@
     "vue": "^3.5.0"
   },
   "dependencies": {
-    "@intlify/message-compiler": "^11.1.12"
+    "@intlify/message-compiler": "^11.4.27"
   }
 }

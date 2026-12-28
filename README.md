@@ -55,10 +55,10 @@ This package requires Node.js `>=24`.
 
 | Package                                | Supported | Tested with |
 | -------------------------------------- | --------- | ----------- |
-| `@antelopejs/interface-api`            | `~0.4.0`  | `0.4.1`     |
-| `@antelopejs/interface-core`           | `~0.5.2`  | `0.5.6`     |
-| `@antelopejs/interface-dms`            | `~0.23.0` | `0.23.0`    |
-| `@antelopejs/interface-dms-automation` | `~0.7.5`  | `0.7.5`     |
+| `@antelopejs/interface-api`            | `~0.5.0`  | `0.5.0`     |
+| `@antelopejs/interface-core`           | `~0.5.2`  | `0.5.7`     |
+| `@antelopejs/interface-dms`            | `~0.24.0` | `0.24.0`    |
+| `@antelopejs/interface-dms-automation` | `~0.8.0`  | `0.8.0`     |
 
 <!-- antelopejs-docs-compat:end -->
 
