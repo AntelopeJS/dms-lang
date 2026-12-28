@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { IsHTTPResult } from "@antelopejs/interface-api";
+import { clone } from "./clone.mjs";
 import {
   createKey,
   deepMerge,
@@ -163,7 +164,7 @@ function merged(files) {
  * @returns {LocaleFile[]} A deep copy
  */
 function copy(files) {
-  return files.map((file) => ({ path: file.path, data: structuredClone(file.data) }));
+  return files.map((file) => ({ path: file.path, data: clone(file.data) }));
 }
 
 /**
@@ -187,7 +188,7 @@ function texts(data) {
 function storeOver(files, reference) {
   /** @type {(segments: string[]) => LocaleFile} */
   const pick = (segments) => {
-    const path = writeTargetOf(copy(files), segments);
+    const path = writeTargetOf(files, segments);
     const file = files.find((entry) => entry.path === path);
     if (file === undefined) throw new Error(`writeTargetOf picked no project file for ${segments.join(".")}`);
     return file;
@@ -197,9 +198,9 @@ function storeOver(files, reference) {
     baseLocale: LOCALE,
     messages: { [LOCALE]: merged(files) },
     reference: { [LOCALE]: reference },
-    load: (_locale, segments) => structuredClone(pick(segments).data),
+    load: (_locale, segments) => clone(pick(segments).data),
     save: (_locale, data, segments) => {
-      pick(segments).data = structuredClone(data);
+      pick(segments).data = clone(data);
     },
     uncovered: (_locale, segments) => {
       const defining = files.filter((file) => nodeKindAt(file.data, segments) === "leaf").at(-2);

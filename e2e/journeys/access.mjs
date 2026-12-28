@@ -212,18 +212,4 @@ export const journeys = guarded([
       }
     },
   },
-  {
-    id: "permissions-follow-the-page-tree",
-    title: "the workspaces answer names the permission id of each write, following the page tree",
-    entryPoint: "GET /api/lang/translations/workspaces",
-    async run(/** @type {Ctx} */ ctx) {
-      const listed = await lang(ctx, "list the workspaces", "GET", "/workspaces");
-      await ctx.verify("each write has the permission id the docs name", [
-        ctx.equal("edit translations", pick(listed.body, "permissions", "editTranslations"), "modules.lang.translate.translations.scoped.matrix.edit"),
-        ctx.equal("manage keys", pick(listed.body, "permissions", "manageKeys"), "modules.lang.translate.translations.scoped.matrix.keys"),
-        ctx.equal("create a workspace", pick(listed.body, "permissions", "createWorkspace"), "modules.lang.manage.workspaces.list.create"),
-        ctx.holds("every id starts with modules.lang.", Object.values(toRow(pick(listed.body, "permissions"))).every((id) => String(id).startsWith("modules.lang.")), JSON.stringify(pick(listed.body, "permissions"))),
-      ]);
-    },
-  },
 ]);

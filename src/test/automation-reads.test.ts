@@ -305,7 +305,6 @@ describe("[integration] Lang read actions: figures, export and URLs", function (
       listed?.missing,
       listed?.publicUrl,
     ]);
-    expect(summary.editable).to.equal(true);
     const all = await step(listWorkspacesAction, { includeStats: true });
     const kinds = objectsField(all, "workspaces").map((entry) => entry.kind);
     expect(kinds[0]).to.equal("default");

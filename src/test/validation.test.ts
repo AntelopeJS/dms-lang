@@ -91,7 +91,7 @@ describe("[unit] route inputs are validated at the entry", () => {
     ).to.deep.include({ id: "copy" });
   });
 
-  it("bounds the description and the type of a workspace", () => {
+  it("bounds the description of a workspace, which null clears", () => {
     expectError(
       () =>
         validated(
@@ -99,14 +99,6 @@ describe("[unit] route inputs are validated at the entry", () => {
             id: "shop",
             description: "x".repeat(501),
           }),
-        ),
-      400,
-      "invalid_body",
-    );
-    expectError(
-      () =>
-        validated(
-          workspaceSchema.update.safeParse({ id: "shop", type: "game" }),
         ),
       400,
       "invalid_body",

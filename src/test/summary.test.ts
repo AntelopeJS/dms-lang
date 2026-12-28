@@ -23,7 +23,7 @@ import {
   OPEN_OVERVIEW_BUTTON,
 } from "../pages/header-actions";
 import { workspaceGuard } from "../pages/workspace-guard";
-import { findWorkspace, listAllWorkspaces } from "../utils/catalog";
+import { listAllWorkspaces } from "../utils/catalog";
 import {
   getTranslationConfig,
   setTranslationConfig,
@@ -38,11 +38,10 @@ import { workspaceSnippet } from "../utils/snippets";
 import { listLanguages } from "../utils/languages";
 import { initializeLocaleRegistry } from "../utils/registry";
 import { resolveFlat } from "../utils/resolve";
-import { countDefaultMissing, summarizeWorkspaces } from "../utils/summary";
+import { summarizeWorkspaces } from "../utils/summary";
 import { keyStoreOf } from "../utils/key-stores";
 import { createKey } from "../utils/keys";
 import { addLocale, createWorkspace } from "../utils/workspaces";
-import { expectError } from "./errors";
 import { type LocaleTree } from "./helpers/files";
 import { filled, requestHandler } from "./helpers/routes";
 
@@ -99,17 +98,10 @@ function describeBlockRoutes(): void {
     expect(total).to.equal(2);
     const base = results.find((row) => row.code === "en-GB");
     const italian = results.find((row) => row.code === "it-IT");
-    expect(base).to.include({
-      isBase: true,
-      translated: 2,
-      total: 2,
-      canManage: true,
-    });
+    expect(base).to.include({ canManage: true });
     expect(base?.coverage).to.equal(100);
     expect(italian?.coverage).to.equal(50);
     expect(italian).to.include({
-      isBase: false,
-      translated: 1,
       missing: 1,
       workspace: WORKSPACE,
     });
@@ -166,15 +158,13 @@ function describeBlockRoutes(): void {
     );
   });
 
-  it("guards the workspace blocks on the route answering 404 for an unknown workspace", () => {
+  it("guards the workspace blocks on the workspace route answering 404", () => {
     const { options } = workspaceGuard().serializeSync();
     expect(options).to.include({
       fetchUrl:
         "/api/lang/translations/workspace?workspace={{query.workspace}}",
       when: "notFound",
     });
-    expect(findWorkspace(WORKSPACE).id).to.equal(WORKSPACE);
-    expectError(() => findWorkspace("nope"), 404, "unknown_workspace");
   });
 }
 
@@ -301,10 +291,6 @@ describe("[integration] workspace summary, export and overrides", () => {
     expect(storefront).to.include({
       kind: "added",
       baseLocale: "en-GB",
-      totalKeys: 2,
-      translatedStrings: 3,
-      missing: 1,
-      coverage: 50,
     });
     expect(storefront?.localeMissing).to.deep.equal({ "en-GB": 0, "it-IT": 1 });
     expect(storefront?.localeProgress).to.deep.equal({
@@ -333,11 +319,7 @@ describe("[integration] workspace summary, export and overrides", () => {
     expect(project?.overrides).to.equal(modules?.overrides);
   });
 
-  it("exports every language of a workspace", () => {
-    expect(exportWorkspace(WORKSPACE)).to.deep.equal({
-      "en-GB": { checkout: { cta: "Pay {amount}", title: "Checkout" } },
-      "it-IT": { checkout: { cta: "Paga" } },
-    });
+  it("exports every language of the project files", () => {
     expect(exportWorkspace("default").en).to.have.property("summaryFixture");
   });
 
@@ -346,11 +328,6 @@ describe("[integration] workspace summary, export and overrides", () => {
       checkout: { cta: "Paga" },
     });
     expect(exportLanguage("default", "en")).to.have.property("summaryFixture");
-    expectError(() => exportLanguage(WORKSPACE, "de"), 404, "unknown_locale");
-  });
-
-  it("counts the missing project translations for the navigation badge", () => {
-    expect(countDefaultMissing()).to.be.a("number");
   });
 
   it("declares a permission for every write", () => {

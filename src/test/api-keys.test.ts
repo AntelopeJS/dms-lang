@@ -197,6 +197,9 @@ describe("[integration] changing keys over the HTTP API", function () {
       basket: { title: "Cart" },
     });
     expect(file(id, "fr")).to.deep.equal({ basket: { title: "Panier" } });
+    expect(JSON.stringify(file(id, "en")), "the order of the file").to.equal(
+      '{"cart":{"empty":"Empty"},"basket":{"title":"Cart"}}',
+    );
     expect(failure(await post("basket.title", "cart.empty"))).to.deep.equal([
       409,
       "key_exists",
@@ -259,10 +262,10 @@ describe("[integration] changing keys over the HTTP API", function () {
       path: "shop.title",
     });
     expect(failure(unknown)).to.deep.equal([404, "key_not_found"]);
-    expect([project.status, field(project.body, "message")]).to.deep.equal([
-      400,
+    expect(failure(project)).to.deep.equal([400, "invalid_body"]);
+    expect(field(project.body, "message")).to.equal(
       "$dms_lang.errors.review_added_only",
-    ]);
+    );
   });
 });
 

@@ -271,6 +271,10 @@ describe("[integration] export and empty backups over the HTTP API", function ()
       en: { checkout: { pay: "Pay {price}", cancel: "Cancel" } },
       fr: { checkout: { pay: "Payer {price}" } },
     });
+    expect(
+      JSON.stringify(field(everything.body, "en")),
+      "the order of the file",
+    ).to.equal('{"checkout":{"pay":"Pay {price}","cancel":"Cancel"}}');
     expect(failure(german)).to.deep.equal([404, "unknown_locale"]);
   });
 
