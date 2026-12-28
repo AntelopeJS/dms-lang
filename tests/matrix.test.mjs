@@ -19,6 +19,9 @@ const {
   useMatrixFilters,
 } = await import("../frontend-vue/app/build/composables/useMatrixFilters.ts");
 
+const { useMatrixExport } =
+  await import("../frontend-vue/app/build/composables/useMatrixExport.ts");
+
 const flat = {
   defaultLocale: "en",
   locales: ["de", "en", "fr"],
@@ -62,6 +65,35 @@ void test("exportFileName never gives a view the whole workspace's name", () => 
     exportFileName("site", ["en", "de", "fr"]),
     exportFileName("site"),
   );
+});
+
+void test("the export of a view counts the base language it always holds", () => {
+  /** @type {() => import("vue").VNode[]} */
+  let header = () => [];
+  Object.assign(globalThis, {
+    /** @param {typeof header} render */
+    usePageHeaderActions: (render) => (header = render),
+  });
+  /** @param {string[]} columnCodes */
+  const viewLabel = (columnCodes) => {
+    useMatrixExport({
+      /**
+       * @param {string} key
+       * @param {{ count?: number | string, keys?: string, languages?: string }} params
+       */
+      t: (key, { count, languages }) => languages ?? `${key} ${count}`,
+      formatCount: String,
+      flat: vue.ref(flat),
+      rows: vue.ref(flat.rows),
+      columnCodes: vue.ref(columnCodes),
+      order: vue.ref([]),
+      selectedWorkspace: vue.ref("shop"),
+      isLoaded: vue.ref(true),
+    });
+    return String(header()[0].props?.items[0].label);
+  };
+  assert.equal(viewLabel(["fr", "de"]), "dms_lang.matrix.languages_counted 3");
+  assert.equal(viewLabel(["en", "fr"]), "dms_lang.matrix.languages_counted 2");
 });
 
 void test("targetLocales counts the language being translated, else every target", () => {

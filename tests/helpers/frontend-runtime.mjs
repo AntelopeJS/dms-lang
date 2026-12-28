@@ -266,16 +266,21 @@ export function browserRun(setup, { respond, url } = {}) {
  * @property {string} [id]
  * @property {string} [label]
  * @property {string} [title]
+ * @property {string} [description]
  * @property {string} [help]
  * @property {string | null} [error]
  * @property {string} [state]
  * @property {string} [to]
  * @property {boolean} [disabled]
+ * @property {boolean} [dismissible]
+ * @property {{ disabled?: boolean }} [close]
  * @property {string | boolean} [modelValue]
+ * @property {string} [model-value]
  * @property {MountedAction[]} [actions]
  * @property {() => void} [onClick]
  * @property {() => void} [onFocus]
  * @property {() => void} [onBlur]
+ * @property {(event: { preventDefault: () => void }) => void} [onMousedown]
  * @property {(value: string | boolean) => void} [onUpdate:modelValue]
  */
 /**
@@ -360,6 +365,9 @@ const libraryComponent = (name) =>
  */
 const nodesOf = (node) => [node, ...node.children.flatMap(nodesOf)];
 
+/** Unmounts the page `browserMount` showed last: a browser shows one at a time. */
+let unmountShown = () => {};
+
 /**
  * Mounts a component in a browser's runtime without a DOM, on the page `url`,
  * answering each backend request with `respond`. `library` names the DMS and
@@ -369,6 +377,7 @@ const nodesOf = (node) => [node, ...node.children.flatMap(nodesOf)];
  * @param {{ respond: Respond, url: string, library: string[], t: (key: string) => string }} options
  */
 export function browserMount(component, { respond, url, library, t }) {
+  unmountShown();
   backend = respond;
   reads.length = 0;
   history.page.url = url;
@@ -384,6 +393,7 @@ export function browserMount(component, { respond, url, library, t }) {
   for (const name of library) app.component(name, libraryComponent(name));
   const root = mountedNode("#root");
   app.mount(root);
+  unmountShown = () => app.unmount();
   /**
    * The props of each node of a type, in the order of the page.
    *

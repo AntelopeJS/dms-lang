@@ -123,6 +123,29 @@ void test("the end of a pass does not say a language is done while a key was lef
   );
 });
 
+void test("the end of a namespace says a key of it is still missing", async () => {
+  server.texts = { "a.one": { en: "One" }, "a.two": { en: "Two" } };
+  const { session, editing, save, ui } = await openQueue(
+    `${queueUrl("fr")}&namespace=a`,
+    (shown) => (shown.isFinished.value ? vue.h(QueueDone) : null),
+  );
+  /** @param {string} text */
+  const saveText = async (text) => {
+    editing.draft.value = text;
+    await save.save();
+    await vue.nextTick();
+  };
+  await saveText("Un");
+  session.previous();
+  await saveText("");
+  await saveText("Deux");
+  await settle();
+  assert.match(
+    ui.propsOf("DmsEmptyState")[0].description ?? "",
+    /^dms_lang\.queue\.still_missing\{"n":"1"/,
+  );
+});
+
 const MODULES_QUEUE = "/modules/lang/language?workspace=modules&locale=fr";
 
 void test("the queue's override button opens the key in the project files", async () => {

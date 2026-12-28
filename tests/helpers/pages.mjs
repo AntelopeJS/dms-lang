@@ -214,10 +214,12 @@ const visibilityState = "visible";
 stubBrowserGlobal("document", {
   visibilityState,
   addEventListener() {},
+  removeEventListener() {},
   hasFocus: () => true,
 });
 stubBrowserGlobal("window", {
   addEventListener() {},
+  removeEventListener() {},
   location: { origin: "http://x", href: "http://x/" },
 });
 
