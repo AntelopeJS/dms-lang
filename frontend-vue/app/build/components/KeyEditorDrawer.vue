@@ -33,6 +33,7 @@ import {
 import ShortcutKbds from './ShortcutKbds.vue'
 import { useFieldFocus } from '../drawer/fieldFocus'
 import type { FieldStatus } from '../drawer/fieldStatus'
+import { useKnownInherited } from '../drawer/knownInherited'
 import KeyLanguageField from '../drawer/KeyLanguageField.vue'
 import { KEY_PANEL_KEYS } from '../../utils/shortcuts'
 
@@ -71,11 +72,6 @@ interface Emits {
   keep: [holds: CellHold[]]
 }
 
-interface KnownInherited {
-  key: string
-  inherited: FlatTranslationRow['inherited']
-}
-
 const props = withDefaults(defineProps<Props>(), {
   seed: undefined,
   focusLocale: undefined,
@@ -100,7 +96,6 @@ const flat = computed(() => flatOf(workspace.value))
 const currentKey = ref(props.keys[props.startIndex] ?? '')
 const drafts = ref<Record<string, string>>({})
 const editStarts = useEditStarts()
-const knownInherited = ref<KnownInherited | null>(null)
 const fieldStates = ref<Record<string, SaveState>>({})
 const fieldErrors = ref<Record<string, string>>({})
 const blocked = ref<Record<string, boolean>>({})
@@ -120,6 +115,7 @@ const position = computed(() => props.keys.indexOf(key.value))
 const storedRow = computed(() =>
   flat.value.rows.find((entry) => entry.key === key.value),
 )
+const knownInheritedOf = useKnownInherited(storedRow)
 const isStored = computed(() => storedRow.value !== undefined)
 const row = computed<FlatTranslationRow>(
   () =>
@@ -284,12 +280,6 @@ function insertAtCaret(code: string, token: string) {
 function rewrite(code: string, value: string) {
   setDraft(code, value)
   focusField(code)
-}
-
-function knownInheritedOf(path: string) {
-  return knownInherited.value?.key === path
-    ? knownInherited.value.inherited
-    : undefined
 }
 
 function settle(codes: string[], values: Record<string, string>) {
@@ -510,15 +500,6 @@ watch(
 watch(
   () => props.focusLocale,
   (code) => focusField(code),
-)
-
-watch(
-  storedRow,
-  (stored) => {
-    if (stored?.inherited && Object.keys(stored.inherited).length)
-      knownInherited.value = { key: stored.key, inherited: stored.inherited }
-  },
-  { immediate: true },
 )
 
 watch(
