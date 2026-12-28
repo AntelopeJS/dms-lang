@@ -95,7 +95,7 @@ export default defineConfig({
       },
       config: {
         host: "127.0.0.1",
-        port: 0,
+        port: 1,
         secure: false,
         defaults: { from: "dms-lang@test.local" },
       },
