@@ -44,8 +44,11 @@ export interface KeyStore {
   load(locale: string, segments: string[]): JsonObject;
   /** Writes back what {@link KeyStore.load} returned for the same locale and key. */
   save(locale: string, data: JsonObject, segments: string[]): void;
-  /** The file a key of a locale is written to, so a batch loads and saves each file once. */
-  fileOf?(locale: string, segments: string[]): string;
+  /**
+   * Picks the file each key of a locale is written to, from the files as they
+   * are at the call, so a batch loads and saves each file once.
+   */
+  fileOf?(locale: string): (segments: string[]) => string;
   /** What another file of the locale shows for a key once the file it is written to loses it. */
   uncovered?: (locale: string, segments: string[]) => JsonValue | undefined;
   track?(change: KeyChange): void;

@@ -7,9 +7,9 @@ import { createKey, updateKey } from "../utils/keys";
 import { ownKeyStore } from "../utils/own";
 import {
   getLocaleCodes,
-  getOwnWriteTarget,
   initializeLocaleRegistry,
   loadMessages,
+  ownWriteTargets,
 } from "../utils/registry";
 import { resolveFlat } from "../utils/resolve";
 import { readJson } from "./helpers/files";
@@ -59,7 +59,7 @@ describe("[integration] registered locale sources", () => {
     expect(loadMessages("own").en.migrationFixture).to.deep.equal({
       winner: "high",
     });
-    expect(getOwnWriteTarget("en", ["migrationFixture", "winner"])).to.equal(
+    expect(ownWriteTargets("en")(["migrationFixture", "winner"])).to.equal(
       high,
     );
     writeFileSync(
