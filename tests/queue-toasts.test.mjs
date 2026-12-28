@@ -58,6 +58,21 @@ for (const copied of [false, true]) {
   });
 }
 
+void test("copying a deleted draft over plain HTTP, without a clipboard, shows the text", async () => {
+  const { notices, queue } = setup();
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: undefined,
+  });
+  queue.announceDeleted("greeting", "Brouillon");
+  notices[0].actions?.[0]?.onClick();
+  await setImmediate();
+  assert.partialDeepStrictEqual(notices[1], {
+    title: "dms_lang.queue.copy_failed",
+    description: "Brouillon",
+  });
+});
+
 void test("blocked local validation shows a warning rather than a red error", () => {
   const { notices, queue } = setup();
   queue.warnBlocked();
