@@ -145,6 +145,27 @@ describe("[integration] message syntax over the HTTP API", function () {
       field(readJson(join(storage.folder(id), "en.json")), "good", "k1"),
     ).to.equal("Hello {name}");
   });
+
+  it("long-run-of-spaces: stores and reads a text with 100,000 spaces in a row, typed or written in the file by hand, which a parser that recurses once per space cannot", async () => {
+    const id = "spaces";
+    await seed(id, { keys: { "a.b": { en: "Hi {name}" } } });
+    const text = `Hi${" ".repeat(100_000)}{name}`;
+    const typed = await lang("PUT", "/key", {
+      workspace: id,
+      path: "a.b",
+      values: { en: text },
+    });
+    expect(typed.status).to.equal(200);
+    writeFileSync(
+      join(storage.folder(id), "en.json"),
+      JSON.stringify({ a: { b: `${text}!` } }),
+    );
+    const read = await lang("GET", `/flat?workspace=${id}`);
+    expect(objects(read.body, "rows")).to.deep.equal([
+      { key: "a.b", values: { en: `${text}!` } },
+    ]);
+    expect((await lang("GET", "/workspaces")).status).to.equal(200);
+  });
 });
 
 describe("[integration] changing keys over the HTTP API", function () {
