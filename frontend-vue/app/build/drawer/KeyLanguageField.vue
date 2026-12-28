@@ -101,6 +101,7 @@ const props = defineProps<{
           color="neutral"
           variant="link"
           :label="$t('dms_lang.drawer.discard')"
+          @mousedown.prevent
           @click="discardDraft(code)"
         />
       </template>

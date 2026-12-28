@@ -367,8 +367,15 @@ function save(codes: string[]): Promise<boolean> {
   return run
 }
 
+/** Saves the text of the field left; one with nothing to save shows the stored text again. */
 function onFieldBlur(code: string) {
-  if (document.hasFocus() && isChanged(code)) save([code])
+  if (!document.hasFocus()) return
+  if (isChanged(code)) save([code])
+  else if (
+    Object.hasOwn(drafts.value, code) &&
+    states.stateOf(code) !== 'saving'
+  )
+    discardDraft(code)
 }
 
 async function flush(): Promise<boolean> {

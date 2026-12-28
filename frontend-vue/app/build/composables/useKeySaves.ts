@@ -280,6 +280,8 @@ export function useBaseClearQuestion() {
 
 /** The save state of each text of a set, a save flashing "Saved" for a moment. */
 export function useSaveStates(states: Ref<Record<string, SaveState>>) {
+  const flashes = new Map<string, ReturnType<typeof setTimeout>>()
+
   function stateOf(id: string): SaveState {
     return ownValue(states.value, id) ?? 'idle'
   }
@@ -290,9 +292,14 @@ export function useSaveStates(states: Ref<Record<string, SaveState>>) {
 
   function flashSaved(id: string) {
     setState(id, 'saved')
-    setTimeout(() => {
-      if (ownValue(states.value, id) === 'saved') setState(id, 'idle')
-    }, SAVED_FLASH_MS)
+    clearTimeout(flashes.get(id))
+    flashes.set(
+      id,
+      setTimeout(() => {
+        flashes.delete(id)
+        if (ownValue(states.value, id) === 'saved') setState(id, 'idle')
+      }, SAVED_FLASH_MS),
+    )
   }
 
   return { stateOf, setState, flashSaved }

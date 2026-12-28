@@ -30,14 +30,18 @@ export function useMatrixExport({
   selectedWorkspace,
   isLoaded,
 }: MatrixExportOptions) {
-  function exportCsv(isView: boolean) {
+  function fileLocales(isView: boolean): string[] {
     const base = flat.value.defaultLocale
     const ordered = isView
       ? columnCodes.value
       : [...new Set([...order.value, ...flat.value.locales])].filter((code) =>
           flat.value.locales.includes(code),
         )
-    const locales = [base, ...ordered.filter((code) => code !== base)]
+    return [base, ...ordered.filter((code) => code !== base)]
+  }
+
+  function exportCsv(isView: boolean) {
+    const locales = fileLocales(isView)
     const content = translationsCsv(
       isView ? rows.value : flat.value.rows,
       locales,
@@ -66,7 +70,7 @@ export function useMatrixExport({
             {
               label: t('dms_lang.matrix.export_view', {
                 keys: keysLabel(rows.value.length),
-                languages: languagesLabel(columnCodes.value.length),
+                languages: languagesLabel(fileLocales(true).length),
               }),
               icon: 'i-ph-funnel',
               onSelect: () => exportCsv(true),
