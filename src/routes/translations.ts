@@ -84,6 +84,12 @@ import { querySchema } from "../validation/query.schema";
 import { validated } from "../validation/validate";
 import { workspaceSchema } from "../validation/workspace.schema";
 
+/**
+ * The largest backup `POST /import` reads, in bytes. An import holds the
+ * server for about 180 ms per MiB, so this one holds it for 6 seconds.
+ */
+const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
+
 /** A key as the workspace now holds it (none once it is gone), with the figures it changed. */
 interface KeyResult {
   row?: FlatRow;
@@ -390,7 +396,7 @@ export class TranslationsController extends Controller(LANG_API) {
   importWorkspace(
     @AuthUserWithPermission(createWorkspaceAction) actor: User,
     @RealtimeSession() session: string | undefined,
-    @JsonBody() body: unknown,
+    @JsonBody(MAX_BACKUP_BYTES) body: unknown,
   ): WorkspaceSummary {
     const backup = validated(workspaceSchema.import.safeParse(body));
     const { id } = importWorkspaceService(backup, userWriter(actor, session));

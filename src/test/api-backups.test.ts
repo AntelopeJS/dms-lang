@@ -8,11 +8,27 @@ import {
   objects,
   send,
   text,
+  visitor,
 } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 
 const REQUEST_TIMEOUT_MS = 20_000;
 const BACKUP_FORMAT = "dms-lang.workspace";
+const MEBIBYTE = 1024 * 1024;
+const LARGE_LOCALES = [
+  "en",
+  "fr",
+  "de",
+  "es",
+  "it",
+  "nl",
+  "pt",
+  "pl",
+  "sv",
+  "da",
+  "fi",
+  "cs",
+];
 
 /** A text under `levels` namespaces and names. */
 function nested(levels: number): JsonObject {
@@ -41,6 +57,20 @@ async function shopWorkspace(id: string): Promise<void> {
     path: "checkout.cancel",
     values: { en: "Cancel" },
   });
+}
+
+/** The texts of 5,000 keys in one language, 50 to a namespace. */
+function largeTexts(locale: string): JsonObject {
+  const names = Array.from({ length: 50 }, (_, index) => `label_${index}`);
+  const texts = Object.fromEntries(
+    names.map((name) => [
+      name,
+      `The ${locale} text of ${name}, as long as a usual sentence of an app`,
+    ]),
+  );
+  return Object.fromEntries(
+    Array.from({ length: 100 }, (_, index) => [`section_${index}`, texts]),
+  );
 }
 
 describe("[integration] backup and import over the HTTP API", function () {
@@ -162,6 +192,41 @@ describe("[integration] backup and import over the HTTP API", function () {
       version: 2,
     });
     expect(JSON.stringify(newer.body)).to.include("newer_backup");
+  });
+});
+
+describe("[integration] a large backup over the HTTP API", function () {
+  this.timeout(REQUEST_TIMEOUT_MS);
+  useWorkspaceStorage(true);
+
+  it("large-backup-restores: restores the deleted workspace of 5,000 keys in 12 languages from its backup", async () => {
+    const created = await lang("POST", "/import", {
+      id: "large",
+      messages: Object.fromEntries(
+        LARGE_LOCALES.map((locale) => [locale, largeTexts(locale)]),
+      ),
+    });
+    expect(created.status).to.equal(200);
+    const backup = await lang("GET", "/backup?workspace=large");
+    expect(JSON.stringify(backup.body).length).to.be.above(4 * MEBIBYTE);
+    await lang("DELETE", "/workspace", { id: "large" });
+    const restored = await lang("POST", "/import", backup.body);
+    expect(restored.status).to.equal(200);
+    const after = await lang("GET", "/backup?workspace=large");
+    expect(after.body).to.deep.equal(backup.body);
+  });
+
+  it("large-body-limits: refuses a backup above 32 MiB, one without a session, and 2 MiB on another route", async () => {
+    const above = { id: "above", description: "x".repeat(32 * MEBIBYTE) };
+    const large = { id: "above", description: "x".repeat(2 * MEBIBYTE) };
+    const answers = [
+      await lang("POST", "/import", above),
+      await visitor("POST", "/import", large),
+      await lang("POST", "/workspace", large),
+    ];
+    expect(answers.map((answer) => answer.status)).to.deep.equal([
+      413, 401, 413,
+    ]);
   });
 });
 
