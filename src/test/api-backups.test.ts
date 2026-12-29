@@ -227,6 +227,11 @@ describe("[integration] a large backup over the HTTP API", function () {
     expect(answers.map((answer) => answer.status)).to.deep.equal([
       413, 401, 413,
     ]);
+    expect(answers[0].body).to.deep.equal({
+      message: "$dms_lang.errors.backup_too_large",
+      code: "backup_too_large",
+      params: { limit: 32 },
+    });
   });
 });
 
