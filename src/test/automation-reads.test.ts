@@ -11,19 +11,11 @@ import { namespaceCoverageAction } from "../automation/actions/namespace-coverag
 import { publicUrlAction } from "../automation/actions/public-url";
 import { translateAction } from "../automation/actions/translate";
 import { workspaceSummaryAction } from "../automation/actions/workspace-summary";
-import { field, lang, objects } from "./helpers/api";
+import { field, lang, objects, text } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
-import {
-  failureOf,
-  objectsField,
-  step,
-  textField,
-  withEditable,
-} from "./helpers/automation";
+import { failureOf, step, withEditable } from "./helpers/automation";
 import { readText } from "./helpers/files";
 import { useProjectFiles } from "./helpers/project";
-
-const TIMEOUT_MS = 20_000;
 
 /** An added workspace with four languages, plurals, placeholders and linked messages. */
 async function seedStore(): Promise<void> {
@@ -43,8 +35,7 @@ async function seedStore(): Promise<void> {
   });
 }
 
-describe("[integration] Lang read actions: translate", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang read actions: translate", () => {
   const storage = useWorkspaceStorage(true);
   const project = useProjectFiles();
 
@@ -154,8 +145,7 @@ describe("[integration] Lang read actions: translate", function () {
   });
 });
 
-describe("[integration] Lang read actions: keys and lists", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang read actions: keys and lists", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
   before(seedStore);
@@ -260,8 +250,7 @@ describe("[integration] Lang read actions: keys and lists", function () {
   });
 });
 
-describe("[integration] Lang read actions: figures, export and URLs", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang read actions: figures, export and URLs", () => {
   useWorkspaceStorage(true);
   before(seedStore);
 
@@ -306,7 +295,7 @@ describe("[integration] Lang read actions: figures, export and URLs", function (
       listed?.publicUrl,
     ]);
     const all = await step(listWorkspacesAction, { includeStats: true });
-    const kinds = objectsField(all, "workspaces").map((entry) => entry.kind);
+    const kinds = objects(all, "workspaces").map((entry) => entry.kind);
     expect(kinds[0]).to.equal("default");
     expect(kinds.at(-1)).to.equal("modules");
     const modulesOnly = await step(listWorkspacesAction, {
@@ -344,7 +333,7 @@ describe("[integration] Lang read actions: figures, export and URLs", function (
       locale: "fr-CA",
     });
     expect(url).to.deep.include({ served: true, servedLocale: "fr" });
-    expect(textField(url, "url")).to.match(/\/store\/fr-CA\.json$/);
+    expect(text(url, "url")).to.match(/\/store\/fr-CA\.json$/);
     expect(await step(publicUrlAction, { workspace: "default" })).to.deep.equal(
       {
         served: false,

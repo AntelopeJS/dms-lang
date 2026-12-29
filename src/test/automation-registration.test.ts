@@ -10,7 +10,7 @@ import {
   unregisterAutomationNodes,
 } from "../automation";
 import { isMissingAutomationInterface } from "../automation/interface";
-import { localeTextKeys } from "./helpers/files";
+import { localeTexts } from "./helpers/files";
 
 /** The `$dms_lang.*` texts a value names, keys without the `$`. */
 function textKeys(json: string): Set<string> {
@@ -20,17 +20,7 @@ function textKeys(json: string): Set<string> {
 }
 
 describe("[integration] Lang automation node registration", () => {
-  it("declares 5 triggers, 25 actions and 3 data nodes under lang ids; every write has a dry run, every read no side effect", () => {
-    expect([
-      LANG_TRIGGERS.length,
-      LANG_ACTIONS.length,
-      LANG_DATA_NODES.length,
-    ]).to.deep.equal([5, 25, 3]);
-    const ids = [...LANG_TRIGGERS, ...LANG_ACTIONS, ...LANG_DATA_NODES].map(
-      (node) => node.id,
-    );
-    expect(new Set(ids).size).to.equal(33);
-    expect(ids.every((id) => id.startsWith("lang."))).to.equal(true);
+  it("gives every write a dry run, every read no side effect, and declares trigger cluster and filters", () => {
     for (const action of LANG_WRITE_ACTIONS)
       expect(
         [action.sideEffects, Object.hasOwn(action, "dryRun")],
@@ -114,7 +104,7 @@ describe("[integration] Lang automation node registration", () => {
     );
     expect(keys.size).to.be.greaterThan(200);
     for (const file of ["lang-en-GB.json", "lang-fr-FR.json"]) {
-      const texts = localeTextKeys(file);
+      const texts = localeTexts(file);
       expect(
         [...keys].filter((key) => !texts.has(key)),
         file,

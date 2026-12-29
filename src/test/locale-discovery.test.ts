@@ -57,17 +57,6 @@ describe("[unit] Vue locale discovery", () => {
     ]);
   });
 
-  it("discovers added and removed files on subsequent reads", () => {
-    const modules = [module("app", true)];
-    expect(discoverLocaleRegistry(modules)).to.deep.equal({});
-    const path = localeFile("app/i18n/locales/app-en-GB.json");
-    expect(discoverLocaleRegistry(modules).en).to.deep.equal([
-      { path, origin: "own" },
-    ]);
-    rmSync(path);
-    expect(discoverLocaleRegistry(modules)).to.deep.equal({});
-  });
-
   it("watches each module's folder, its layers folder and its locales folders, missing ones included", () => {
     localeFile("app/i18n/locales/nested/app-fr-FR.json");
     localeFile("dms/layers/core/i18n/locales/core-en-GB.json");

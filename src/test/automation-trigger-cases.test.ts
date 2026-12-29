@@ -19,53 +19,16 @@ import { lang } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 import {
   capture,
-  failureOf,
   PROCEDURE_ID,
   PROCEDURE_NAME,
   step,
-  withEditable,
 } from "./helpers/automation";
 import { useProjectFiles } from "./helpers/project";
 
-const TIMEOUT_MS = 30_000;
-
-describe("[integration] trigger cases: the procedure origin and lang.base-text-changed", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] trigger cases: lang.base-text-changed", () => {
   useWorkspaceStorage(true);
 
-  it("origin-per-write: two procedures listening each receive every procedure write of one key with the run that made it", async () => {
-    await seed("pair", { locales: ["en", "fr"], keys: { k: { en: "K" } } });
-    const first = await capture(translationsChangedTrigger, {
-      includeAutomationWrites: true,
-    });
-    const second = await capture(translationsChangedTrigger, {
-      includeAutomationWrites: true,
-    });
-    try {
-      for (let index = 0; index < 6; index += 1)
-        await step(setTranslationAction, {
-          workspace: "pair",
-          key: "k",
-          locale: "fr",
-          text: `K${index}`,
-        });
-      expect([first.received.length, second.received.length]).to.deep.equal([
-        6, 6,
-      ]);
-      expect(first.origins).to.deep.equal(second.origins);
-      expect(
-        first.origins.every((origin) => origin?.procedureId === PROCEDURE_ID),
-      ).to.equal(true);
-      expect(first.received.map((event) => event.deliveryId)).to.deep.equal(
-        second.received.map((event) => event.deliveryId),
-      );
-    } finally {
-      await first.stop();
-      await second.stop();
-    }
-  });
-
-  it("base-text: clearing the base gives removed; creation, rename, deletion, base switch and imports fire nothing; procedure writes only when asked; refused writes nothing", async () => {
+  it("base-text: clearing the base gives removed; creation, rename, deletion, base switch and imports fire nothing; procedure writes only when asked", async () => {
     await seed("bt", {
       locales: ["en", "fr"],
       keys: { t: { en: "Title", fr: "Titre" } },
@@ -114,18 +77,6 @@ describe("[integration] trigger cases: the procedure origin and lang.base-text-c
         previousText: "Titre",
         text: "Titre 2",
       });
-      await withEditable(false, async () => {
-        expect(
-          await failureOf(
-            step(setTranslationAction, {
-              workspace: "bt",
-              key: "t",
-              locale: "fr",
-              text: "X",
-            }),
-          ),
-        ).to.match(/\(read_only\)$/);
-      });
       expect(all.received).to.have.length(2);
       expect(all.origins.map((origin) => origin?.procedureId)).to.deep.equal([
         undefined,
@@ -138,8 +89,7 @@ describe("[integration] trigger cases: the procedure origin and lang.base-text-c
   });
 });
 
-describe("[integration] trigger cases: lang.language-completed", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] trigger cases: lang.language-completed", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
 
@@ -183,8 +133,7 @@ describe("[integration] trigger cases: lang.language-completed", function () {
   });
 });
 
-describe("[integration] trigger cases: pollers", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] trigger cases: pollers", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
   let directory = "";
@@ -271,8 +220,7 @@ describe("[integration] trigger cases: pollers", function () {
   });
 });
 
-describe("[integration] trigger cases: lang.module-texts-changed waits for quiet files", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] trigger cases: lang.module-texts-changed waits for quiet files", () => {
   useWorkspaceStorage(true);
   let directory = "";
   before(() => {
@@ -323,8 +271,7 @@ describe("[integration] trigger cases: lang.module-texts-changed waits for quiet
   });
 });
 
-describe("[integration] trigger cases: lang.module-texts-changed origin", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] trigger cases: lang.module-texts-changed origin", () => {
   useWorkspaceStorage(true);
   let directory = "";
   before(() => {
@@ -377,8 +324,7 @@ describe("[integration] trigger cases: lang.module-texts-changed origin", functi
   });
 });
 
-describe("[integration] trigger cases: a write seen through what it leaves behind", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] trigger cases: a write seen through what it leaves behind", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
 

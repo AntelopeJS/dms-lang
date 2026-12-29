@@ -62,8 +62,3 @@ export function localeFile(file: string): JsonValue {
 export function localeTexts(file: string): Map<string, string> {
   return new Map(leafTexts(localeFile(file), ""));
 }
-
-/** The keys of a frontend locale file that hold a text. */
-export function localeTextKeys(file: string): Set<string> {
-  return new Set(localeTexts(file).keys());
-}

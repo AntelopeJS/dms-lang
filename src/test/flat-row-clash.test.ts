@@ -1,26 +1,17 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "chai";
-import {
-  getTranslationConfig,
-  setTranslationConfig,
-  type TranslationConfig,
-} from "../utils/config";
 import { resolveFlat, resolveRow } from "../utils/resolve";
+import { useWorkspaceStorage } from "./helpers/api-suite";
 
 const WORKSPACE = "clash";
 
 describe("[integration] a key that is a namespace in one language file and a text in another", () => {
-  let directory: string;
-  let previous: TranslationConfig;
+  const storage = useWorkspaceStorage(true);
 
   before(() => {
-    previous = getTranslationConfig();
-    directory = mkdtempSync(join(tmpdir(), "dms-lang-clash-"));
-    setTranslationConfig({ workspacesDir: directory, editable: true });
-    const folder = join(directory, WORKSPACE);
-    mkdirSync(folder);
+    const folder = storage.folder(WORKSPACE);
+    mkdirSync(folder, { recursive: true });
     writeFileSync(
       join(folder, "en.json"),
       '{"a":{"x":"X"},"b":["p","q"],"c":"C"}',
@@ -33,11 +24,6 @@ describe("[integration] a key that is a namespace in one language file and a tex
         locales: [{ code: "en" }, { code: "fr" }],
       }),
     );
-  });
-
-  after(() => {
-    setTranslationConfig(previous);
-    rmSync(directory, { recursive: true, force: true });
   });
 
   it("holds a text or nothing in each value of the flat view", () => {

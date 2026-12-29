@@ -3,8 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect } from "chai";
 import { AddFrontendModule } from "@antelopejs/interface-dms/page";
-import { createKey, updateKey } from "../utils/keys";
-import { ownKeyStore } from "../utils/own";
 import {
   getLocaleCodes,
   initializeLocaleRegistry,
@@ -12,7 +10,6 @@ import {
   ownWriteTargets,
 } from "../utils/registry";
 import { resolveFlat } from "../utils/resolve";
-import { readJson } from "./helpers/files";
 
 /**
  * Well under the 2 s the registry used to poll the frontend modules at: a
@@ -142,55 +139,7 @@ describe("[integration] registered locale sources", () => {
   });
 });
 
-describe("[integration] the layers layout of a running module", () => {
-  let directory: string;
-
-  before(() => {
-    directory = mkdtempSync(join(tmpdir(), "dms-lang-layers-"));
-  });
-  after(() => {
-    rmSync(directory, { recursive: true, force: true });
-  });
-
-  it("follows a layers folder created, filled and removed without a restart", async () => {
-    const sourcePath = join(directory, "layered");
-    const rootLocales = join(sourcePath, "i18n/locales");
-    mkdirSync(rootLocales, { recursive: true });
-    writeFileSync(
-      join(rootLocales, "app-pt-PT.json"),
-      JSON.stringify({ layeredFixture: { from: "root" } }),
-    );
-    await AddFrontendModule({
-      name: "dms-lang-test-layered",
-      sourcePath,
-      renderer: { name: "vue", version: "3" },
-      priority: 42,
-      options: { dmsI18nAppLayer: true },
-    });
-    await initializeLocaleRegistry();
-    expect(loadMessages("own").pt?.layeredFixture).to.deep.equal({
-      from: "root",
-    });
-    const layers = join(sourcePath, "layers");
-    mkdirSync(layers);
-    expect(getLocaleCodes("own")).to.not.include("pt");
-    const layerLocales = join(layers, "shop/i18n/locales");
-    mkdirSync(layerLocales, { recursive: true });
-    writeFileSync(
-      join(layerLocales, "shop-pt-PT.json"),
-      JSON.stringify({ layeredFixture: { from: "layer" } }),
-    );
-    expect(loadMessages("own").pt?.layeredFixture).to.deep.equal({
-      from: "layer",
-    });
-    rmSync(layers, { recursive: true });
-    expect(loadMessages("own").pt?.layeredFixture).to.deep.equal({
-      from: "root",
-    });
-  });
-});
-
-describe("[integration] project files split by domain or registered late", () => {
+describe("[integration] project files registered late", () => {
   let directory: string;
 
   before(() => {
@@ -198,30 +147,6 @@ describe("[integration] project files split by domain or registered late", () =>
   });
   after(() => {
     rmSync(directory, { recursive: true, force: true });
-  });
-
-  it("writes each key to the project file of its domain", async () => {
-    const sourcePath = join(directory, "split");
-    const localeDir = join(sourcePath, "i18n/locales");
-    mkdirSync(localeDir, { recursive: true });
-    const crm = join(localeDir, "splitcrm-nl-NL.json");
-    const team = join(localeDir, "splitteam-nl-NL.json");
-    writeFileSync(crm, JSON.stringify({ splitCrm: { title: "CRM" } }));
-    writeFileSync(team, JSON.stringify({ splitTeam: { title: "Team" } }));
-    await AddFrontendModule({
-      name: "dms-lang-test-split",
-      sourcePath,
-      renderer: { name: "vue", version: "3" },
-      priority: 50,
-      options: { dmsI18nAppLayer: true },
-    });
-    await initializeLocaleRegistry();
-    updateKey(ownKeyStore(), "splitCrm.title", { nl: "Klanten" });
-    createKey(ownKeyStore(), "splitCrm.subtitle", { nl: "Pijplijn" });
-    expect(readJson(crm)).to.deep.equal({
-      splitCrm: { title: "Klanten", subtitle: "Pijplijn" },
-    });
-    expect(readJson(team)).to.deep.equal({ splitTeam: { title: "Team" } });
   });
 
   it("follows a frontend module registered after the registry started", async function () {

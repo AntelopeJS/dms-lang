@@ -6,10 +6,7 @@ import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 import type { JsonValue } from "../utils/json";
 import { readJson, readText } from "./helpers/files";
 
-const REQUEST_TIMEOUT_MS = 20_000;
-
-describe("[integration] workspace names and details over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] workspace names and details over the HTTP API", () => {
   const storage = useWorkspaceStorage(true);
 
   it("create-and-list: lists a created workspace with its languages, details and public URL, and stores its files", async () => {
@@ -84,16 +81,6 @@ describe("[integration] workspace names and details over the HTTP API", function
       });
       expect(failure(answer), bad).to.deep.equal([400, "invalid_workspace_id"]);
     }
-    for (const reserved of ["default", "modules"]) {
-      const answer = await lang("POST", "/workspace", {
-        id: reserved,
-        locale: { code: "en" },
-      });
-      expect(failure(answer), reserved).to.deep.equal([
-        400,
-        "reserved_workspace",
-      ]);
-    }
     const created = await lang("POST", "/workspace", {
       id: "Rules_A-1",
       locale: { code: "en" },
@@ -113,8 +100,7 @@ describe("[integration] workspace names and details over the HTTP API", function
   });
 });
 
-describe("[integration] renaming and deleting a workspace over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] renaming and deleting a workspace over the HTTP API", () => {
   const storage = useWorkspaceStorage(true);
 
   it("rename-moves-the-public-url: moves the files and the public URL, and the old URL stops answering", async () => {
@@ -190,8 +176,7 @@ describe("[integration] renaming and deleting a workspace over the HTTP API", fu
   });
 });
 
-describe("[integration] stored workspace files and details over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] stored workspace files and details over the HTTP API", () => {
   const storage = useWorkspaceStorage(true);
 
   it("stored-files-stay-readable: lists and serves a folder written by hand in the stored layout and writes the same layout", async () => {

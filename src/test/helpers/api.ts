@@ -1,3 +1,7 @@
+import type {
+  JsonObject as AutomationJsonObject,
+  JsonValue as AutomationJsonValue,
+} from "@antelopejs/interface-dms-automation";
 import { isString } from "../../utils/guards";
 import {
   isJsonObject,
@@ -5,6 +9,7 @@ import {
   type JsonObject,
   type JsonValue,
 } from "../../utils/json";
+import { ownValue } from "../../utils/own-value";
 import { SETUP_TOKEN } from "../setup-token";
 
 /** The backend the harness serves the API on. */
@@ -61,21 +66,29 @@ export async function send(
   };
 }
 
+type ReadableJson = JsonValue | AutomationJsonValue | undefined;
+
+function isRecord(
+  value: ReadableJson,
+): value is JsonObject | AutomationJsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /** The field of a JSON answer at `path`, or undefined when a step is not an object holding it. */
 export function field(
-  value: JsonValue | undefined,
+  value: ReadableJson,
   ...path: string[]
 ): JsonValue | undefined {
-  let current = value;
+  let current: ReadableJson = value;
   for (const step of path) {
-    if (!isJsonObject(current)) return undefined;
-    current = Object.hasOwn(current, step) ? current[step] : undefined;
+    if (!isRecord(current)) return undefined;
+    current = ownValue(current, step);
   }
-  return current;
+  return isJsonValue(current) ? current : undefined;
 }
 
 /** The text at `path`, or an empty text when the field is not one. */
-export function text(value: JsonValue | undefined, ...path: string[]): string {
+export function text(value: ReadableJson, ...path: string[]): string {
   const found = field(value, ...path);
   return isString(found) ? found : "";
 }
@@ -87,10 +100,7 @@ export function objectOf(value: JsonValue | undefined): JsonObject {
 }
 
 /** The objects of the array at `path`, none when the field is not an array. */
-export function objects(
-  value: JsonValue | undefined,
-  ...path: string[]
-): JsonObject[] {
+export function objects(value: ReadableJson, ...path: string[]): JsonObject[] {
   const found = field(value, ...path);
   return Array.isArray(found) ? found.filter(isJsonObject) : [];
 }

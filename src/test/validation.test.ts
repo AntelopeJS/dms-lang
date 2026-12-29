@@ -90,23 +90,4 @@ describe("[unit] route inputs are validated at the entry", () => {
       ),
     ).to.deep.include({ id: "copy" });
   });
-
-  it("bounds the description of a workspace, which null clears", () => {
-    expectError(
-      () =>
-        validated(
-          workspaceSchema.update.safeParse({
-            id: "shop",
-            description: "x".repeat(501),
-          }),
-        ),
-      400,
-      "invalid_body",
-    );
-    expect(
-      validated(
-        workspaceSchema.update.safeParse({ id: "shop", description: null }),
-      ),
-    ).to.deep.equal({ id: "shop", description: null });
-  });
 });

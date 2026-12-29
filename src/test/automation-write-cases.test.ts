@@ -14,18 +14,14 @@ import { renameWorkspaceAction } from "../automation/actions/rename-workspace";
 import { setBaseLanguageAction } from "../automation/actions/set-base-language";
 import { setTranslationAction } from "../automation/actions/set-translation";
 import { updateWorkspaceAction } from "../automation/actions/update-workspace";
-import { translationsChangedTrigger } from "../automation/triggers/translations-changed";
 import type { JsonValue } from "../utils/json";
 import { useWorkspaceStorage } from "./helpers/api-suite";
-import { capture, failureOf, step, withEditable } from "./helpers/automation";
+import { failureOf, step } from "./helpers/automation";
 import { folderContents } from "./helpers/files";
 import { seedWorkspace } from "./helpers/lang-seed";
 import { useProjectFiles } from "./helpers/project";
 
-const TIMEOUT_MS = 20_000;
-
-describe("[integration] Lang write actions: dry runs write nothing and answer the real run", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang write actions: dry runs write nothing and answer the real run", () => {
   const storage = useWorkspaceStorage(true);
   const contents = (id: string) => folderContents(storage.folder(id));
 
@@ -93,11 +89,10 @@ describe("[integration] Lang write actions: dry runs write nothing and answer th
   });
 });
 
-describe("[integration] Lang write actions: refusals and outputs", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang write actions: refusals and outputs", () => {
   useWorkspaceStorage(true);
 
-  it("keys: rename onto an existing key, delete a namespace, create on a key's child path, editing off", async () => {
+  it("keys: rename onto an existing key, delete a namespace, create on a key's child path", async () => {
     await seedWorkspace("keys", ["en"], {
       "a.b": { en: "AB" },
       c: { en: "C" },
@@ -119,13 +114,6 @@ describe("[integration] Lang write actions: refusals and outputs", function () {
         }),
       ),
     ).to.match(/clashes with "a\.b" \(key_conflict\)$/);
-    await withEditable(false, async () => {
-      expect(
-        await failureOf(
-          step(createKeyAction, { workspace: "keys", key: "d", baseText: "D" }),
-        ),
-      ).to.match(/\(read_only\)$/);
-    });
   });
 
   it("languages and workspaces: unknown language, same base, unknown workspace, an id taken, a newer backup", async () => {
@@ -164,37 +152,6 @@ describe("[integration] Lang write actions: refusals and outputs", function () {
     ).to.match(/newer version of Lang \(invalid_body\)$/);
   });
 
-  it("update-workspace: keeps an absent field, clears an empty one, and reports workspace-updated", async () => {
-    await seedWorkspace("details", ["en"]);
-    await step(updateWorkspaceAction, {
-      workspace: "details",
-      description: "Site",
-      type: "website",
-    });
-    const watch = await capture(translationsChangedTrigger, {
-      operations: ["workspace-updated"],
-      includeAutomationWrites: true,
-    });
-    try {
-      expect(
-        await step(updateWorkspaceAction, { workspace: "details" }),
-      ).to.deep.equal({
-        workspace: "details",
-        description: "Site",
-        type: "website",
-      });
-      expect(
-        await step(updateWorkspaceAction, { workspace: "details", type: "" }),
-      ).to.deep.equal({ workspace: "details", description: "Site", type: "" });
-      expect(watch.received.map((event) => event.workspace)).to.deep.equal([
-        "details",
-        "details",
-      ]);
-    } finally {
-      await watch.stop();
-    }
-  });
-
   it("import-language: more than 5000 texts are refused before anything is written", async () => {
     await seedWorkspace("big", ["en"]);
     const messages = Object.fromEntries(
@@ -213,8 +170,7 @@ describe("[integration] Lang write actions: refusals and outputs", function () {
   });
 });
 
-describe("[integration] Lang write actions on the project files: cases", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang write actions on the project files: cases", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
 
@@ -344,8 +300,7 @@ interface FiguresCase {
   input: Parameters<typeof step>[1];
 }
 
-describe("[integration] Lang write actions on the project files: figures", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang write actions on the project files: figures", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
 

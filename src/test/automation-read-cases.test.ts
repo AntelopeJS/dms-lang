@@ -8,16 +8,10 @@ import { namespaceCoverageAction } from "../automation/actions/namespace-coverag
 import { publicUrlAction } from "../automation/actions/public-url";
 import { translateAction } from "../automation/actions/translate";
 import { workspaceSummaryAction } from "../automation/actions/workspace-summary";
+import { objects, text } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
-import {
-  failureOf,
-  objectsField,
-  step,
-  textField,
-  withEditable,
-} from "./helpers/automation";
+import { failureOf, step, withEditable } from "./helpers/automation";
 
-const TIMEOUT_MS = 20_000;
 const CHAIN_LENGTH = 10;
 const MAX_LINKS = 1000;
 
@@ -25,8 +19,7 @@ function linksTo(key: string, count: number): string {
   return Array.from({ length: count }, () => `@:${key}`).join(" ");
 }
 
-describe("[integration] Lang read actions: cases", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang read actions: cases", () => {
   useWorkspaceStorage(true);
 
   before(async () => {
@@ -92,7 +85,7 @@ describe("[integration] Lang read actions: cases", function () {
     const ask = (key: string) =>
       step(translateAction, { workspace: "links", key, locale: "en" });
 
-    expect(textField(await ask("many.most"), "text")).to.equal(
+    expect(text(await ask("many.most"), "text")).to.equal(
       Array.from({ length: MAX_LINKS }, () => "Acme").join(" "),
     );
     for (const key of ["many.over", "many.top"])
@@ -112,17 +105,17 @@ describe("[integration] Lang read actions: cases", function () {
     });
     expect(heatmap).to.deep.include({ total: 3, truncated: true });
     expect(
-      objectsField(heatmap, "namespaces").map((row) => row.namespace),
+      objects(heatmap, "namespaces").map((row) => row.namespace),
     ).to.deep.equal(["chain"]);
     const url = await step(publicUrlAction, { workspace: "cases" });
     expect(url).to.deep.include({ served: true, servedLocale: "" });
-    expect(textField(url, "url")).to.equal(textField(url, "template"));
-    expect(textField(url, "template")).to.match(/\/cases\/\{locale\}\.json$/);
+    expect(text(url, "url")).to.equal(text(url, "template"));
+    expect(text(url, "template")).to.match(/\/cases\/\{locale\}\.json$/);
   });
 
   it("editable: the summary and the list say a workspace is editable only where editing is on", async () => {
     const editableKinds = async () =>
-      objectsField(await step(listWorkspacesAction, {}), "workspaces")
+      objects(await step(listWorkspacesAction, {}), "workspaces")
         .filter(
           (entry) =>
             entry.id === "default" ||
@@ -151,8 +144,7 @@ describe("[integration] Lang read actions: cases", function () {
   });
 });
 
-describe("[integration] Lang read actions: translate cases", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang read actions: translate cases", () => {
   const storage = useWorkspaceStorage(true);
 
   it("linked-name: a linked message whose key is a missing parameter shows nothing and lists the parameter", async () => {

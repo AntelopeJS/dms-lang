@@ -6,7 +6,6 @@ import { listenTo } from "./helpers/realtime";
 import type { RealtimeMessage } from "@antelopejs/interface-dms/realtime";
 import { isString } from "../utils/guards";
 
-const REQUEST_TIMEOUT_MS = 20_000;
 const TOPIC = "dms-lang.translations";
 
 /** The key paths a message of the topic names. */
@@ -15,8 +14,7 @@ function keysOf(message: RealtimeMessage): string[] {
   return Array.isArray(keys) ? keys.filter(isString) : [];
 }
 
-describe("[integration] who may call the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] who may call the HTTP API", () => {
   const storage = useWorkspaceStorage(true);
 
   it("anonymous-callers-are-refused: answers 401 to a visitor, changes nothing, and leaves the public files open", async () => {
@@ -74,8 +72,7 @@ describe("[integration] who may call the HTTP API", function () {
   });
 });
 
-describe("[integration] a module that does not set editable", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] a module that does not set editable", () => {
   useOwner();
 
   it("read-only-by-default: starts read-only: lists editable false and refuses a write with 403", async () => {
@@ -92,8 +89,7 @@ describe("[integration] a module that does not set editable", function () {
   });
 });
 
-describe("[integration] what the module publishes on its realtime topic", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] what the module publishes on its realtime topic", () => {
   useWorkspaceStorage(true);
 
   it("a-subscriber-hears-the-topic-by-its-name: lets a module that subscribes to dms-lang.translations hear the key a write changed", async () => {

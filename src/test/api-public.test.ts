@@ -4,7 +4,6 @@ import { expect } from "chai";
 import { type Answer, failure, lang, send } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 
-const REQUEST_TIMEOUT_MS = 20_000;
 const FOREIGN_ORIGIN = "https://shop.example.org";
 
 /** A storefront with two keys: French lacks one. */
@@ -18,8 +17,7 @@ function checkoutWorkspace(id: string): Promise<Answer> {
   });
 }
 
-describe("[integration] the public translation files over HTTP", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] the public translation files over HTTP", () => {
   const storage = useWorkspaceStorage(true);
 
   it("serves-the-nested-tree: serves a language as its nested tree without the keys it has no text for, and an edit shows on the next read", async () => {
@@ -63,6 +61,13 @@ describe("[integration] the public translation files over HTTP", function () {
     expect(preflight.headers.get("access-control-allow-methods")).to.equal(
       "GET,HEAD,OPTIONS",
     );
+    const missing = await send("/i18n/storefront-cors/de.json", {
+      headers: { origin: FOREIGN_ORIGIN },
+    });
+    expect([
+      missing.status,
+      missing.headers.get("access-control-allow-origin"),
+    ]).to.deep.equal([404, "*"]);
   });
 
   it("an-unchanged-file-is-not-sent-again: answers 304 without a body to a client that holds the current file, and 200 with the new text after an edit", async () => {
