@@ -78,6 +78,7 @@ const SENTENCES = new Map<string, (details: Details) => string>(
     base_locale: (d) => `${named(d, "locale")} is the base language`,
     invalid_backup: () => "this is not a translation workspace backup",
     newer_backup: () => "the backup was made by a newer version of Lang",
+    backup_too_large: () => "the backup is too large to import",
     backup_message: (d) =>
       `the text of ${named(d, "path")} in ${named(d, "locale")} is not a valid message (${named(d, "problems")})`,
     backup_value: (d) =>

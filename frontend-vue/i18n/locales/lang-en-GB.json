@@ -64,6 +64,7 @@
 			"backup_message": "The text of {path} in {locale} is not a valid message: fix it in the backup file, then import it again.",
 			"backup_value": "The value of {path} in {locale} is not a text: fix it in the backup file, then import it again.",
 			"newer_backup": "This backup was saved by a newer version of the Translations module: update the module to import it.",
+			"backup_too_large": "This backup is too large: an import reads up to {limit} MiB.",
 			"message_syntax": {
 				"expected_token": "A character is missing where the message expects one.",
 				"invalid_token_in_placeholder": "A variable name is not valid: use unaccented letters, digits, _ and -, starting with a letter or _.",

@@ -64,6 +64,7 @@
 			"backup_message": "Le texte de {path} en {locale} n'est pas un message valide : corrigez-le dans le fichier de sauvegarde, puis importez-le à nouveau.",
 			"backup_value": "La valeur de {path} en {locale} n'est pas un texte : corrigez-la dans le fichier de sauvegarde, puis importez-le à nouveau.",
 			"newer_backup": "Cette sauvegarde a été enregistrée par une version plus récente du module Traductions : mettez le module à jour pour l'importer.",
+			"backup_too_large": "Cette sauvegarde est trop volumineuse : un import lit jusqu'à {limit} Mio.",
 			"message_syntax": {
 				"expected_token": "Il manque un caractère là où le message en attend un.",
 				"invalid_token_in_placeholder": "Un nom de variable n'est pas valide : lettres sans accent, chiffres, _ et -, en commençant par une lettre ou _.",

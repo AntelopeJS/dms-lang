@@ -6,6 +6,7 @@ const BAD_REQUEST = 400;
 const FORBIDDEN = 403;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
+const TOO_LARGE = 413;
 const SERVER_ERROR = 500;
 
 /** The HTTP status of each error code: the code alone decides it. */
@@ -32,6 +33,7 @@ const ERROR_STATUS = {
   workspace_exists: CONFLICT,
   locale_exists: CONFLICT,
   base_locale: CONFLICT,
+  backup_too_large: TOO_LARGE,
   server_error: SERVER_ERROR,
 } as const satisfies Record<string, number>;
 
