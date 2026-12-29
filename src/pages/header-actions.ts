@@ -4,25 +4,11 @@ import type {
 } from "@antelopejs/interface-dms/base/types/custom-button";
 import type { Action } from "@antelopejs/interface-dms/component";
 import { PAGE_ACTION_QUERY, PAGE_ACTIONS } from "./page-actions";
-import { findWorkspace } from "../utils/catalog";
+import { workspaceSummary } from "../utils/catalog";
 import { getTranslationConfig } from "../utils/config";
 import { LANG_API, PAGES_URL } from "../utils/constants";
 import { findLocale } from "../utils/locale-codes";
-import type { WorkspaceKind, WorkspaceSummary } from "../utils/workspaces";
-
-/** The workspace kinds that refuse new keys: the modules ship theirs. */
-const KEYS_LOCKED: Record<WorkspaceKind, boolean> = {
-  default: false,
-  added: false,
-  modules: true,
-};
-
-/** The workspace kinds that refuse new languages: only an added one takes them. */
-const LANGUAGES_LOCKED: Record<WorkspaceKind, boolean> = {
-  default: true,
-  added: false,
-  modules: true,
-};
+import type { WorkspaceSummary } from "../utils/workspaces";
 
 const HIDDEN = { hidden: true } as const;
 
@@ -36,22 +22,13 @@ function serverReadOnly(): boolean {
   return !getTranslationConfig().editable;
 }
 
-function knownWorkspace(id: string | undefined): WorkspaceSummary | undefined {
-  try {
-    return findWorkspace(id);
-  } catch {
-    return undefined;
-  }
-}
-
 /** Hides a button while the workspace of the page URL refuses its write. */
 function workspaceAvailability(
-  locked: Record<WorkspaceKind, boolean>,
+  allows: (workspace: WorkspaceSummary) => boolean,
 ): CustomButtonAvailability {
   return ({ query }) => {
-    const workspace = knownWorkspace(query?.workspace);
-    const refused = !workspace || serverReadOnly() || locked[workspace.kind];
-    return refused ? HIDDEN : undefined;
+    const workspace = workspaceSummary(query?.workspace);
+    return workspace && allows(workspace) ? undefined : HIDDEN;
   };
 }
 
@@ -77,7 +54,9 @@ export function addLanguageButton(manageLanguages: Action): CustomButton {
       ),
     },
     permission: manageLanguages,
-    availability: workspaceAvailability(LANGUAGES_LOCKED),
+    availability: workspaceAvailability(
+      (workspace) => workspace.editable && workspace.kind === "added",
+    ),
   };
 }
 
@@ -96,7 +75,7 @@ export function addKeyButton(manageKeys: Action): CustomButton {
       ),
     },
     permission: manageKeys,
-    availability: workspaceAvailability(KEYS_LOCKED),
+    availability: workspaceAvailability((workspace) => workspace.editable),
   };
 }
 
@@ -127,23 +106,28 @@ export const OPEN_OVERVIEW_BUTTON: CustomButton = {
   target: { type: "page", url: pageUrl("overview", WORKSPACE_QUERY) },
 };
 
-/** The translation language of the page URL (`?locale=`), unless it is the base or the workspace lacks it. */
-function translationLocale(
+/** The URL language (`?locale=`) in the workspace of the URL, and whether it is the base. */
+function queryLocale(
   query: Record<string, string> | undefined,
-): string | undefined {
-  const workspace = knownWorkspace(query?.workspace);
+): { code: string; isBase: boolean } | undefined {
+  const workspace = workspaceSummary(query?.workspace);
   if (!workspace || !query?.locale) return undefined;
-  const codes = workspace.locales.map((locale) => locale.code);
-  const found = findLocale(codes, query.locale);
-  if (found === undefined) return undefined;
-  return findLocale([workspace.defaultLocale], found) ? undefined : found;
+  const code = findLocale(
+    workspace.locales.map((locale) => locale.code),
+    query.locale,
+  );
+  if (code === undefined) return undefined;
+  return {
+    code,
+    isBase: findLocale([workspace.defaultLocale], code) !== undefined,
+  };
 }
 
-function hasLocale(query: Record<string, string> | undefined): boolean {
-  const workspace = knownWorkspace(query?.workspace);
-  if (!workspace || !query?.locale) return false;
-  const codes = workspace.locales.map((locale) => locale.code);
-  return findLocale(codes, query.locale) !== undefined;
+function isTranslationLocale(
+  query: Record<string, string> | undefined,
+): boolean {
+  const locale = queryLocale(query);
+  return locale !== undefined && !locale.isBase;
 }
 
 const MATRIX_BUTTON = {
@@ -162,7 +146,8 @@ export const OPEN_MISSING_IN_MATRIX_BUTTON: CustomButton = {
       `${WORKSPACE_QUERY}&filter=missing&missingIn={{query.locale}}&namespace={{query.namespace}}`,
     ),
   },
-  availability: ({ query }) => (translationLocale(query) ? undefined : HIDDEN),
+  availability: ({ query }) =>
+    isTranslationLocale(query) ? undefined : HIDDEN,
 };
 
 /** The matrix unfiltered, in the namespace of the URL, while the page shows no translation language (the base). */
@@ -176,7 +161,8 @@ export const OPEN_MATRIX_BUTTON: CustomButton = {
       `${WORKSPACE_QUERY}&namespace={{query.namespace}}`,
     ),
   },
-  availability: ({ query }) => (translationLocale(query) ? HIDDEN : undefined),
+  availability: ({ query }) =>
+    isTranslationLocale(query) ? HIDDEN : undefined,
 };
 
 /** The language file of the URL's language, as the workspace serves it. */
@@ -189,5 +175,5 @@ export const DOWNLOAD_LANGUAGE_BUTTON: CustomButton = {
     url: `${LANG_API}/export?${WORKSPACE_QUERY}&locale={{query.locale}}`,
     filename: "{{query.locale}}.json",
   },
-  availability: ({ query }) => (hasLocale(query) ? undefined : HIDDEN),
+  availability: ({ query }) => (queryLocale(query) ? undefined : HIDDEN),
 };

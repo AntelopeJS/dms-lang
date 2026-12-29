@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { renderMessage } from "../../utils/render-message";
-import { BOOLEAN, MAX_TEXT_LENGTH, STRING, STRINGS } from "../fields";
+import { BOOLEAN, MAX_TEXT_LENGTH, STRING, STRINGS, textPort } from "../fields";
 import { messageParamsField, PARAMS_PORT } from "../actions/translate";
 import { dataNode, nodeTexts, objectSchema } from "../support";
 
@@ -17,11 +17,7 @@ export const formatMessageData = dataNode({
   icon: "i-ph-brackets-curly",
   inputSchema: objectSchema(
     {
-      message: {
-        type: "string",
-        maxLength: MAX_TEXT_LENGTH,
-        description: texts.hint("message"),
-      },
+      message: textPort(MAX_TEXT_LENGTH, texts.hint("message")),
       params: PARAMS_PORT,
     },
     ["message"],

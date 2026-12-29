@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { messageCheck } from "../../utils/message-check";
-import { BOOLEAN, MAX_TEXT_LENGTH, STRINGS } from "../fields";
+import { BOOLEAN, MAX_TEXT_LENGTH, STRINGS, textPort } from "../fields";
 import { dataNode, nodeTexts, objectSchema } from "../support";
 
 const ID = "lang.check-message";
 const texts = nodeTexts("data", ID);
 
 const input = z.object({
-  baseText: z.string().max(MAX_TEXT_LENGTH).optional().default(""),
+  baseText: z.string().max(MAX_TEXT_LENGTH).default(""),
   text: z.string().max(MAX_TEXT_LENGTH),
 });
 
@@ -16,16 +16,8 @@ export const checkMessageData = dataNode({
   icon: "i-ph-shield-check",
   inputSchema: objectSchema(
     {
-      baseText: {
-        type: "string",
-        maxLength: MAX_TEXT_LENGTH,
-        description: texts.hint("baseText"),
-      },
-      text: {
-        type: "string",
-        maxLength: MAX_TEXT_LENGTH,
-        description: texts.hint("text"),
-      },
+      baseText: textPort(MAX_TEXT_LENGTH, texts.hint("baseText")),
+      text: textPort(MAX_TEXT_LENGTH, texts.hint("text")),
     },
     ["text"],
   ),

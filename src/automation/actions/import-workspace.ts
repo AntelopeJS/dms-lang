@@ -10,6 +10,7 @@ import {
   OBJECT,
   STRING,
   STRINGS,
+  textPort,
 } from "../fields";
 import { nodeTexts, objectSchema, writeAction } from "../support";
 
@@ -28,11 +29,7 @@ export const importWorkspaceAction = writeAction({
   inputSchema: objectSchema(
     {
       backup: { ...OBJECT, description: texts.hint("backup") },
-      id: {
-        type: "string",
-        maxLength: MAX_WORKSPACE_LENGTH,
-        description: texts.hint("id"),
-      },
+      id: textPort(MAX_WORKSPACE_LENGTH, texts.hint("id")),
     },
     ["backup"],
   ),

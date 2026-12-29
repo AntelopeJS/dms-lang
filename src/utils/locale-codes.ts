@@ -1,4 +1,4 @@
-import { check } from "./errors";
+import { check, fail } from "./errors";
 import { isString } from "./guards";
 import { isJsonObject, type JsonValue } from "./json";
 
@@ -71,6 +71,13 @@ export function languageOf(code: string): string {
 export function findLocale(codes: string[], code: string): string | undefined {
   const key = localeKey(code);
   return codes.find((candidate) => localeKey(candidate) === key);
+}
+
+/** The code among `codes` naming the same language as `code`; 404 `unknown_locale` when absent. */
+export function requireLocale(codes: string[], code: string): string {
+  const found = findLocale(codes, code);
+  if (found === undefined) fail("unknown_locale", { locale: code });
+  return found;
 }
 
 /** A language of a workspace, as its manifest lists it. */

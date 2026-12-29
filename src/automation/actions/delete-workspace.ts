@@ -8,6 +8,7 @@ import {
   NUMBER,
   STRING,
   STRINGS,
+  textPort,
   WORKSPACE_PORT,
   workspaceField,
 } from "../fields";
@@ -27,11 +28,7 @@ export const deleteWorkspaceAction = writeAction({
   inputSchema: objectSchema(
     {
       workspace: WORKSPACE_PORT,
-      confirm: {
-        type: "string",
-        maxLength: MAX_WORKSPACE_LENGTH,
-        description: texts.hint("confirm"),
-      },
+      confirm: textPort(MAX_WORKSPACE_LENGTH, texts.hint("confirm")),
     },
     ["workspace", "confirm"],
   ),

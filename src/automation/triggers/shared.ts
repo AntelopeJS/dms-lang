@@ -1,6 +1,5 @@
 import type { JsonSchema } from "@antelopejs/interface-dms-automation";
 import type { ChangeOrigin, LangChange } from "../events";
-import { normalizeWorkspaceId } from "../../utils/workspaces";
 
 export const MAX_PAYLOAD_KEYS = 500;
 
@@ -29,11 +28,6 @@ export type OriginFields = ChangeOrigin & { at: string };
 /** The origin fields of a payload: who wrote, and when. */
 export function originFields(change: LangChange): OriginFields {
   return { ...change.origin, at: change.at };
-}
-
-/** The translation workspace a trigger watches, normalized; empty watches every one. */
-export function watchedWorkspace(workspace: string | undefined): string {
-  return normalizeWorkspaceId(workspace);
 }
 
 /**

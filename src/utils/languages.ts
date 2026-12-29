@@ -25,20 +25,15 @@ interface Subline {
   tone: "dimmed" | "warning";
 }
 
-interface LanguageRow {
+interface LanguageRow extends LanguageCounts {
   _id: string;
-  code: string;
   workspace: string;
   name: string;
   detail: Subline;
-  isBase: boolean;
   /** The texts can be edited (not the modules, nor a read-only module config). */
   canEdit: boolean;
   /** Languages can be added, removed and made base (added workspaces). */
   canManage: boolean;
-  translated: number;
-  total: number;
-  missing: number;
   /** Percent of the keys with a text in the language. */
   coverage: number;
 }
@@ -179,15 +174,11 @@ export function listLanguages(workspace: string): LanguageRows {
     const counts = countsOf(flat, code);
     return {
       _id: code,
-      code,
       workspace,
       name: nativeName(code, flat.locales),
       detail: counts.isBase ? baseDetail(counts) : targetDetail(counts),
-      isBase: counts.isBase,
       ...rights,
-      translated: counts.translated,
-      total: counts.total,
-      missing: counts.missing,
+      ...counts,
       coverage: coveragePercent(counts.translated, counts.total),
     };
   });

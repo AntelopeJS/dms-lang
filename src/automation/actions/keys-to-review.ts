@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { resolveWorkspaceId } from "../../utils/catalog";
+import { requireLocale } from "../../utils/locale-codes";
 import { resolveFlat } from "../../utils/resolve";
 import {
   BOOLEAN,
@@ -15,7 +16,7 @@ import {
   WORKSPACE_PORT,
 } from "../fields";
 import { nodeTexts, objectSchema, readAction } from "../support";
-import { PAGE_PORTS, pageFields, workspaceLocale } from "./missing-keys";
+import { PAGE_PORTS, pageFields } from "./missing-keys";
 
 const ID = "lang.keys-to-review";
 const texts = nodeTexts("actions", ID);
@@ -24,7 +25,7 @@ const REASONS = ["any", "outdated", "issue"] as const;
 const input = z.object({
   workspace: readWorkspaceField,
   locale: localeField,
-  reason: z.enum(REASONS).optional().default("any"),
+  reason: z.enum(REASONS).default("any"),
   keyPrefix: keyPrefixField,
   ...pageFields,
 });
@@ -66,7 +67,7 @@ export const keysToReviewAction = readAction({
   input,
   run(request) {
     const flat = resolveFlat(resolveWorkspaceId(request.workspace));
-    const locale = workspaceLocale(flat, request.locale);
+    const locale = requireLocale(flat.locales, request.locale);
     const base = flat.defaultLocale;
     const matching = flat.rows
       .filter((row) => matchesPrefix(row.key, request.keyPrefix))

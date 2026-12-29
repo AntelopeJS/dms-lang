@@ -1,13 +1,12 @@
 import { ownValue } from "./own-value";
 import { createHash } from "node:crypto";
-import type { KeyChange, KeyStore } from "./keys";
+import { currentText, type KeyChange, type KeyStore } from "./keys";
 import { getValueAtPath, isMissing, type LocaleMessages } from "./tree";
 import {
   type TranslationSources,
   updateManifest,
   type WorkspaceManifest,
 } from "./workspaces";
-import { isString } from "./guards";
 
 const HASH_LENGTH = 12;
 
@@ -16,23 +15,14 @@ function fingerprint(text: string): string {
   return createHash("sha1").update(text).digest("hex").slice(0, HASH_LENGTH);
 }
 
-function baseText(
-  messages: LocaleMessages,
-  base: string,
-  path: string,
-): string | undefined {
-  const value = getValueAtPath(ownValue(messages, base), path);
-  return isString(value) && !isMissing(value) ? value : undefined;
-}
-
 /** Records the texts of a change, and answers whether that changed `sources`. */
 function recordTexts(
   sources: TranslationSources,
   base: string,
   change: KeyChange,
 ): boolean {
-  const source = baseText(change.messages, base, change.path);
-  const current = source === undefined ? undefined : fingerprint(source);
+  const source = currentText(ownValue(change.messages, base), change.path);
+  const current = source === null ? undefined : fingerprint(source);
   let isChanged = false;
   for (const [locale, text] of Object.entries(change.texts ?? {})) {
     if (locale === base) continue;
@@ -86,8 +76,8 @@ export function outdatedLocales(
   base: string,
   path: string,
 ): string[] {
-  const source = baseText(messages, base, path);
-  if (!sources || source === undefined) return [];
+  const source = currentText(ownValue(messages, base), path);
+  if (!sources || source === null) return [];
   const current = fingerprint(source);
   return Object.entries(sources)
     .filter(([locale, records]) => {

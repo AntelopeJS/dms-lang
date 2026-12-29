@@ -78,7 +78,7 @@ export function validateNewKeyPath(path: string): string[] {
   return segments;
 }
 
-const parseJson: (text: string) => JsonValue = JSON.parse;
+export const parseJson: (text: string) => JsonValue = JSON.parse;
 
 function parseOrUndefined(text: string): JsonValue | undefined {
   try {
@@ -258,9 +258,7 @@ export function setAtPath(
   if (last === undefined) return;
 
   let current = obj;
-  for (let i = 0; i < segments.length - 1; i++) {
-    const seg = segments[i];
-    if (seg === undefined) return;
+  for (const seg of segments.slice(0, -1)) {
     const existing = Object.hasOwn(current, seg) ? current[seg] : undefined;
     const child = isJsonObject(existing) ? existing : {};
     if (child !== existing) defineEntry(current, seg, child);
@@ -329,9 +327,7 @@ export function deleteAtPath(obj: JsonObject, segments: string[]): void {
 
   const stack: Array<{ parent: JsonObject; key: string }> = [];
   let current = obj;
-  for (let i = 0; i < segments.length - 1; i++) {
-    const seg = segments[i];
-    if (seg === undefined) return;
+  for (const seg of segments.slice(0, -1)) {
     const child = Object.hasOwn(current, seg) ? current[seg] : undefined;
     if (!isJsonObject(child)) return;
     stack.push({ parent: current, key: seg });
@@ -339,9 +335,7 @@ export function deleteAtPath(obj: JsonObject, segments: string[]): void {
   }
   Reflect.deleteProperty(current, last);
 
-  for (let i = stack.length - 1; i >= 0; i--) {
-    const frame = stack[i];
-    if (frame === undefined) break;
+  for (const frame of stack.reverse()) {
     const child = ownValue(frame.parent, frame.key);
     if (isJsonObject(child) && Object.keys(child).length === 0) {
       Reflect.deleteProperty(frame.parent, frame.key);

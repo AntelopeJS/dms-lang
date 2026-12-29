@@ -11,7 +11,6 @@ export default antelopeFmtPreset({
     "frontend-vue/**",
     "**/*.md",
     "**/i18n/locales/*.json",
-    "**/*.vue",
     "e2e/journeys/**",
     "e2e/*.mjs",
     "e2e/playground/**",

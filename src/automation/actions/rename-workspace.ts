@@ -4,6 +4,7 @@ import { addedLocaleUrl, publicOrigin } from "../../utils/public-url";
 import {
   MAX_WORKSPACE_LENGTH,
   STRING,
+  textPort,
   WORKSPACE_PORT,
   workspaceField,
 } from "../fields";
@@ -20,11 +21,7 @@ export const renameWorkspaceAction = writeAction({
   inputSchema: objectSchema(
     {
       workspace: WORKSPACE_PORT,
-      newId: {
-        type: "string",
-        maxLength: MAX_WORKSPACE_LENGTH,
-        description: texts.hint("newId"),
-      },
+      newId: textPort(MAX_WORKSPACE_LENGTH, texts.hint("newId")),
     },
     ["workspace", "newId"],
   ),

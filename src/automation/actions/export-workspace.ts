@@ -30,13 +30,12 @@ const MAX_MAX_BYTES = 3_000_000;
 const input = z.object({
   workspace: readWorkspaceField,
   locale: optionalLocaleField,
-  format: z.enum(FORMATS).optional().default("messages"),
+  format: z.enum(FORMATS).default("messages"),
   maxBytes: z
     .number()
     .int()
     .min(MIN_MAX_BYTES)
     .max(MAX_MAX_BYTES)
-    .optional()
     .default(DEFAULT_MAX_BYTES),
 });
 

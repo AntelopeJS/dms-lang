@@ -13,6 +13,7 @@ import {
   readWorkspaceField,
   STRING,
   STRINGS,
+  textPort,
   WORKSPACE_PORT,
 } from "../fields";
 import { nodeTexts, objectSchema, readAction } from "../support";
@@ -27,8 +28,7 @@ export const messageParamsField = z
   .refine((value) => Object.keys(value).length <= MAX_PARAMS, {
     message: `at most ${MAX_PARAMS} parameters`,
   })
-  .optional()
-  .transform((value) => value ?? {});
+  .default({});
 
 export const PARAMS_PORT = {
   ...OBJECT,
@@ -40,9 +40,9 @@ const input = z.object({
   key: keyField,
   locale: localeField,
   fallbackLocale: optionalLocaleField,
-  fallback: z.boolean().optional().default(true),
+  fallback: z.boolean().default(true),
   params: messageParamsField,
-  onMissing: z.enum(ON_MISSING).optional().default("fail"),
+  onMissing: z.enum(ON_MISSING).default("fail"),
 });
 
 export const translateAction = readAction({
@@ -53,11 +53,7 @@ export const translateAction = readAction({
       workspace: { ...WORKSPACE_PORT, default: "default" },
       key: KEY_PORT,
       locale: LOCALE_PORT,
-      fallbackLocale: {
-        type: "string",
-        maxLength: MAX_LOCALE_LENGTH,
-        description: texts.hint("fallbackLocale"),
-      },
+      fallbackLocale: textPort(MAX_LOCALE_LENGTH, texts.hint("fallbackLocale")),
       fallback: {
         type: "boolean",
         default: true,

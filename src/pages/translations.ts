@@ -4,7 +4,7 @@ import { PageController, RegisterPage } from "@antelopejs/interface-dms/page";
 import { requireAction } from "./component-action";
 import { addKeyButton } from "./header-actions";
 import { countDefaultMissing } from "../utils/summary";
-import { workspaceGuard } from "./workspace-guard";
+import { workspaceGuard, workspaceScope } from "./workspace-guard";
 import {
   followTranslations,
   LANG_MODULE_ID,
@@ -56,11 +56,7 @@ export class LangTranslationsController extends PageController(
     ],
   }),
 ) {
-  static scope = CustomComponent("DmsLangWorkspaceScope").meta({
-    name: `${PERMISSION_TEXTS}.scope`,
-    description: `${PERMISSION_TEXTS}.scope_description`,
-    icon: "i-ph-stack",
-  });
+  static scope = workspaceScope();
 
   static scoped = workspaceGuard().child("matrix", translationMatrix);
 }

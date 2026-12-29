@@ -11,7 +11,7 @@ import { DefaultLayout } from "@antelopejs/interface-dms/base/layouts";
 import { requireAction } from "./component-action";
 import { OPEN_OVERVIEW_BUTTON } from "./header-actions";
 import { languagesTable } from "./languages-table";
-import { workspaceGuard } from "./workspace-guard";
+import { workspaceGuard, workspaceScope } from "./workspace-guard";
 import {
   followTranslations,
   LANG_MODULE_ID,
@@ -180,11 +180,7 @@ export class LangWorkspaceController extends PageController(
     headerActions: [OPEN_OVERVIEW_BUTTON],
   }),
 ) {
-  static scope = CustomComponent("DmsLangWorkspaceScope").meta({
-    name: `${PERMISSION_TEXTS}.scope`,
-    description: `${PERMISSION_TEXTS}.scope_description`,
-    icon: "i-ph-stack",
-  });
+  static scope = workspaceScope();
 
   static scoped = workspaceGuard().child("content", content);
 }

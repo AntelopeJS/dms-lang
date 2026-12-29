@@ -9,7 +9,7 @@ import { PageController, RegisterPage } from "@antelopejs/interface-dms/page";
 import { addLanguageButton } from "./header-actions";
 import { manageLanguagesAction } from "./actions";
 import { languagesTable } from "./languages-table";
-import { workspaceGuard } from "./workspace-guard";
+import { workspaceGuard, workspaceScope } from "./workspace-guard";
 import {
   followTranslations,
   LANG_MODULE_ID,
@@ -25,7 +25,6 @@ const MIN_COLUMN_WIDTH = "320px";
 const LANGUAGES_SPAN = 2;
 const KPI_COUNT = 4;
 const ENDPOINT_ROWS = 2;
-const API = LANG_API;
 
 const languages = languagesTable(manageLanguagesAction).meta({
   name: `${TEXTS}.languages`,
@@ -56,7 +55,7 @@ const side = VStack({ alignment: "stretch", spacing: SIDE_GAP })
   .child("endpoint", endpoint);
 
 const notice = Banner({
-  fetchUrl: `${API}/notice?workspace={{query.workspace}}&page=${PAGE_ID}`,
+  fetchUrl: `${LANG_API}/notice?workspace={{query.workspace}}&page=${PAGE_ID}`,
   realtimeTopic: LANG_REALTIME_TOPIC,
 }).meta({
   name: `${TEXTS}.notice`,
@@ -67,7 +66,7 @@ const notice = Banner({
 const kpis = StatGroup({
   layout: "cards",
   label: "$dms_lang.kpis.label",
-  fetchUrl: `${API}/kpis?workspace={{query.workspace}}`,
+  fetchUrl: `${LANG_API}/kpis?workspace={{query.workspace}}`,
   realtimeTopic: LANG_REALTIME_TOPIC,
   skeletonCount: KPI_COUNT,
 }).meta({
@@ -99,11 +98,7 @@ export class LangOverviewController extends PageController(
   },
   DefaultLayout({ headerActions: [addLanguageButton(manageLanguagesAction)] }),
 ) {
-  static scope = CustomComponent("DmsLangWorkspaceScope").meta({
-    name: `${PERMISSION_TEXTS}.scope`,
-    description: `${PERMISSION_TEXTS}.scope_description`,
-    icon: "i-ph-stack",
-  });
+  static scope = workspaceScope();
 
   static scoped = workspaceGuard()
     .child("notice", notice)

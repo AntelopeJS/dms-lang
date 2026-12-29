@@ -22,7 +22,7 @@ import {
   setTranslationConfig,
   type TranslationConfig,
 } from "../utils/config";
-import { backupWorkspace, importWorkspace } from "../utils/export";
+import { backupWorkspace, prepareImport } from "../utils/export";
 import { baseConfirm, removalConfirm } from "../utils/dialogs";
 import { workspaceSnippet } from "../utils/snippets";
 import { listLanguages } from "../utils/languages";
@@ -42,7 +42,13 @@ import {
   updateWorkspaceDetails,
   writeNewWorkspace,
 } from "../utils/workspaces";
+import type { ImportInput } from "../validation/workspace.schema";
 import { expectError } from "./errors";
+
+function importWorkspace(backup: ImportInput): string {
+  const { id, seed } = prepareImport(backup);
+  return writeNewWorkspace(id, seed);
+}
 
 const WORKSPACE = "core-shop";
 const API_BASE = "http://127.0.0.1:5021";

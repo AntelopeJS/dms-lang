@@ -1,4 +1,5 @@
 import type { TriggerType } from "@antelopejs/interface-dms-automation";
+import { normalizeWorkspaceId } from "../../utils/workspaces";
 import { changeChannel, type LangChange, LANG_OPERATIONS } from "../events";
 import { KEY_PREFIX_PORT, matchesPrefix, WORKSPACE_PORT } from "../fields";
 import { nodeTexts, objectSchema } from "../support";
@@ -10,7 +11,6 @@ import {
   ORIGIN_OUTPUTS,
   originFields,
   type TriggerHandle,
-  watchedWorkspace,
 } from "./shared";
 
 const ID = "lang.translations-changed";
@@ -27,7 +27,7 @@ function matches(
   config: TranslationsChangedConfig,
   change: LangChange,
 ): boolean {
-  const workspace = watchedWorkspace(config.workspace);
+  const workspace = normalizeWorkspaceId(config.workspace);
   if (
     workspace !== "" &&
     workspace !== change.workspace &&

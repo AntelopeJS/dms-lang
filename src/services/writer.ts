@@ -53,7 +53,7 @@ function originOf(writer: Writer): ChangeOrigin {
 }
 
 /** Tells the open pages a workspace changed (only its `keys` when given). */
-export function announceWrite(
+function announceWrite(
   writer: Writer,
   workspace: string,
   keys?: string[],
@@ -98,7 +98,7 @@ function emitCompletions(change: LangChange, before?: FlatCounts): void {
   }
 }
 
-/** Reports a successful write to the triggers: its change record, then the languages it completed. */
+/** Announces a successful write to open pages and reports it to the triggers. */
 export function recordChange(
   writer: Writer,
   workspace: string,
@@ -106,6 +106,13 @@ export function recordChange(
   details: ChangeDetails = {},
   before?: FlatCounts,
 ): LangChange {
+  const announcedKeys =
+    details.previousKey !== undefined
+      ? [details.previousKey, ...(details.keys ?? [])]
+      : details.keys;
+  if (details.previousWorkspace !== undefined)
+    announceWrite(writer, details.previousWorkspace);
+  announceWrite(writer, workspace, announcedKeys);
   const kind = workspaceKind(workspace) === "default" ? "default" : "added";
   const procedureOrigin = currentProcedureOrigin();
   const change: LangChange = {

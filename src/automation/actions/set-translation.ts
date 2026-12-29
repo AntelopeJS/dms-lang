@@ -15,6 +15,7 @@ import {
   MAX_TEXT_LENGTH,
   NUMBER,
   STRING,
+  textPort,
   WORKSPACE_PORT,
   workspaceField,
 } from "../fields";
@@ -28,8 +29,8 @@ const input = z.object({
   key: keyField,
   locale: localeField,
   text: z.string().max(MAX_TEXT_LENGTH),
-  checkExpected: z.boolean().optional().default(false),
-  expectedText: z.string().max(MAX_TEXT_LENGTH).optional().default(""),
+  checkExpected: z.boolean().default(false),
+  expectedText: z.string().max(MAX_TEXT_LENGTH).default(""),
 });
 
 export const setTranslationAction = writeAction({
@@ -40,21 +41,13 @@ export const setTranslationAction = writeAction({
       workspace: WORKSPACE_PORT,
       key: KEY_PORT,
       locale: LOCALE_PORT,
-      text: {
-        type: "string",
-        maxLength: MAX_TEXT_LENGTH,
-        description: texts.hint("text"),
-      },
+      text: textPort(MAX_TEXT_LENGTH, texts.hint("text")),
       checkExpected: {
         type: "boolean",
         default: false,
         description: texts.hint("checkExpected"),
       },
-      expectedText: {
-        type: "string",
-        maxLength: MAX_TEXT_LENGTH,
-        description: texts.hint("expectedText"),
-      },
+      expectedText: textPort(MAX_TEXT_LENGTH, texts.hint("expectedText")),
     },
     ["workspace", "key", "locale", "text"],
   ),

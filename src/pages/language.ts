@@ -9,7 +9,7 @@ import {
   OPEN_MATRIX_BUTTON,
   OPEN_MISSING_IN_MATRIX_BUTTON,
 } from "./header-actions";
-import { workspaceGuard } from "./workspace-guard";
+import { workspaceGuard, workspaceScope } from "./workspace-guard";
 import {
   followTranslations,
   LANG_MODULE_ID,
@@ -89,11 +89,7 @@ export class LangLanguageController extends PageController(
     ],
   }),
 ) {
-  static scope = CustomComponent("DmsLangWorkspaceScope").meta({
-    name: `${PERMISSION_TEXTS}.scope`,
-    description: `${PERMISSION_TEXTS}.scope_description`,
-    icon: "i-ph-stack",
-  });
+  static scope = workspaceScope();
 
   static scoped = workspaceGuard().child("content", content);
 }

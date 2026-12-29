@@ -12,26 +12,26 @@ export const MAX_LOCALE_LENGTH = 35;
 export const MAX_TEXT_LENGTH = 10_000;
 export const MAX_LIST_ITEMS = 100;
 
-export const WORKSPACE_PORT: JsonSchema = {
-  type: "string",
-  maxLength: MAX_WORKSPACE_LENGTH,
-  description: "$dms_lang.automation.hints.workspace",
-};
-export const KEY_PORT: JsonSchema = {
-  type: "string",
-  maxLength: MAX_KEY_LENGTH,
-  description: "$dms_lang.automation.hints.key",
-};
-export const LOCALE_PORT: JsonSchema = {
-  type: "string",
-  maxLength: MAX_LOCALE_LENGTH,
-  description: "$dms_lang.automation.hints.locale",
-};
-export const KEY_PREFIX_PORT: JsonSchema = {
-  type: "string",
-  maxLength: MAX_KEY_LENGTH,
-  description: "$dms_lang.automation.hints.keyPrefix",
-};
+export function textPort(maxLength: number, description: string): JsonSchema {
+  return { type: "string", maxLength, description };
+}
+
+export const WORKSPACE_PORT = textPort(
+  MAX_WORKSPACE_LENGTH,
+  "$dms_lang.automation.hints.workspace",
+);
+export const KEY_PORT = textPort(
+  MAX_KEY_LENGTH,
+  "$dms_lang.automation.hints.key",
+);
+export const LOCALE_PORT = textPort(
+  MAX_LOCALE_LENGTH,
+  "$dms_lang.automation.hints.locale",
+);
+export const KEY_PREFIX_PORT = textPort(
+  MAX_KEY_LENGTH,
+  "$dms_lang.automation.hints.keyPrefix",
+);
 export const STRING: JsonSchema = { type: "string" };
 export const NUMBER: JsonSchema = { type: "number" };
 export const BOOLEAN: JsonSchema = { type: "boolean" };
@@ -57,13 +57,8 @@ export const optionalLocaleField = z
   .string()
   .trim()
   .max(MAX_LOCALE_LENGTH)
-  .optional()
-  .transform((value) => value ?? "");
-export const keyPrefixField = z
-  .string()
-  .max(MAX_KEY_LENGTH)
-  .optional()
-  .transform((value) => value ?? "");
+  .default("");
+export const keyPrefixField = z.string().max(MAX_KEY_LENGTH).default("");
 export const localesField = z
   .array(z.string().max(MAX_LOCALE_LENGTH))
   .max(MAX_LIST_ITEMS)

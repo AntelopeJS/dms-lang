@@ -1,9 +1,23 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { JsonObject } from "@antelopejs/interface-dms-automation";
 import { expect } from "chai";
 import { checkMessageData } from "../automation/data/check-message";
 import { formatMessageData } from "../automation/data/format-message";
 import { languageNameData } from "../automation/data/language-name";
+import { coverageBelowTrigger } from "../automation/triggers/coverage-below";
+import { moduleTextsChangedTrigger } from "../automation/triggers/module-texts-changed";
+import {
+  getTranslationConfig,
+  setTranslationConfig,
+  type TranslationConfig,
+} from "../utils/config";
+import { keyStoreOf } from "../utils/key-stores";
+import { createKey } from "../utils/keys";
 import { hasMessageIssue } from "../utils/message-check";
 import { renderMessage } from "../utils/render-message";
+import { addLocale, createWorkspace } from "../utils/workspaces";
 import { withoutFileReads } from "./helpers/files";
 
 describe("[unit] message rendering", () => {
@@ -106,5 +120,93 @@ describe("[unit] Lang data nodes", () => {
       valid: false,
       name: "zz-??",
     });
+  });
+});
+
+describe("[unit] polling trigger payloads", () => {
+  let directory: string;
+  let previous: TranslationConfig | undefined;
+
+  before(() => {
+    try {
+      previous = getTranslationConfig();
+    } catch {
+      previous = undefined;
+    }
+    directory = mkdtempSync(join(tmpdir(), "dms-lang-triggers-"));
+    setTranslationConfig({ workspacesDir: directory, editable: true });
+    createWorkspace("poll", { code: "en" });
+    addLocale("poll", { code: "fr" });
+    createKey(keyStoreOf("poll"), "a", { en: "A", fr: "Ah" });
+  });
+
+  after(() => {
+    if (previous) setTranslationConfig(previous);
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  it("coverage-below emits payloads with previousCoverage only on transitions, not fireOnStart", async () => {
+    const crossed: JsonObject[] = [];
+    const handle = await coverageBelowTrigger.activate(
+      { workspace: "poll", threshold: 100 },
+      (payload) => crossed.push(payload),
+    );
+    try {
+      expect(crossed).to.deep.equal([]);
+      createKey(keyStoreOf("poll"), "b", { en: "B" });
+      handle.poll();
+      expect(crossed).to.have.length(1);
+      expect(crossed[0]).to.deep.include({
+        workspace: "poll",
+        workspaceKind: "added",
+        locale: "fr",
+        coverage: 50,
+        previousCoverage: 100,
+        threshold: 100,
+        missing: 1,
+        totalKeys: 2,
+      });
+      expect(Object.hasOwn(crossed[0] ?? {}, "previousCoverage")).to.equal(
+        true,
+      );
+    } finally {
+      await coverageBelowTrigger.deactivate(handle);
+    }
+
+    const onStart: JsonObject[] = [];
+    const startHandle = await coverageBelowTrigger.activate(
+      { workspace: "poll", fireOnStart: true },
+      (payload) => onStart.push(payload),
+    );
+    try {
+      expect(onStart).to.have.length(1);
+      expect(onStart[0]).to.deep.include({
+        workspace: "poll",
+        workspaceKind: "added",
+        locale: "fr",
+        coverage: 50,
+        threshold: 100,
+        missing: 1,
+        totalKeys: 2,
+      });
+      expect(onStart[0]?.previousCoverage).to.equal(undefined);
+      expect(JSON.stringify(onStart[0])).not.to.include("previousCoverage");
+    } finally {
+      await coverageBelowTrigger.deactivate(startHandle);
+    }
+  });
+
+  it("module-texts-changed settles baseline and stops cleanly", async () => {
+    const emitted: JsonObject[] = [];
+    const handle = await moduleTextsChangedTrigger.activate(
+      { intervalSeconds: 0 },
+      (payload) => emitted.push(payload),
+    );
+    try {
+      handle.settle();
+      expect(emitted).to.deep.equal([]);
+    } finally {
+      await moduleTextsChangedTrigger.deactivate(handle);
+    }
   });
 });

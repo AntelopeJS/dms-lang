@@ -11,6 +11,7 @@ import {
   MAX_LOCALE_LENGTH,
   STRING,
   STRINGS,
+  textPort,
 } from "../fields";
 import { dataNode, nodeTexts, objectSchema } from "../support";
 
@@ -19,11 +20,10 @@ const texts = nodeTexts("data", ID);
 
 const input = z.object({
   code: z.string().max(MAX_LOCALE_LENGTH),
-  inLanguage: z.string().max(MAX_LOCALE_LENGTH).optional().default(""),
+  inLanguage: z.string().max(MAX_LOCALE_LENGTH).default(""),
   siblings: z
     .array(z.string().max(MAX_LOCALE_LENGTH))
     .max(MAX_LIST_ITEMS)
-    .optional()
     .default([]),
 });
 
@@ -40,16 +40,8 @@ export const languageNameData = dataNode({
   icon: "i-ph-globe",
   inputSchema: objectSchema(
     {
-      code: {
-        type: "string",
-        maxLength: MAX_LOCALE_LENGTH,
-        description: texts.hint("code"),
-      },
-      inLanguage: {
-        type: "string",
-        maxLength: MAX_LOCALE_LENGTH,
-        description: texts.hint("inLanguage"),
-      },
+      code: textPort(MAX_LOCALE_LENGTH, texts.hint("code")),
+      inLanguage: textPort(MAX_LOCALE_LENGTH, texts.hint("inLanguage")),
       siblings: {
         ...STRINGS,
         maxItems: MAX_LIST_ITEMS,
