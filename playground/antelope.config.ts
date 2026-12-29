@@ -44,7 +44,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/dms-automation",
-        version: "~0.19.0",
+        version: "~0.20.0",
       },
     },
     mongodb: {
