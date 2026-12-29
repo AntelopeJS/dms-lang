@@ -113,18 +113,6 @@ export function parseJson(text) {
 }
 
 /**
- * Records checks against the evidence folder `raw` made.
- *
- * @param {Ctx} ctx The journey
- * @param {Raw} answer The answer
- * @param {{ name: string, pass: boolean, detail: string }[]} checks The checks
- * @returns {boolean} Whether they all passed
- */
-export function recordRaw(ctx, answer, checks) {
-  return ctx.record(answer.folder, checks);
-}
-
-/**
  * Where the created workspaces are stored for this run.
  *
  * @param {Ctx} ctx The journey
@@ -183,6 +171,23 @@ export async function seedWorkspace(ctx, id, content = {}) {
     await lang(ctx, `create ${path}`, "POST", "/key", { workspace: id, path, values });
   }
   return created;
+}
+
+/**
+ * @param {Ctx} ctx The journey
+ * @param {string} id The workspace
+ * @param {Record<string, Record<string, string>>} en English texts by namespace then key
+ * @param {Record<string, Record<string, string>>} fr French texts by namespace then key
+ */
+export async function importTrees(ctx, id, en, fr) {
+  await lang(ctx, "import the trees", "POST", "/import", {
+    format: "dms-lang.workspace",
+    version: 1,
+    id,
+    defaultLocale: "en",
+    locales: [{ code: "en" }, { code: "fr" }],
+    messages: { en, fr },
+  });
 }
 
 /**

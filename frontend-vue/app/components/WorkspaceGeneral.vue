@@ -24,10 +24,9 @@ const { addLanguage, makeBase } = useLanguageActions()
 const { updateDetails } = useWorkspaceActions()
 const { workspaces } = useI18nWorkspaces()
 const { typeItems, typeOf, descriptionMax } = useWorkspaceTypes()
-const { route } = useWorkspaceRoute()
+const { queryWorkspace: workspaceId } = useWorkspaceRoute()
 const afterPress = useAfterPress()
 
-const workspaceId = computed(() => route.query.workspace ?? '')
 const canEditDetails = computed(
   () => canManage.value && allows('editWorkspace'),
 )

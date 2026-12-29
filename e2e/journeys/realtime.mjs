@@ -22,23 +22,14 @@ function heard(ctx) {
  * @param {Ctx} ctx The journey
  * @param {string} workspace The workspace
  * @param {string} key The key path a write changed
- * @param {number} [write] Which write of the key, counted from 1: the seed's creation is the first
- * @returns {Promise<Record<string, unknown> | undefined>} The message that write published on the topic, once the subscriber heard it
+ * @param {{ write?: number, withSession?: boolean }} [options] Which matching write to pick
+ * @returns {Promise<Record<string, unknown> | undefined>} The matching message once the subscriber heard it
  */
-async function messageFor(ctx, workspace, key, write = 1) {
-  const find = () => heard(ctx).filter((message) => pick(message, "payload", "workspace") === workspace && toKeys(message).includes(key))[write - 1];
-  await eventually(async () => ({ status: find() ? 200 : 204, body: undefined, error: null }), (answer) => answer.status === 200, 15_000);
-  return find();
-}
-
-/**
- * @param {Ctx} ctx The journey
- * @param {string} workspace The workspace
- * @param {string} key The key path a write changed
- * @returns {Promise<Record<string, unknown> | undefined>} The newest message for that key that carries a session, once the subscriber heard it
- */
-async function sessionMessageFor(ctx, workspace, key) {
-  const find = () => heard(ctx).filter((message) => pick(message, "payload", "workspace") === workspace && toKeys(message).includes(key) && pick(message, "payload", "session") !== undefined).at(-1);
+async function messageFor(ctx, workspace, key, options = {}) {
+  const find = () => {
+    const matches = heard(ctx).filter((message) => pick(message, "payload", "workspace") === workspace && toKeys(message).includes(key) && (!options.withSession || pick(message, "payload", "session") !== undefined));
+    return options.withSession ? matches.at(-1) : matches[(options.write ?? 1) - 1];
+  };
   await eventually(async () => ({ status: find() ? 200 : 204, body: undefined, error: null }), (answer) => answer.status === 200, 15_000);
   return find();
 }
@@ -83,7 +74,7 @@ export const journeys = guarded([
       const id = freshId(ctx, "topic");
       await seedWorkspace(ctx, id, { locales: ["en", "fr"], keys: { "a.one": { en: "One" } } });
       await lang(ctx, "translate a.one", "PUT", "/key", { workspace: id, path: "a.one", values: { fr: "Un" } });
-      const saved = await messageFor(ctx, id, "a.one", 2);
+      const saved = await messageFor(ctx, id, "a.one", { write: 2 });
       await ctx.verify("the subscriber of the documented topic hears the write", [
         ctx.holds("a message names the workspace and the key", saved !== undefined, JSON.stringify(heard(ctx).slice(-3))),
         ctx.equal("the topic", pick(saved, "topic"), "dms-lang.translations"),
@@ -113,7 +104,7 @@ export const journeys = guarded([
       await tab.click({ role: "button", name: "Translate a.one into Français" });
       await tab.fill({ role: "textbox", name: "Translate a.one into Français" }, "Un");
       await tab.press("Enter", { role: "textbox", name: "Translate a.one into Français" });
-      const fromTab = await sessionMessageFor(ctx, id, "a.one");
+      const fromTab = await messageFor(ctx, id, "a.one", { withSession: true });
       const session = pick(fromTab, "payload", "session");
       await ctx.verify("a write from the tab: type changed, workspace, keys and a session", [
         ctx.holds("heard", fromTab !== undefined, JSON.stringify(heard(ctx).slice(-3))),
@@ -126,7 +117,7 @@ export const journeys = guarded([
         const response = await fetch("/api/lang/translations/key", { method: "PUT", headers: { "content-type": "application/json", "x-realtime-session": "s1" }, body: JSON.stringify({ workspace: body.workspace, path: "a.two", values: { fr: "Deux" } }) });
         return response.status;
       }, { workspace: id }));
-      const fromApi = await sessionMessageFor(ctx, id, "a.two");
+      const fromApi = await messageFor(ctx, id, "a.two", { withSession: true });
       await ctx.verify("a write that sends x-realtime-session: s1 carries session s1", [ctx.equal("status", sent, 200), ctx.equal("session", pick(fromApi, "payload", "session"), "s1"), ctx.equal("type", pick(fromApi, "type"), "changed")]);
     },
   },

@@ -1,5 +1,6 @@
 import { chooseFile } from "../../files.mjs";
 import { clickUntil, eventually, freshId, lang, list, pick, readLocaleFile, seedWorkspace } from "../../lang.mjs";
+import { deleteCreated } from "./workspace-pages.mjs";
 
 /** @typedef {import("../../lang.mjs").Ctx} Ctx */
 
@@ -72,11 +73,7 @@ export const inputJourneys = [
     title: "the Workspaces page shows a search field and a sort menu from four workspaces on, and the search narrows the cards",
     entryPoint: "/modules/lang/workspaces",
     async run(/** @type {Ctx} */ ctx) {
-      const before = await lang(ctx, "list the workspaces", "GET", "/workspaces");
-      for (const workspace of list(before.body, "workspaces")) {
-        if (workspace.kind === "added") await lang(ctx, `delete ${String(workspace.id)}`, "DELETE", "/workspace", { id: workspace.id });
-      }
-      const kept = list((await lang(ctx, "list what is left", "GET", "/workspaces")).body, "workspaces").length;
+      const kept = await deleteCreated(ctx);
       const first = freshId(ctx, "cards");
       const second = freshId(ctx, "cards");
       for (let n = kept; n < 2; n += 1) await lang(ctx, "fill up to two", "POST", "/workspace", { id: freshId(ctx, "pad"), locale: { code: "en" } });

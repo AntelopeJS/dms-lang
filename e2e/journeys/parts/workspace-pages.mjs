@@ -20,7 +20,7 @@ function chooseJson(ctx, tab, name, content) {
  * @param {Ctx} ctx The journey
  * @returns {Promise<number>} How many workspaces are left (the project files and the installed modules)
  */
-async function deleteCreated(ctx) {
+export async function deleteCreated(ctx) {
   const before = await lang(ctx, "list the workspaces", "GET", "/workspaces");
   for (const workspace of list(before.body, "workspaces")) {
     if (workspace.kind === "added") await lang(ctx, `delete ${String(workspace.id)}`, "DELETE", "/workspace", { id: workspace.id });

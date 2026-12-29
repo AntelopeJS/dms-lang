@@ -1,24 +1,7 @@
-import { fieldValue, freshId, lang, pick, seedWorkspace } from "../../lang.mjs";
+import { fieldValue, lang, pick } from "../../lang.mjs";
+import { queueWorkspace } from "./queue-keys.mjs";
 
 /** @typedef {import("../../lang.mjs").Ctx} Ctx */
-
-/**
- * @param {Ctx} ctx The journey
- * @returns {Promise<string>} A workspace where French lacks two of four keys and has one placeholder issue
- */
-async function queueWorkspace(ctx) {
-  const id = freshId(ctx, "qm");
-  await seedWorkspace(ctx, id, {
-    locales: ["en", "fr", "de"],
-    keys: {
-      "shop.title": { en: "Shop", fr: "Boutique", de: "Laden" },
-      "shop.pay": { en: "Pay {price}", de: "Zahle {price}" },
-      "auth.login": { en: "Hello {name}", fr: "Salut {nom}" },
-      "auth.logout": { en: "Bye" },
-    },
-  });
-  return id;
-}
 
 /** What the queue asks before it saves, what it keeps, and what it offers at the end of a pass. */
 export const moreQueueJourneys = [

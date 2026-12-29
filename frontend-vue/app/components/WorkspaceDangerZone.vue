@@ -7,10 +7,9 @@ const { t } = useI18n()
 const { current, canManage, isUnknown, allows } = useWorkspaceContext()
 const { renameWorkspace, deleteWorkspace, downloadBackup } =
   useWorkspaceActions()
-const { route } = useWorkspaceRoute()
+const { queryWorkspace: workspaceId } = useWorkspaceRoute()
 const links = useLangLinks()
 
-const workspaceId = computed(() => route.query.workspace ?? '')
 const files = computed(() => current.value?.locales.length ?? 0)
 const strings = computed(() => current.value?.translatedStrings ?? 0)
 const deleteHelp = computed(() =>

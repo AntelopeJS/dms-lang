@@ -93,7 +93,7 @@ const saves = useKeySaves()
 const isOpen = ref(props.open)
 const workspace = ref(props.workspace)
 const flat = computed(() => flatOf(workspace.value))
-const currentKey = ref(props.keys[props.startIndex] ?? '')
+const key = ref(props.keys[props.startIndex] ?? '')
 const drafts = ref<Record<string, string>>({})
 const editStarts = useEditStarts()
 const fieldStates = ref<Record<string, SaveState>>({})
@@ -110,7 +110,6 @@ const { fieldInput, focusField } = useFieldFocus(body)
 const fieldIds = useId()
 let queue: Promise<unknown> = Promise.resolve()
 
-const key = computed(() => currentKey.value)
 const position = computed(() => props.keys.indexOf(key.value))
 const storedRow = computed(() =>
   flat.value.rows.find((entry) => entry.key === key.value),
@@ -379,7 +378,7 @@ function takeDrafts(typed: Record<string, HandedText> = {}) {
 
 function show(path: string, typed?: Record<string, HandedText>) {
   workspace.value = props.workspace
-  currentKey.value = path
+  key.value = path
   fieldStates.value = {}
   fieldErrors.value = {}
   blocked.value = {}
@@ -398,8 +397,7 @@ async function go(step: number) {
 }
 
 async function saveAndNext() {
-  if (!(await flush())) return
-  if (position.value < props.keys.length - 1) go(1)
+  if (await flush()) void go(1)
 }
 
 function finish() {

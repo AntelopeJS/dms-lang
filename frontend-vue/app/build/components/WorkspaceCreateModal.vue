@@ -40,7 +40,6 @@ const backupCodes = computed(() =>
 )
 const mode = computed(() => (props.backup ? 'import' : 'create'))
 
-const isOpen = ref(true)
 const name = ref(props.backup?.id ?? '')
 const base = ref(
   canonicalLocale(props.backup?.defaultLocale ?? '') ??
@@ -64,11 +63,6 @@ const previewUrl = computed(() =>
     check.normalized.value || t('dms_lang.workspace_name.placeholder'),
   ),
 )
-
-function close(workspace: string | null) {
-  isOpen.value = false
-  emit('close', workspace)
-}
 
 function detailsOf(): WorkspaceDetails {
   const text = description.value.trim()
@@ -107,19 +101,18 @@ async function submit() {
     isSubmitting.value = false
     return
   }
-  close(id)
+  emit('close', id)
 }
 </script>
 
 <template>
   <UModal
-    v-model:open="isOpen"
     :title="$t(`dms_lang.workspace_${mode}.title`)"
     :description="
       $t(`dms_lang.workspace_${mode}.description`, backupCodes.length)
     "
     :ui="{ content: 'sm:max-w-lg' }"
-    @update:open="(open: boolean) => !open && close(null)"
+    @update:open="(open: boolean) => !open && emit('close', null)"
   >
     <template #body>
       <form
@@ -189,7 +182,7 @@ async function submit() {
           variant="outline"
           :label="$t('dms_lang.actions.cancel')"
           :disabled="isSubmitting"
-          @click="close(null)"
+          @click="emit('close', null)"
         />
         <UButton
           :icon="props.backup ? 'i-ph-upload-simple' : 'i-ph-plus'"

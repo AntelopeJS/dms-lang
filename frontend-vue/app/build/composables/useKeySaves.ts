@@ -5,7 +5,6 @@ import {
   isKeySaveError,
   keySaveFailure,
   type KeySaveFailure,
-  type KeySaveFailureKind,
   type ApiMessageTranslate,
 } from '../../utils/keySaveErrors'
 import {
@@ -60,12 +59,6 @@ interface KeySaveContext {
   translate: ApiMessageTranslate
 }
 
-/** The row a refused write leaves on screen, from what the refusal tells. */
-type FailureChange = (
-  row: FlatTranslationRow,
-  failure: KeySaveFailure,
-) => FlatTranslationRow
-
 const SAVED_FLASH_MS = 1800
 const SAVED: KeyWriteSaved = { status: 'saved' }
 
@@ -83,10 +76,6 @@ function applyCurrent(
     ],
   )
   return { ...row, values: { ...row.values, ...Object.fromEntries(current) } }
-}
-
-const FAILURE_CHANGES: Partial<Record<KeySaveFailureKind, FailureChange>> = {
-  conflict: applyCurrent,
 }
 
 function textsOf(values: Record<string, string>) {
@@ -121,15 +110,14 @@ function failed(
     isKeySaveError(error) ? error : undefined,
     context.translate,
   )
-  const change = FAILURE_CHANGES[failure.kind]
   const row = context.translations
     .flatOf(target.workspace)
     .rows.find((entry) => entry.key === target.key)
-  if (change && row)
+  if (failure.kind === 'conflict' && row)
     context.translations.replaceRow(
       target.workspace,
       target.key,
-      change(row, failure),
+      applyCurrent(row, failure),
     )
   const message = failure.details.join(' ') || context.errorMessage(error)
   return { status: 'failed', failure, message, expected, error }
@@ -162,9 +150,7 @@ function queueWrite(
   const texts = codes.map((code) => ({
     id: saveIdOf(request.workspace, request.key, code),
     text: request.values[code],
-    expected: Object.hasOwn(request.expected, code)
-      ? request.expected[code]
-      : undefined,
+    expected: ownValue(request.expected, code),
   }))
   const sendCarried = (expected: ExpectedText[]) =>
     send(

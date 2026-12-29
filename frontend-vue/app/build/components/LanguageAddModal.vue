@@ -33,7 +33,6 @@ const { findLanguages, fullName } = useLocaleNames()
 const { refresh } = useWorkspaceFlat()
 const { label: workspaceLabel } = useWorkspaceLabel()
 
-const isOpen = ref(true)
 const search = ref('')
 const selected = ref('')
 const isSubmitting = ref(false)
@@ -84,7 +83,7 @@ async function submit() {
   const code = selectedOption.value.code
   try {
     await addLocale(props.workspace, { code })
-    close(true)
+    emit('close', true)
   } catch (error) {
     if (serverErrorCode(error) === LOCALE_EXISTS) {
       await closeAsAdded(code)
@@ -106,25 +105,19 @@ async function closeAsAdded(code: string) {
     color: 'info',
     icon: 'i-ph-info',
   })
-  close(false)
+  emit('close', false)
   await refresh()
-}
-
-function close(added: boolean) {
-  isOpen.value = false
-  emit('close', added)
 }
 </script>
 
 <template>
   <UModal
-    v-model:open="isOpen"
     :title="$t('dms_lang.language_add.title', { workspace: workspaceLabel })"
     :description="
       $t('dms_lang.language_add.description', { base: props.baseName })
     "
     :ui="{ content: 'sm:max-w-lg' }"
-    @update:open="(open: boolean) => !open && close(false)"
+    @update:open="(open: boolean) => !open && emit('close', false)"
   >
     <template #body>
       <div class="space-y-3">
@@ -198,7 +191,7 @@ function close(added: boolean) {
           variant="outline"
           :label="$t('dms_lang.actions.cancel')"
           :disabled="isSubmitting"
-          @click="close(false)"
+          @click="emit('close', false)"
         />
         <UButton
           icon="i-ph-plus"

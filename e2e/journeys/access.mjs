@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { clickUntil, freshId, guarded, lang, waitForHydration, list, pick, projectLocalesDir, raw, readJsonFile, recordRaw, resetProjectFiles, seedWorkspace, toRow, workspaceFiles } from "../lang.mjs";
+import { clickUntil, freshId, guarded, lang, waitForHydration, list, pick, projectLocalesDir, raw, readJsonFile, resetProjectFiles, seedWorkspace, toRow, workspaceFiles } from "../lang.mjs";
 
 /** @typedef {import("../lang.mjs").Ctx} Ctx */
 
@@ -38,7 +38,7 @@ export const journeys = guarded([
       }
       const owner = await lang(ctx, "read the keys as the owner", "GET", `/flat?workspace=${id}`);
       const publicRead = await raw(ctx, "read the public file as a visitor", { path: `/i18n/${id}/en.json` });
-      recordRaw(ctx, publicRead, [ctx.equal("status", publicRead.status, 200), ctx.equal("body", publicRead.json, { a: { b: "Hello" } })]);
+      ctx.record(publicRead.folder, [ctx.equal("status", publicRead.status, 200), ctx.equal("body", publicRead.json, { a: { b: "Hello" } })]);
       await ctx.verify("nothing a visitor sent changed the workspace", [
         ctx.status(owner, 200),
         ctx.equal("rows", pick(owner.body, "rows"), [{ key: "a.b", values: { en: "Hello" } }]),
@@ -176,7 +176,7 @@ export const journeys = guarded([
           await ctx.verify(`${label} is refused`, [ctx.equal("status and code", [answer.status, pick(answer.body, "code")], [403, "read_only"])]);
         }
         const served = await raw(ctx, "read the public file", { path: `/i18n/${id}/fr.json` });
-        recordRaw(ctx, served, [ctx.equal("the public file answers", served.json, { a: { b: "Bonjour" } })]);
+        ctx.record(served.folder, [ctx.equal("the public file answers", served.json, { a: { b: "Bonjour" } })]);
         const details = await lang(ctx, "read the workspace", "GET", `/workspace?workspace=${id}`);
         await ctx.verify("nothing was written", [
           ctx.equal("files", workspaceFiles(ctx, id), [".workspace.json", "en.json", "fr.json"]),

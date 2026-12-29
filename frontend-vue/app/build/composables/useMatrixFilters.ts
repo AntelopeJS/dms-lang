@@ -13,7 +13,6 @@ import {
 
 export interface MatrixGroup {
   namespace: string
-  keys: number
   missing: number
   rows: FlatTranslationRow[]
 }
@@ -36,7 +35,12 @@ interface RowStatus {
   hasIssue: boolean
 }
 
-const FILTERS: TranslationFilter[] = ['all', 'missing', 'complete', 'issues']
+export const FILTERS: TranslationFilter[] = [
+  'all',
+  'missing',
+  'complete',
+  'issues',
+]
 
 export const EMPTY_FILTERS: MatrixFilterState = {
   filter: 'all',
@@ -203,11 +207,9 @@ export function groupRows(
     const namespace = namespaceOf(row.key)
     const group = groups.get(namespace) ?? {
       namespace,
-      keys: 0,
       missing: 0,
       rows: [],
     }
-    group.keys += 1
     if (isRowMissing(row)) group.missing += 1
     group.rows.push(row)
     groups.set(namespace, group)

@@ -1,19 +1,9 @@
 import { currentUrl, drawnRows, footerGap, heatTone, scrollRows } from "../../files.mjs";
-import { clickUntil, fieldValue, freshId, lang, list, pick, seedWorkspace, workspacesDir } from "../../lang.mjs";
+import { clickUntil, eventually, fieldValue, freshId, importTrees, lang, list, pick, seedWorkspace, workspacesDir } from "../../lang.mjs";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** @typedef {import("../../lang.mjs").Ctx} Ctx */
-
-/**
- * @param {Ctx} ctx The journey
- * @param {string} id The workspace
- * @param {Record<string, Record<string, string>>} en English texts by namespace then key
- * @param {Record<string, Record<string, string>>} fr French texts by namespace then key
- */
-async function importTrees(ctx, id, en, fr) {
-  await lang(ctx, "import the trees", "POST", "/import", { format: "dms-lang.workspace", version: 1, id, defaultLocale: "en", locales: [{ code: "en" }, { code: "fr" }], messages: { en, fr } });
-}
 
 /** Rules a doc sweep found asserted nowhere: batches, tones, base issues, closers. */
 export const roundNineMatrix = [
@@ -43,13 +33,9 @@ export const roundNineMatrix = [
     entryPoint: "/modules/lang/translations?filter=issues",
     async run(/** @type {Ctx} */ ctx) {
       const id = freshId(ctx, "badbase");
-      await importTrees(ctx, id, { a: { broken: "Pay {price", fine: "Fine" } }, { a: { broken: "Payer", fine: "Bien" } }).catch(() => undefined);
-      const made = await lang(ctx, "read the keys", "GET", `/flat?workspace=${id}`);
-      if (made.status !== 200) {
-        await seedWorkspace(ctx, id, { locales: ["en", "fr"], keys: { "a.fine": { en: "Fine", fr: "Bien" } } });
-        writeFileSync(join(workspacesDir(ctx, id), "en.json"), `${JSON.stringify({ a: { broken: "Pay {price", fine: "Fine" } }, null, "\t")}\n`);
-      }
-      const flat = await lang(ctx, "read the keys again", "GET", `/flat?workspace=${id}`);
+      await seedWorkspace(ctx, id, { locales: ["en", "fr"], keys: { "a.fine": { en: "Fine", fr: "Bien" } } });
+      writeFileSync(join(workspacesDir(ctx, id), "en.json"), `${JSON.stringify({ a: { broken: "Pay {price", fine: "Fine" } }, null, "\t")}\n`);
+      const flat = await lang(ctx, "read the keys", "GET", `/flat?workspace=${id}`);
       const broken = list(flat.body, "rows").find((row) => row.key === "a.broken");
       const tab = await ctx.tab("admin");
       await tab.signIn("admin");
@@ -108,25 +94,14 @@ export const roundNineMatrix = [
       await clickUntil(tab, { role: "textbox", name: "Français" }, { role: "heading", name: "a.z" });
       await tab.fill({ role: "textbox", name: "Français" }, "fr a.z");
       await tab.page.mouse.click(5, 300);
-      await ctx.verify("closing by a click outside saved the text", [ctx.equal("fr", await eventuallyValue(ctx, id, "a.z"), "fr a.z")]);
+      const saved = await eventually(
+        () => lang(ctx, "read a.z", "GET", `/row?workspace=${id}&key=a.z`),
+        (answer) => pick(answer.body, "row", "values", "fr") !== undefined,
+      );
+      await ctx.verify("closing by a click outside saved the text", [ctx.equal("fr", pick(saved.body, "row", "values", "fr"), "fr a.z")]);
     },
   },
 ];
-
-/**
- * @param {Ctx} ctx The journey
- * @param {string} id The workspace
- * @param {string} key The key
- * @returns {Promise<unknown>} The French text once stored, or what is there after a few reads
- */
-async function eventuallyValue(ctx, id, key) {
-  let value;
-  for (let attempt = 0; attempt < 8 && value === undefined; attempt += 1) {
-    value = pick((await lang(ctx, `read ${key}`, "GET", `/row?workspace=${id}&key=${key}`)).body, "row", "values", "fr");
-    if (value === undefined) await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  return value;
-}
 
 export const roundNineOverview = [
   {

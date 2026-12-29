@@ -1,4 +1,4 @@
-import { freshId, guarded, lang, pick, raw, recordRaw } from "../lang.mjs";
+import { freshId, guarded, lang, pick, raw } from "../lang.mjs";
 
 /** @typedef {import("../lang.mjs").Ctx} Ctx */
 
@@ -33,7 +33,7 @@ export const journeys = guarded([
       await tab.press("Enter", { role: "textbox", name: "Translate checkout.pay into Français" });
       await ctx.verify("the French cell shows the saved text", [tab.visible({ role: "button", name: "Payer maintenant" })]);
       const served = await raw(ctx, "read the French file", { path: `/i18n/${id}/fr.json` });
-      recordRaw(ctx, served, [ctx.equal("status", served.status, 200), ctx.equal("the public file holds the message", served.json, { checkout: { pay: "Payer maintenant" } })]);
+      ctx.record(served.folder, [ctx.equal("status", served.status, 200), ctx.equal("the public file holds the message", served.json, { checkout: { pay: "Payer maintenant" } })]);
       const row = await lang(ctx, "read the key through the API", "GET", `/row?workspace=${id}&key=checkout.pay`);
       await tab.reload();
       await ctx.verify("a reload and the API show the same texts", [

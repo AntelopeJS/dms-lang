@@ -62,7 +62,6 @@ interface PendingSwitch {
 }
 
 interface PanelState {
-  shownWorkspace: string
   drawer: DrawerOverlay | null
   /** The props the open panel's body was last given. */
   props: Partial<PanelProps>
@@ -217,7 +216,6 @@ function switchKey(
 
 function show(context: PanelContext, request: PanelRequest): Promise<boolean> {
   const { state } = context
-  state.shownWorkspace = context.workspace.value
   settleSwitch(context, null)
   if (state.drawer && request.key === context.shownKey.value) {
     patchPanel(context, propsFor(context, request))
@@ -284,9 +282,9 @@ function followQuery(context: PanelContext, key: string) {
 }
 
 function followWorkspace(context: PanelContext, workspace: string) {
-  const { drawer, shownWorkspace } = context.state
+  const { drawer, props } = context.state
   const shownKey = context.shownKey.value
-  if (!drawer || !shownKey || shownWorkspace === workspace) return
+  if (!drawer || !shownKey || props.workspace === workspace) return
   if (!isOpenable(context, shownKey)) return closePanel(context)
   void show(context, { key: shownKey })
 }
@@ -347,7 +345,6 @@ export function useKeyPanel(options: PanelOptions) {
     workspace: useI18nWorkspaces().selectedWorkspace,
     shownKey: ref(''),
     state: {
-      shownWorkspace: '',
       drawer: null,
       props: {},
       pendingSwitch: null,

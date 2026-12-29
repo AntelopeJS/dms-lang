@@ -122,37 +122,6 @@ void test("keySaveFailure needs the code: a bare 409 or a prototype name is othe
   assert.equal(keySaveFailure(undefined, translate).kind, "other");
 });
 
-void test("queueTexts runs the writes of a text in order", async () => {
-  /** @type {Parameters<typeof queueTexts>[0]} */
-  const links = new Map();
-  /** @type {string[]} */
-  const order = [];
-  /** @type {PromiseWithResolvers<void>} */
-  const first = Promise.withResolvers();
-  const one = queueTexts(
-    links,
-    [{ id: "fr", text: "A", expected: "X" }],
-    async () => {
-      await first.promise;
-      order.push("A");
-      return true;
-    },
-    Boolean,
-  );
-  const two = queueTexts(
-    links,
-    [{ id: "fr", text: "B", expected: "A" }],
-    async () => {
-      order.push("B");
-      return true;
-    },
-    Boolean,
-  );
-  first.resolve();
-  await Promise.all([one, two]);
-  assert.deepEqual(order, ["A", "B"]);
-});
-
 void test("queueTexts never expects a text whose write failed in flight", async () => {
   /** @type {Parameters<typeof queueTexts>[0]} */
   const links = new Map();

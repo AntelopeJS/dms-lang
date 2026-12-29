@@ -2,9 +2,10 @@
 import { useLangFormat } from '../../../composables/translation/useLangFormat'
 import { watchDebounced } from '@vueuse/core'
 import type { TranslationFilter } from '../../../types/lang'
-import type {
-  MatrixCounts,
-  MatrixFilterState,
+import {
+  FILTERS,
+  type MatrixCounts,
+  type MatrixFilterState,
 } from '../../composables/useMatrixFilters'
 
 interface LanguageItem {
@@ -27,12 +28,6 @@ interface Props {
 const SEARCH_DELAY_MS = 200
 const ANY_LANGUAGE = '*'
 const ALL_NAMESPACES = '*'
-const FILTER_ORDER: TranslationFilter[] = [
-  'all',
-  'missing',
-  'complete',
-  'issues',
-]
 const FILTER_LABELS: Record<TranslationFilter, string> = {
   all: 'dms_lang.matrix.filter_all',
   missing: 'dms_lang.matrix.filter_missing',
@@ -49,7 +44,7 @@ const { formatCount } = useLangFormat()
 const searchInput = ref(filters.value.search)
 
 const filterItems = computed(() =>
-  FILTER_ORDER.map((value) => ({
+  FILTERS.map((value) => ({
     value,
     label: t(
       value === 'missing' && props.countedLanguages > 1

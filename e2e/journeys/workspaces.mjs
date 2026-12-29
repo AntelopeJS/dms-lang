@@ -2,7 +2,7 @@ import { roundElevenOrder } from "./parts/round11.mjs";
 import { roundTenLimits } from "./parts/round10.mjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { freshId, guarded, lang, list, pick, projectLocalesDir, raw, readLocaleFile, recordRaw, seedWorkspace, workspaceFiles } from "../lang.mjs";
+import { freshId, guarded, lang, list, pick, projectLocalesDir, raw, readLocaleFile, seedWorkspace, workspaceFiles } from "../lang.mjs";
 
 /** @typedef {import("../lang.mjs").Ctx} Ctx */
 
@@ -81,8 +81,8 @@ export const journeys = guarded([
       ]);
       const gone = await raw(ctx, "read the deleted workspace", { path: `/i18n/${doomed}/fr.json` });
       const still = await raw(ctx, "read the other workspace", { path: `/i18n/${kept}/en.json` });
-      recordRaw(ctx, gone, [ctx.equal("the deleted workspace answers 404", gone.status, 404)]);
-      recordRaw(ctx, still, [ctx.equal("the other workspace answers its texts", still.json, { a: { b: "Kept" } })]);
+      ctx.record(gone.folder, [ctx.equal("the deleted workspace answers 404", gone.status, 404)]);
+      ctx.record(still.folder, [ctx.equal("the other workspace answers its texts", still.json, { a: { b: "Kept" } })]);
       const twice = await lang(ctx, "delete it again", "DELETE", "/workspace", { id: doomed });
       await ctx.verify("deleting again says the workspace is unknown", [ctx.equal("answer", [twice.status, pick(twice.body, "code")], [404, "unknown_workspace"])]);
     },

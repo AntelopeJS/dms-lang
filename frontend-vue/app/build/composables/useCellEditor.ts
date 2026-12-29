@@ -140,12 +140,7 @@ function moveFrom(
   else if (move !== 'stay') context.options.onMoveEnd({ key, code })
 }
 
-function startEdit(
-  context: EditorContext,
-  key: string,
-  code: string,
-  draft?: string,
-) {
+function startEdit(context: EditorContext, key: string, code: string) {
   const { options } = context
   if (!options.canEdit() || isEditing(context, key, code)) return
   commitEditing(context)
@@ -154,12 +149,7 @@ function startEdit(
   options.saves.begin(address)
   context.opened.workspace = options.workspace.value
   context.opened.isBase = code === options.baseLocale()
-  open(
-    context,
-    key,
-    code,
-    draft ?? failure?.draft ?? options.shownValue(key, code),
-  )
+  open(context, key, code, failure?.draft ?? options.shownValue(key, code))
   context.cursor.value = { key, code }
   options.onStart(key)
 }

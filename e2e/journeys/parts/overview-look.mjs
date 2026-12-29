@@ -1,20 +1,10 @@
 import { heatTone } from "../../files.mjs";
-import { clickUntil, freshId, lang } from "../../lang.mjs";
+import { clickUntil, freshId, importTrees } from "../../lang.mjs";
 
 /**
  * @typedef {import("../../lang.mjs").Ctx} Ctx
  * @typedef {import("../../lang.mjs").Tab} Tab
  */
-
-/**
- * @param {Ctx} ctx The journey
- * @param {string} id The workspace
- * @param {Record<string, Record<string, string>>} en English texts by namespace then key
- * @param {Record<string, Record<string, string>>} fr French texts by namespace then key
- */
-async function importTrees(ctx, id, en, fr) {
-  await lang(ctx, "import the trees", "POST", "/import", { format: "dms-lang.workspace", version: 1, id, defaultLocale: "en", locales: [{ code: "en" }, { code: "fr" }], messages: { en, fr } });
-}
 
 /** How the overview looks to an owner in another dashboard language or colour scheme. */
 export const overviewLook = [

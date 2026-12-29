@@ -17,15 +17,9 @@ const { renameWorkspace } = useI18nWorkspaces()
 const { tryMutate } = useMutationToast()
 const links = useLangLinks()
 
-const isOpen = ref(true)
 const name = ref(props.workspace)
 const isSubmitting = ref(false)
 const check = useWorkspaceNameCheck(name, props.workspace)
-
-function close(workspace: string | null) {
-  isOpen.value = false
-  emit('close', workspace)
-}
 
 async function submit() {
   if (!check.isValid.value || isSubmitting.value) return
@@ -38,17 +32,16 @@ async function submit() {
     isSubmitting.value = false
     return
   }
-  close(id)
+  emit('close', id)
 }
 </script>
 
 <template>
   <UModal
-    v-model:open="isOpen"
     :title="$t('dms_lang.workspace_rename.title', { name: props.workspace })"
     :description="$t('dms_lang.workspace_rename.description')"
     :ui="{ content: 'sm:max-w-lg' }"
-    @update:open="(open: boolean) => !open && close(null)"
+    @update:open="(open: boolean) => !open && emit('close', null)"
   >
     <template #body>
       <form
@@ -110,7 +103,7 @@ async function submit() {
           variant="outline"
           :label="$t('dms_lang.actions.cancel')"
           :disabled="isSubmitting"
-          @click="close(null)"
+          @click="emit('close', null)"
         />
         <UButton
           color="warning"

@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { freshId, guarded, lang, parseJson, pick, raw, recordRaw, seedWorkspace } from "../lang.mjs";
+import { freshId, guarded, lang, parseJson, pick, raw, seedWorkspace } from "../lang.mjs";
 
 /** @typedef {import("../lang.mjs").Ctx} Ctx */
 
@@ -26,7 +26,7 @@ export const journeys = guarded([
       const id = freshId(ctx, "storefront");
       await checkoutWorkspace(ctx, id);
       const web = await raw(ctx, "read the French file through the dashboard origin", { path: `/i18n/${id}/fr.json`, origin: "web" });
-      recordRaw(ctx, web, [
+      ctx.record(web.folder, [
         ctx.equal("HTTP status", web.status, 200),
         ctx.equal("the same tree", web.json, { checkout: { pay: "Payer maintenant" } }),
       ]);
@@ -40,7 +40,7 @@ export const journeys = guarded([
       const id = freshId(ctx, "storefront");
       await checkoutWorkspace(ctx, id);
       const read = await raw(ctx, "read the file from a foreign origin", { path: `/i18n/${id}/fr.json`, headers: { origin: "https://shop.example.org" } });
-      recordRaw(ctx, read, [
+      ctx.record(read.folder, [
         ctx.equal("Cache-Control", read.headers["cache-control"], "no-cache"),
         ctx.equal("Access-Control-Allow-Origin", read.headers["access-control-allow-origin"], "*"),
         ctx.equal("no credentials header", read.headers["access-control-allow-credentials"], undefined),
@@ -50,7 +50,7 @@ export const journeys = guarded([
         method: "OPTIONS",
         headers: { origin: "https://shop.example.org", "access-control-request-method": "GET" },
       });
-      recordRaw(ctx, preflight, [
+      ctx.record(preflight.folder, [
         ctx.equal("HTTP status", preflight.status, 204),
         ctx.equal("Access-Control-Allow-Origin", preflight.headers["access-control-allow-origin"], "*"),
         ctx.equal("Access-Control-Allow-Methods", preflight.headers["access-control-allow-methods"], "GET,HEAD,OPTIONS"),
@@ -64,7 +64,7 @@ export const journeys = guarded([
     async run(/** @type {Ctx} */ ctx) {
       for (const id of ["default", "modules"]) {
         const answer = await raw(ctx, `read the ${id} workspace`, { path: `/i18n/${id}/en.json` });
-        recordRaw(ctx, answer, [ctx.equal("HTTP status", answer.status, 404)]);
+        ctx.record(answer.folder, [ctx.equal("HTTP status", answer.status, 404)]);
       }
     },
   },

@@ -10,9 +10,27 @@ const FILE_ATTEMPTS = 4;
 const FILE_WAIT_MS = 8000;
 
 /**
+ * Clicks a control until the expected Playwright event arrives, repeating at most four times in case the click
+ * lands before the page hydrates.
+ *
+ * @template T
+ * @param {Tab} tab The tab
+ * @param {{ role: string, name: string | RegExp, exact?: boolean }} target The control to click
+ * @param {() => Promise<T | null>} receive Starts waiting for the event and handles it
+ * @returns {Promise<T | null>} What `receive` returned, or null when nothing happened
+ */
+async function clickForFileEvent(tab, target, receive) {
+  for (let attempt = 0; attempt < FILE_ATTEMPTS; attempt += 1) {
+    const pending = receive();
+    await tab.click(target);
+    const result = await pending;
+    if (result !== null) return result;
+  }
+  return null;
+}
+
+/**
  * Clicks a control that saves a file and reads the file the browser received through Playwright's download event.
- * A click that lands before the page hydrates saves nothing, so the click is repeated, at most four times, while no
- * download has started.
  *
  * @param {Ctx} ctx The journey
  * @param {Tab} tab The tab
@@ -24,38 +42,19 @@ export async function downloadOf(ctx, tab, target) {
   mkdirSync(directory, { recursive: true });
   const destination = join(directory, "received");
   rmSync(destination, { force: true });
-  /** @type {string[]} */
-  const names = [];
-  for (let attempt = 0; attempt < FILE_ATTEMPTS; attempt += 1) {
-    const received = receiveDownload(tab, destination, names);
-    await tab.click(target);
-    if (await received) return { name: names[0] ?? "", text: readFileSync(destination, "utf8") };
-  }
-  return null;
-}
-
-/**
- * @param {Tab} tab The tab
- * @param {string} destination Where the downloaded file is saved
- * @param {string[]} names Receives the file name the page suggested
- * @returns {Promise<boolean>} Whether a download arrived and was saved
- */
-async function receiveDownload(tab, destination, names) {
-  return (
-    (await tab.page.waitForEvent("download", { timeout: FILE_WAIT_MS }).then(
+  return clickForFileEvent(tab, target, () =>
+    tab.page.waitForEvent("download", { timeout: FILE_WAIT_MS }).then(
       async (file) => {
-        names.push(String(file.suggestedFilename()));
         await file.saveAs(destination);
-        return true;
+        return { name: String(file.suggestedFilename()), text: readFileSync(destination, "utf8") };
       },
-      () => false,
-    )) === true
+      () => null,
+    ),
   );
 }
 
 /**
- * Clicks a control that opens the file chooser and gives the chooser a file, the way a person picks one. The click is
- * repeated, at most four times, while no chooser has opened.
+ * Clicks a control that opens the file chooser and gives the chooser a file, the way a person picks one.
  *
  * @param {Tab} tab The tab
  * @param {{ role: string, name: string | RegExp, exact?: boolean }} target The control that opens the chooser
@@ -63,27 +62,15 @@ async function receiveDownload(tab, destination, names) {
  * @returns {Promise<boolean>} Whether a chooser opened
  */
 export async function chooseFile(tab, target, file) {
-  for (let attempt = 0; attempt < FILE_ATTEMPTS; attempt += 1) {
-    const chosen = receiveChooser(tab, file);
-    await tab.click(target);
-    if (await chosen) return true;
-  }
-  return false;
-}
-
-/**
- * @param {Tab} tab The tab
- * @param {{ name: string, mimeType: string, buffer: Buffer }} file The file to choose
- * @returns {Promise<boolean>} Whether a chooser opened and took the file
- */
-async function receiveChooser(tab, file) {
   return (
-    (await tab.page.waitForEvent("filechooser", { timeout: FILE_WAIT_MS }).then(
-      async (chooser) => {
-        await chooser.setFiles(file);
-        return true;
-      },
-      () => false,
+    (await clickForFileEvent(tab, target, () =>
+      tab.page.waitForEvent("filechooser", { timeout: FILE_WAIT_MS }).then(
+        async (chooser) => {
+          await chooser.setFiles(file);
+          return true;
+        },
+        () => null,
+      ),
     )) === true
   );
 }

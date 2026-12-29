@@ -1,14 +1,15 @@
 import { currentUrl, downloadOf } from "../../files.mjs";
-import { fieldValue, freshId, lang, pick, readLocaleFile, seedWorkspace } from "../../lang.mjs";
+import { fieldValue, freshId, lang, parseJson, pick, readLocaleFile, seedWorkspace } from "../../lang.mjs";
 
 /** @typedef {import("../../lang.mjs").Ctx} Ctx */
 
 /**
  * @param {Ctx} ctx The journey
+ * @param {string} [prefix] The workspace id prefix
  * @returns {Promise<string>} A workspace where French lacks two of four keys and has one placeholder issue
  */
-async function queueWorkspace(ctx) {
-  const id = freshId(ctx, "qk");
+export async function queueWorkspace(ctx, prefix = "queue") {
+  const id = freshId(ctx, prefix);
   await seedWorkspace(ctx, id, {
     locales: ["en", "fr", "de"],
     keys: {
@@ -108,13 +109,7 @@ export const queueKeyJourneys = [
       await tab.signIn("admin");
       await tab.goto(`/modules/lang/language?workspace=${id}&locale=fr`);
       const file = await downloadOf(ctx, tab, { role: "button", name: "Download fr.json" });
-      /** @type {unknown} */
-      let saved = null;
-      try {
-        saved = JSON.parse(file?.text ?? "");
-      } catch {
-        saved = null;
-      }
+      const saved = parseJson(file?.text ?? "");
       await ctx.verify("the file is fr.json and holds the translated keys as a tree", [
         ctx.equal("file name", file?.name, "fr.json"),
         ctx.equal("messages", saved, { shop: { title: "Boutique" }, auth: { login: "Salut {nom}" } }),
