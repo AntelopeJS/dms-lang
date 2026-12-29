@@ -3,14 +3,11 @@ import { field, lang, objects, send, text } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 import type { JsonValue } from "../utils/json";
 
-const REQUEST_TIMEOUT_MS = 20_000;
-
 function itemIds(body: JsonValue): JsonValue[] {
   return objects(body, "items").map((item) => item.id);
 }
 
-describe("[integration] read routes over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] read routes over the HTTP API", () => {
   useWorkspaceStorage(true);
 
   it("read-routes-carry-what-the-docs-name: gives the workspaces, summary, figures, progress, About card, endpoint and languages table the extending page names", async () => {
@@ -91,8 +88,7 @@ describe("[integration] read routes over the HTTP API", function () {
   });
 });
 
-describe("[integration] read errors and rankings over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] read errors and rankings over the HTTP API", () => {
   useWorkspaceStorage(true);
 
   it("errors-carry-a-message-key-and-a-code: answers 404 unknown_workspace with a message key on every read route, and the public 404 names the workspace and the locale", async () => {

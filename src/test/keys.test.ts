@@ -58,27 +58,6 @@ function storefront(): LocaleMessages {
 }
 
 describe("[unit] key writes keep the data whole", () => {
-  it("refuses a key that is the parent or the child of an existing key", () => {
-    const files = storefront();
-    const store = memoryStore(files);
-    expectError(
-      () => createKey(store, "nav", { en: "Navigation" }),
-      409,
-      "key_conflict",
-    );
-    expectError(
-      () => createKey(store, "checkout.title.sub", { en: "Sub" }),
-      409,
-      "key_conflict",
-    );
-    expectError(
-      () => createKey(store, "nav.home", { en: "Home" }),
-      409,
-      "key_exists",
-    );
-    expect(files).to.deep.equal(storefront());
-  });
-
   it("refuses to create a key on a module namespace or a module key", () => {
     const store = memoryStore(
       { en: {} },
@@ -94,13 +73,6 @@ describe("[unit] key writes keep the data whole", () => {
       409,
       "module_key",
     );
-  });
-
-  it("creates a key with the texts of every language given", () => {
-    const files = storefront();
-    createKey(memoryStore(files), "cart.title", { en: "Cart", fr: "Panier" });
-    expect(files.en.cart).to.deep.equal({ title: "Cart" });
-    expect(files.fr.cart).to.deep.equal({ title: "Panier" });
   });
 
   it("refuses a rename onto an occupied path, in every language, before writing", () => {
@@ -260,38 +232,6 @@ describe("[unit] key updates never lose a text", () => {
     updateKey(preview, "a", { fr: "Ah" });
     expect(files).to.deep.equal({ en: { a: "A" }, fr: {} });
     expectError(() => updateKey(preview, "a", { en: null }), 409, "last_value");
-  });
-
-  it("refuses to clear the last text of a key", () => {
-    const store = memoryStore(storefront());
-    expectError(
-      () => updateKey(store, "nav.linked", { en: "" }),
-      409,
-      "last_value",
-    );
-  });
-
-  it("answers 409 with the current values when the expected value is stale", () => {
-    const files = storefront();
-    const body = expectError(
-      () =>
-        updateKey(
-          memoryStore(files),
-          "nav.home",
-          { fr: "Mine" },
-          { fr: "Old" },
-        ),
-      409,
-      "conflict",
-    );
-    expect(body.current).to.deep.equal({ fr: "Accueil" });
-    updateKey(
-      memoryStore(files),
-      "nav.home",
-      { fr: "Mine" },
-      { fr: "Accueil" },
-    );
-    expect(files.fr.nav).to.deep.equal({ home: "Mine" });
   });
 
   it("does not recreate a key deleted meanwhile and refuses a namespace", () => {

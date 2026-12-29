@@ -8,7 +8,6 @@ import { failure, field, lang, objects, send, text } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 import { readJson } from "./helpers/files";
 
-const REQUEST_TIMEOUT_MS = 20_000;
 const IMPORT_LINE_RE = /^import .*$/gm;
 
 interface I18nextOptions {
@@ -54,8 +53,7 @@ async function i18nextApp(snippet: string, language: string): Promise<i18n> {
   return app;
 }
 
-describe("[integration] languages over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] languages over the HTTP API", () => {
   const storage = useWorkspaceStorage(true);
   const rows = async (id: string) =>
     new Map(
@@ -179,8 +177,7 @@ describe("[integration] languages over the HTTP API", function () {
   });
 });
 
-describe("[integration] language confirmations and app snippets over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] language confirmations and app snippets over the HTTP API", () => {
   useWorkspaceStorage(true);
 
   it("removing-an-empty-language-asks-for-no-code: asks no code and offers no download for a language with no text, and does for one with a text", async () => {

@@ -10,10 +10,7 @@ import { join } from "node:path";
 import { folderContents, readText } from "./helpers/files";
 import { seedWorkspace } from "./helpers/lang-seed";
 
-const TIMEOUT_MS = 20_000;
-
-describe("[integration] Lang write actions: set-translation and create-key", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang write actions: set-translation and create-key", () => {
   const storage = useWorkspaceStorage(true);
 
   const contents = (id: string) => folderContents(storage.folder(id));
@@ -105,8 +102,7 @@ describe("[integration] Lang write actions: set-translation and create-key", fun
   });
 });
 
-describe("[integration] Lang write actions: editable gate", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang write actions: editable gate", () => {
   const storage = useWorkspaceStorage(true);
   const contents = (id: string) => folderContents(storage.folder(id));
 
@@ -166,8 +162,7 @@ describe("[integration] Lang write actions: editable gate", function () {
   });
 });
 
-describe("[integration] Lang write actions: reviews and languages", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang write actions: reviews and languages", () => {
   const storage = useWorkspaceStorage(true);
   const contents = (id: string) => folderContents(storage.folder(id));
 

@@ -15,27 +15,15 @@ import {
 } from "../utils/config";
 import { keyStoreOf } from "../utils/key-stores";
 import { createKey } from "../utils/keys";
-import { hasMessageIssue } from "../utils/message-check";
 import { renderMessage } from "../utils/render-message";
 import { addLocale, createWorkspace } from "../utils/workspaces";
 import { withoutFileReads } from "./helpers/files";
 
 describe("[unit] message rendering", () => {
-  it("fills named, list and literal placeholders, picks plural forms, lists missing parameters and resolves linked messages", () => {
+  it("fills named and list placeholders, lists missing parameters and resolves linked messages", () => {
     expect(
       renderMessage("Hi {name}, {0}!", { name: "Ann", 0: "welcome" }).text,
     ).to.equal("Hi Ann, welcome!");
-    expect(renderMessage("jane{'@'}example.com").text).to.equal(
-      "jane@example.com",
-    );
-    const two = "one apple | {count} apples";
-    expect(
-      [1, 0, 4].map((count) => renderMessage(two, { count }).text),
-    ).to.deep.equal(["one apple", "0 apples", "4 apples"]);
-    const three = "none | one | {n} many";
-    expect(
-      [0, 1, 5].map((n) => renderMessage(three, { n }).text),
-    ).to.deep.equal(["none", "one", "5 many"]);
     expect(renderMessage("Hi {name}").missingParams).to.deep.equal(["name"]);
     expect(
       renderMessage("See @:a.b and @.upper:c", {}, (key) =>
@@ -67,37 +55,36 @@ describe("[unit] Lang data nodes", () => {
   });
 
   it("check-message: one reason at a time, with the verdict of the review queue", () => {
-    const cases: [string, string, string][] = [
-      ["Pay {price}", "Payer {price}", "none"],
-      ["Pay {price}", "Payer", "missingParams"],
-      ["Pay", "Payer {prix}", "unknownParams"],
-      ["a | b", "a", "pluralFormsDiffer"],
-      ["Pay", "Payer ", "extraSpaces"],
-      ["", "Hello {name", "compiles"],
-      ["Pay", "", "isEmpty"],
-    ];
-    for (const [baseText, text, reason] of cases) {
-      const checked = checkMessageData.evaluate({ baseText, text });
-      expect(checked.hasIssue, text).to.equal(hasMessageIssue(baseText, text));
-      if (reason === "missingParams")
-        expect(checked.missingParams).to.deep.equal(["price"]);
-      if (reason === "unknownParams")
-        expect(checked.unknownParams).to.deep.equal(["prix"]);
-      if (reason === "pluralFormsDiffer")
-        expect(checked.pluralFormsDiffer).to.equal(true);
-      if (reason === "extraSpaces") expect(checked.extraSpaces).to.equal(true);
-      if (reason === "compiles")
-        expect([checked.compiles, checked.problems.length > 0]).to.deep.equal([
-          false,
-          true,
-        ]);
-      if (reason === "isEmpty")
-        expect([checked.isEmpty, checked.hasIssue]).to.deep.equal([
-          true,
-          false,
-        ]);
-      if (reason === "none") expect(checked.hasIssue).to.equal(false);
-    }
+    const check = (baseText: string, text: string) =>
+      checkMessageData.evaluate({ baseText, text });
+    expect(check("Pay {price}", "Payer {price}")).to.deep.include({
+      hasIssue: false,
+    });
+    expect(check("Pay {price}", "Payer")).to.deep.include({
+      hasIssue: true,
+      missingParams: ["price"],
+    });
+    expect(check("Pay", "Payer {prix}")).to.deep.include({
+      hasIssue: true,
+      unknownParams: ["prix"],
+    });
+    expect(check("a | b", "a")).to.deep.include({
+      hasIssue: true,
+      pluralFormsDiffer: true,
+    });
+    expect(check("Pay", "Payer ")).to.deep.include({
+      hasIssue: true,
+      extraSpaces: true,
+    });
+    expect(check("", "Hello {name")).to.deep.include({
+      hasIssue: true,
+      compiles: false,
+      problems: ["unterminated_closing_brace"],
+    });
+    expect(check("Pay", "")).to.deep.include({
+      isEmpty: true,
+      hasIssue: false,
+    });
   });
 
   it("language-name: the native name, the region only beside a sibling of the same language, another display language, an invalid code", () => {

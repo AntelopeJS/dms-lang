@@ -1,36 +1,19 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "chai";
-import {
-  getTranslationConfig,
-  setTranslationConfig,
-  type TranslationConfig,
-} from "../utils/config";
 import {
   getWorkspaceManifest,
   getWorkspaceSummary,
   listWorkspaces,
 } from "../utils/workspaces";
+import { useWorkspaceStorage } from "./helpers/api-suite";
 
 describe("[integration] a workspace manifest edited by hand", () => {
-  let directory: string;
-  let previous: TranslationConfig;
-
-  before(() => {
-    previous = getTranslationConfig();
-    directory = mkdtempSync(join(tmpdir(), "dms-lang-manifest-"));
-    setTranslationConfig({ workspacesDir: directory, editable: true });
-  });
-
-  after(() => {
-    setTranslationConfig(previous);
-    rmSync(directory, { recursive: true, force: true });
-  });
+  const storage = useWorkspaceStorage(true);
 
   function workspaceWith(id: string, manifest: string): void {
-    const folder = join(directory, id);
-    mkdirSync(folder);
+    const folder = storage.folder(id);
+    mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, "en.json"), "{}");
     writeFileSync(join(folder, "fr.json"), "{}");
     writeFileSync(join(folder, ".workspace.json"), manifest);

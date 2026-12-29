@@ -5,7 +5,6 @@ import { readJson, readText } from "./helpers/files";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const REQUEST_TIMEOUT_MS = 20_000;
 const ONE_KEY_COUNTS = {
   localeProgress: { en: 100, fr: 0 },
   localeMissing: { en: 0, fr: 1 },
@@ -14,8 +13,7 @@ const ONE_KEY_COUNTS = {
   incompleteKeys: 1,
 };
 
-describe("[integration] writing keys over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] writing keys over the HTTP API", () => {
   const storage = useWorkspaceStorage(true);
 
   it("create-translate-read: translates a key, its figures follow, and a changed placeholder is flagged as an issue", async () => {
@@ -104,8 +102,7 @@ describe("[integration] writing keys over the HTTP API", function () {
   });
 });
 
-describe("[integration] message syntax over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] message syntax over the HTTP API", () => {
   const storage = useWorkspaceStorage(true);
 
   it("message-syntax: refuses a bare @ and an open brace, accepts a quoted @ and plurals, and keeps the old text on a bad update", async () => {
@@ -168,8 +165,7 @@ describe("[integration] message syntax over the HTTP API", function () {
   });
 });
 
-describe("[integration] changing keys over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] changing keys over the HTTP API", () => {
   const storage = useWorkspaceStorage(true);
   const file = (id: string, locale: string) =>
     readJson(join(storage.folder(id), `${locale}.json`));
@@ -307,8 +303,7 @@ async function reportsIssue(
   return Array.isArray(issues) && issues.includes("fr");
 }
 
-describe("[integration] what makes a translation an issue, over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] what makes a translation an issue, over the HTTP API", () => {
   useWorkspaceStorage(true);
 
   it("edge-spaces-are-an-issue: flags a space at an end the base text does not have, not one the base has", async () => {
@@ -373,8 +368,7 @@ describe("[integration] what makes a translation an issue, over the HTTP API", f
   });
 });
 
-describe("[integration] texts and files of keys over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] texts and files of keys over the HTTP API", () => {
   const storage = useWorkspaceStorage(true);
 
   it("spaces-only-text-is-missing: counts a text of spaces only, written in a language file by hand, as no text", async () => {

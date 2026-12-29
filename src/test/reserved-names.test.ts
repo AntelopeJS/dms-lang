@@ -1,15 +1,9 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect } from "chai";
 import { z } from "zod";
-import {
-  getTranslationConfig,
-  setTranslationConfig,
-  type TranslationConfig,
-} from "../utils/config";
 import { createWorkspace } from "../utils/workspaces";
 import { expectError } from "./errors";
+import { useWorkspaceStorage } from "./helpers/api-suite";
 import { readJson } from "./helpers/files";
 
 const LOCALE_DIR = join(__dirname, "../../frontend-vue/i18n/locales");
@@ -34,22 +28,7 @@ function hintedReservedNames(locale: string): string[] {
 }
 
 describe("[integration] reserved workspace names", () => {
-  let directory: string;
-  let previous: TranslationConfig;
-
-  before(() => {
-    previous = getTranslationConfig();
-    directory = mkdtempSync(join(tmpdir(), "dms-lang-reserved-"));
-    setTranslationConfig({
-      workspacesDir: join(directory, "ws"),
-      editable: true,
-    });
-  });
-
-  after(() => {
-    setTranslationConfig(previous);
-    rmSync(directory, { recursive: true, force: true });
-  });
+  useWorkspaceStorage(true);
 
   for (const locale of LOCALES)
     it(`refuses every name the ${locale} hint calls reserved`, () => {

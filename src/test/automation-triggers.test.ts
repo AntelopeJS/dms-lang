@@ -17,10 +17,7 @@ import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 import { capture, PROCEDURE_ID, step } from "./helpers/automation";
 import { useProjectFiles } from "./helpers/project";
 
-const TIMEOUT_MS = 30_000;
-
-describe("[integration] lang.translations-changed", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] lang.translations-changed", () => {
   const storage = useWorkspaceStorage(true);
 
   it("every-route-write: each write through the API fires once, in order, with its operation, keys and the user who wrote", async () => {
@@ -140,8 +137,7 @@ describe("[integration] lang.translations-changed", function () {
   });
 });
 
-describe("[integration] lang.translations-changed: filters and loop protection", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] lang.translations-changed: filters and loop protection", () => {
   useWorkspaceStorage(true);
 
   it("filters-and-caps: workspace, operations and keyPrefix filters, a 600-key import capped at 500 keys, and deactivate stops delivery", async () => {
@@ -247,8 +243,7 @@ describe("[integration] lang.translations-changed: filters and loop protection",
   });
 });
 
-describe("[integration] lang.base-text-changed and lang.language-completed", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] lang.base-text-changed and lang.language-completed", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
 
@@ -368,8 +363,7 @@ describe("[integration] lang.base-text-changed and lang.language-completed", fun
   });
 });
 
-describe("[integration] lang.coverage-below", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] lang.coverage-below", () => {
   const storage = useWorkspaceStorage(true);
 
   it("transitions: seeds without firing, fires on the drop below the threshold once, again after recovering, and sees a hand-edited file", async () => {
@@ -452,8 +446,7 @@ describe("[integration] lang.coverage-below", function () {
   });
 });
 
-describe("[integration] lang.module-texts-changed", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] lang.module-texts-changed", () => {
   useWorkspaceStorage(true);
   let directory = "";
   before(() => {

@@ -1,35 +1,19 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { expect } from "chai";
-import {
-  getTranslationConfig,
-  setTranslationConfig,
-  type TranslationConfig,
-} from "../utils/config";
 import { readJson } from "../utils/json";
 import { resolveFlat } from "../utils/resolve";
 import { addLocale, createWorkspace } from "../utils/workspaces";
+import { useWorkspaceStorage } from "./helpers/api-suite";
 
 const NOT_OBJECTS = ['"hello"', '["a", "b"]', "5", "null", "true"];
 
 describe("[integration] a language file whose root is not an object", () => {
-  let directory: string;
-  let previous: TranslationConfig;
-
-  before(() => {
-    previous = getTranslationConfig();
-    directory = mkdtempSync(join(tmpdir(), "dms-lang-root-"));
-    setTranslationConfig({ workspacesDir: directory, editable: true });
-  });
-
-  after(() => {
-    setTranslationConfig(previous);
-    rmSync(directory, { recursive: true, force: true });
-  });
+  const storage = useWorkspaceStorage(true);
 
   it("is read as an empty file, like a file that is not JSON", () => {
-    const file = join(directory, "root.json");
+    const file = storage.folder("root.json");
+    mkdirSync(dirname(file), { recursive: true });
     for (const text of [...NOT_OBJECTS, "{ broken"]) {
       writeFileSync(file, text);
       expect(readJson(file), text).to.deep.equal({});
@@ -43,8 +27,8 @@ describe("[integration] a language file whose root is not an object", () => {
       const workspace = `root-${index}`;
       createWorkspace(workspace, { code: "en" });
       addLocale(workspace, { code: "fr" });
-      writeFileSync(join(directory, workspace, "en.json"), text);
-      writeFileSync(join(directory, workspace, "fr.json"), '{"a":"A"}');
+      writeFileSync(join(storage.folder(workspace), "en.json"), text);
+      writeFileSync(join(storage.folder(workspace), "fr.json"), '{"a":"A"}');
       expect(
         resolveFlat(workspace).rows.map((row) => row.key),
         text,

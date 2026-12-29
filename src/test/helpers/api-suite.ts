@@ -13,8 +13,6 @@ const SETUP_TIMEOUT_MS = 60_000;
 
 /** The folders of the workspaces a suite created. */
 export interface WorkspaceStorage {
-  /** The folder holding one folder per created workspace. */
-  root(): string;
   /** The folder of one created workspace. */
   folder(id: string): string;
   /** The names in the folder of one created workspace, sorted; none when it is gone. */
@@ -42,7 +40,6 @@ export function useWorkspaceStorage(editable: boolean): WorkspaceStorage {
   });
   const root = () => getTranslationConfig().workspacesDir;
   return {
-    root,
     folder: (id) => join(root(), id),
     files(id) {
       try {

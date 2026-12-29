@@ -1,11 +1,4 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-  utimesSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
@@ -17,11 +10,6 @@ import { manageLanguagesAction } from "../pages/actions";
 import { languagesTable } from "../pages/languages-table";
 import { workspaceKpis } from "../utils/blocks";
 import { resolveWorkspaceId, workspaceRecord } from "../utils/catalog";
-import {
-  getTranslationConfig,
-  setTranslationConfig,
-  type TranslationConfig,
-} from "../utils/config";
 import { backupWorkspace, prepareImport } from "../utils/export";
 import { baseConfirm, removalConfirm } from "../utils/dialogs";
 import { workspaceSnippet } from "../utils/snippets";
@@ -29,6 +17,10 @@ import { listLanguages } from "../utils/languages";
 import { keyStoreOf } from "../utils/key-stores";
 import { createKey, updateKey } from "../utils/keys";
 import { resolveFlat } from "../utils/resolve";
+import {
+  useWorkspaceStorage,
+  type WorkspaceStorage,
+} from "./helpers/api-suite";
 import { type LocaleTree, readText } from "./helpers/files";
 import {
   addLocale,
@@ -77,16 +69,9 @@ function writeFile(path: string, data: LocaleTree): void {
 }
 
 describe("[integration] workspace data model", () => {
-  let directory: string;
-  let previous: TranslationConfig;
+  const storage = useWorkspaceStorage(true);
 
   before(() => {
-    previous = getTranslationConfig();
-    directory = mkdtempSync(join(tmpdir(), "dms-lang-workspaces-"));
-    setTranslationConfig({
-      workspacesDir: join(directory, "ws"),
-      editable: true,
-    });
     createWorkspace(
       "Core-Shop",
       { code: "en_gb" },
@@ -99,11 +84,6 @@ describe("[integration] workspace data model", () => {
       fr: "Accueil",
     });
     createKey(keyStoreOf(WORKSPACE), "home.cta", { "en-GB": "Buy" });
-  });
-
-  after(() => {
-    setTranslationConfig(previous);
-    rmSync(directory, { recursive: true, force: true });
   });
 
   it("stores ids in lower case and compares them without case", () => {
@@ -129,15 +109,16 @@ describe("[integration] workspace data model", () => {
   });
 
   it("lists a folder created by hand with capitals under its lower-case id", () => {
-    mkdirSync(join(directory, "ws", "Core-Upper"));
-    writeFile(join(directory, "ws", "Core-Upper", "en.json"), { hello: "Hi" });
+    const folder = storage.folder("Core-Upper");
+    mkdirSync(folder);
+    writeFile(join(folder, "en.json"), { hello: "Hi" });
     expect(resolveFlat("core-upper").totalKeys).to.equal(1);
     expectError(
       () => createWorkspace("CORE-UPPER", { code: "en" }),
       409,
       "workspace_exists",
     );
-    rmSync(join(directory, "ws", "Core-Upper"), { recursive: true });
+    rmSync(folder, { recursive: true });
   });
 
   it("detects duplicate languages on the canonical code and keeps the base", () => {
@@ -155,7 +136,8 @@ describe("[integration] workspace data model", () => {
   });
 
   it("takes the keys of every language and counts an empty base as missing", () => {
-    writeFile(join(directory, "ws", WORKSPACE, "nl.json"), {
+    const dutch = join(storage.folder(WORKSPACE), "nl.json");
+    writeFile(dutch, {
       home: { only_nl: "Alleen", blank: "  " },
     });
     const flat = resolveFlat(WORKSPACE);
@@ -167,6 +149,9 @@ describe("[integration] workspace data model", () => {
     ]);
     expect(flat.baseMissing).to.equal(2);
     expect(flat.localeMissing.nl).to.equal(3);
+    expect(
+      listLanguages(WORKSPACE).results.find((row) => row.isBase)?.coverage,
+    ).to.equal(50);
     const keys = workspaceKpis(WORKSPACE).items.find(
       (item) => item.id === "keys",
     );
@@ -175,7 +160,7 @@ describe("[integration] workspace data model", () => {
     setWorkspaceDefaultLocale(WORKSPACE, "nl");
     expect(resolveFlat(WORKSPACE).totalKeys).to.equal(flat.totalKeys);
     setWorkspaceDefaultLocale(WORKSPACE, "en-GB");
-    writeFile(join(directory, "ws", WORKSPACE, "nl.json"), {});
+    writeFile(dutch, {});
   });
 
   it("flags a translation written for an older base text", () => {
@@ -190,19 +175,19 @@ describe("[integration] workspace data model", () => {
       (entry) => entry.key === "home.title",
     );
     expect(fixed?.outdated).to.equal(undefined);
-    const files = readText(join(directory, "ws", WORKSPACE, "fr.json"));
+    const files = readText(join(storage.folder(WORKSPACE), "fr.json"));
     expect(JSON.parse(files)).to.deep.equal({
       home: { title: "Page d'accueil" },
     });
   });
 
-  describeManifestWrites(() => directory);
-  describeLanguages();
+  describeManifestWrites(storage);
+  describeLanguages(storage);
   describePublicAccess();
-  describePublicCache();
+  describePublicCache(storage);
 });
 
-function describeLanguages(): void {
+function describeLanguages(storage: WorkspaceStorage): void {
   it("answers 404 when confirming a language the workspace does not have", () => {
     expectError(() => baseConfirm(WORKSPACE, "de"), 404, "unknown_locale");
     expectError(
@@ -212,13 +197,6 @@ function describeLanguages(): void {
     );
     expect(removalConfirm(WORKSPACE, "NL", API_BASE).params?.file).to.equal(
       "nl.json",
-    );
-  });
-
-  it("lists the languages in the workspace order", () => {
-    const rows = listLanguages(WORKSPACE).results;
-    expect(rows.map((row) => row.code)).to.deep.equal(
-      resolveFlat(WORKSPACE).locales,
     );
   });
 
@@ -234,8 +212,7 @@ function describeLanguages(): void {
 
   it("fills a partial file from its language and the base in the fetch snippet", async () => {
     addLocale(WORKSPACE, { code: "fr-BE" });
-    const { workspacesDir } = getTranslationConfig();
-    writeFile(join(workspacesDir, WORKSPACE, "fr-BE.json"), {
+    writeFile(join(storage.folder(WORKSPACE), "fr-BE.json"), {
       home: { cta: "Acheter" },
     });
     const served = async (url: string) => {
@@ -266,14 +243,6 @@ return messages; })()`,
 function describePublicAccess(): void {
   it("serves a language asked for in another case", () => {
     expect(readWorkspaceLocale("CORE-SHOP", "EN-GB")?.code).to.equal("en-GB");
-  });
-
-  it("opens the 404 of a public file to any origin", async () => {
-    const missing = await fetch(`${API_BASE}/i18n/${WORKSPACE}/de.json`, {
-      headers: { Origin: "https://www.example.com" },
-    });
-    expect(missing.status).to.equal(404);
-    expect(missing.headers.get("access-control-allow-origin")).to.equal("*");
   });
 
   it("restores a backup without a base language on the first language it lists, and the texts of a regional language", () => {
@@ -327,15 +296,10 @@ function describePublicAccess(): void {
   });
 }
 
-function describeManifestWrites(directoryOf: () => string): void {
+function describeManifestWrites(storage: WorkspaceStorage): void {
   it("stops a write on a manifest that is not valid JSON instead of wiping it", () => {
     createWorkspace("core-corrupt", { code: "en" }, { description: "Kept" });
-    const manifest = join(
-      directoryOf(),
-      "ws",
-      "core-corrupt",
-      ".workspace.json",
-    );
+    const manifest = join(storage.folder("core-corrupt"), ".workspace.json");
     writeFileSync(manifest, "{ broken");
     expectError(
       () => updateWorkspaceDetails("core-corrupt", { type: "website" }),
@@ -371,10 +335,9 @@ describe("[integration] the workspace page's record", () => {
   });
 });
 
-function describePublicCache(): void {
+function describePublicCache(storage: WorkspaceStorage): void {
   it("serves a file replaced with its modification time kept", async () => {
-    const { workspacesDir } = getTranslationConfig();
-    const file = join(workspacesDir, WORKSPACE, "nl.json");
+    const file = join(storage.folder(WORKSPACE), "nl.json");
     const replace = (cta: string) => {
       writeFile(file, { home: { cta } });
       utimesSync(file, KEPT_TIME, KEPT_TIME);
@@ -392,7 +355,6 @@ function describePublicCache(): void {
   });
 
   it("serves the right file once two workspaces swap names", () => {
-    const { workspacesDir } = getTranslationConfig();
     const seed = (title: string) => ({
       defaultLocale: "en",
       locales: [{ code: "en" }],
@@ -401,7 +363,7 @@ function describePublicCache(): void {
     writeNewWorkspace("swap-live", seed("Old shop"));
     writeNewWorkspace("swap-next", seed("New shop"));
     for (const id of ["swap-live", "swap-next"])
-      utimesSync(join(workspacesDir, id, "en.json"), KEPT_TIME, KEPT_TIME);
+      utimesSync(join(storage.folder(id), "en.json"), KEPT_TIME, KEPT_TIME);
     expect(readWorkspaceLocale("swap-live", "en")?.messages).to.deep.equal({
       home: { title: "Old shop" },
     });

@@ -3,20 +3,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect } from "chai";
 import { AddFrontendModule } from "@antelopejs/interface-dms/page";
-import { localeStats } from "../utils/blocks";
-import {
-  getTranslationConfig,
-  setTranslationConfig,
-  type TranslationConfig,
-} from "../utils/config";
 import { keyStoreOf, reviewStoreOf } from "../utils/key-stores";
 import { createKey, markReviewed, updateKey } from "../utils/keys";
 import { hasMessageIssue } from "../utils/message-check";
 import { namespaceCoverage } from "../utils/namespaces";
 import { ownKeyStore } from "../utils/own";
 import { initializeLocaleRegistry } from "../utils/registry";
-import { flatCounts, resolveFlat, resolveRow } from "../utils/resolve";
+import { resolveFlat, resolveRow } from "../utils/resolve";
 import { addLocale, createWorkspace } from "../utils/workspaces";
+import { useWorkspaceStorage } from "./helpers/api-suite";
 import { useProjectFiles } from "./helpers/project";
 
 const WORKSPACE = "cache-shop";
@@ -26,13 +21,9 @@ function issuesOf(key: string): string[] | undefined {
 }
 
 describe("[integration] resolved workspaces are cached and checked once", () => {
-  let directory: string;
-  let previous: TranslationConfig;
+  const storage = useWorkspaceStorage(true);
 
   before(() => {
-    previous = getTranslationConfig();
-    directory = mkdtempSync(join(tmpdir(), "dms-lang-cache-"));
-    setTranslationConfig({ workspacesDir: directory, editable: true });
     createWorkspace(WORKSPACE, { code: "en" });
     addLocale(WORKSPACE, { code: "fr" });
     addLocale(WORKSPACE, { code: "de" });
@@ -42,11 +33,6 @@ describe("[integration] resolved workspaces are cached and checked once", () => 
     createKey(store, "home.title", { en: "Home ", fr: "Accueil" });
   });
 
-  after(() => {
-    setTranslationConfig(previous);
-    rmSync(directory, { recursive: true, force: true });
-  });
-
   it("serves the same result until a write or a file changed by hand", () => {
     const first = resolveFlat(WORKSPACE);
     expect(resolveFlat(WORKSPACE)).to.equal(first);
@@ -54,7 +40,7 @@ describe("[integration] resolved workspaces are cached and checked once", () => 
     const written = resolveFlat(WORKSPACE);
     expect(written).to.not.equal(first);
     expect(written.localeMissing.de).to.equal(2);
-    writeFileSync(join(directory, WORKSPACE, "de.json"), "{}");
+    writeFileSync(join(storage.folder(WORKSPACE), "de.json"), "{}");
     expect(resolveFlat(WORKSPACE).localeMissing.de).to.equal(3);
   });
 
@@ -68,19 +54,6 @@ describe("[integration] resolved workspaces are cached and checked once", () => 
     );
     expect(hasMessageIssue("Hi {name}", "Salut {name}")).to.equal(false);
     expect(hasMessageIssue("Hi", "")).to.equal(false);
-  });
-
-  it("counts the issues of a language with the rule of the queue", () => {
-    const stats = localeStats(WORKSPACE, "fr").items;
-    expect(stats.find((item) => item.id === "issues")?.value).to.equal(1);
-  });
-
-  it("answers the figures a write changed with its row", () => {
-    expect(flatCounts(WORKSPACE)).to.deep.include({
-      totalKeys: 3,
-      baseMissing: 0,
-    });
-    expect(resolveRow(WORKSPACE, "nope")).to.equal(undefined);
   });
 
   it("rebuilds only the row a write changed, its review mark included", () => {

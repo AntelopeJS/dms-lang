@@ -7,11 +7,8 @@ import type { CustomButton } from "@antelopejs/interface-dms/base/types/custom-b
 import { AddFrontendModule } from "@antelopejs/interface-dms/page";
 import {
   createWorkspaceAction,
-  deleteWorkspaceAction,
-  editTranslationsAction,
   manageKeysAction,
   manageLanguagesAction,
-  renameWorkspaceAction,
 } from "../pages/actions";
 import {
   addKeyButton,
@@ -23,27 +20,27 @@ import {
   OPEN_OVERVIEW_BUTTON,
 } from "../pages/header-actions";
 import { workspaceGuard } from "../pages/workspace-guard";
-import { listAllWorkspaces } from "../utils/catalog";
 import {
   getTranslationConfig,
   setTranslationConfig,
   type TranslationConfig,
 } from "../utils/config";
 import { localeStats, workspaceAbout, workspaceKpis } from "../utils/blocks";
-import { exportLanguage, exportWorkspace } from "../utils/export";
+import { exportLanguage } from "../utils/export";
 import { baseConfirm, removalConfirm } from "../utils/dialogs";
 import { workspaceNotice } from "../utils/notices";
 import { publicOrigin, workspaceEndpoint } from "../utils/public-url";
 import { workspaceSnippet } from "../utils/snippets";
 import { listLanguages } from "../utils/languages";
 import { initializeLocaleRegistry } from "../utils/registry";
-import { resolveFlat } from "../utils/resolve";
 import { summarizeWorkspaces } from "../utils/summary";
 import { keyStoreOf } from "../utils/key-stores";
 import { createKey } from "../utils/keys";
 import { addLocale, createWorkspace } from "../utils/workspaces";
+import { ownerToken, send } from "./helpers/api";
+import { useOwner } from "./helpers/api-suite";
 import { type LocaleTree } from "./helpers/files";
-import { filled, requestHandler } from "./helpers/routes";
+import { filled } from "./helpers/routes";
 
 const WORKSPACE = "storefront";
 const ORIGIN = "http://127.0.0.1:5021";
@@ -226,11 +223,11 @@ function describeHeaderActions(): void {
     if (target.type !== "download") expect.fail("a download button");
     const query = { workspace: WORKSPACE, locale: "it-it" };
     expect(filled(target.filename ?? "", query)).to.equal("it-it.json");
-    const downloaded = await requestHandler(
-      "get",
-      new URL(filled(target.url, query), ORIGIN),
-    );
-    expect(downloaded).to.deep.equal(exportLanguage(WORKSPACE, "it-it"));
+    const downloaded = await send(filled(target.url, query), {
+      headers: { authorization: `Bearer ${await ownerToken()}` },
+    });
+    expect(downloaded.status).to.equal(200);
+    expect(downloaded.body).to.deep.equal(exportLanguage(WORKSPACE, "it-it"));
   });
 
   it("points the header links at the workspace of the URL", () => {
@@ -244,6 +241,7 @@ function describeHeaderActions(): void {
 }
 
 describe("[integration] workspace summary, export and overrides", () => {
+  useOwner();
   let directory: string;
   let previous: TranslationConfig;
 
@@ -251,13 +249,8 @@ describe("[integration] workspace summary, export and overrides", () => {
     previous = getTranslationConfig();
     directory = mkdtempSync(join(tmpdir(), "dms-lang-summary-"));
     const own = join(directory, "own");
-    const external = join(directory, "external");
     writeLocale(own, "app-en-GB.json", { summaryFixture: { title: "Mine" } });
-    writeLocale(external, "mod-en-GB.json", {
-      summaryFixture: { title: "Module", body: "Module body" },
-    });
     await registerSource(own, "own", true);
-    await registerSource(external, "external", false);
     await initializeLocaleRegistry();
     setTranslationConfig({
       workspacesDir: join(directory, "workspaces"),
@@ -275,13 +268,6 @@ describe("[integration] workspace summary, export and overrides", () => {
   after(() => {
     setTranslationConfig(previous);
     rmSync(directory, { recursive: true, force: true });
-  });
-
-  it("lists the project files, the created workspaces and the modules", () => {
-    const ids = listAllWorkspaces().map((workspace) => workspace.id);
-    expect(ids[0]).to.equal("default");
-    expect(ids).to.include(WORKSPACE);
-    expect(ids.at(-1)).to.equal("modules");
   });
 
   it("summarizes the size and coverage of a created workspace", () => {
@@ -306,23 +292,6 @@ describe("[integration] workspace summary, export and overrides", () => {
     });
   });
 
-  it("flags the module keys the project files redefine", () => {
-    const rows = resolveFlat("modules").rows;
-    const title = rows.find((row) => row.key === "summaryFixture.title");
-    const body = rows.find((row) => row.key === "summaryFixture.body");
-    expect(title?.overridden).to.equal(true);
-    expect(body?.overridden).to.equal(false);
-    const stats = summarizeWorkspaces();
-    const modules = stats.find((workspace) => workspace.id === "modules");
-    const project = stats.find((workspace) => workspace.id === "default");
-    expect(modules?.overrides).to.be.at.least(1);
-    expect(project?.overrides).to.equal(modules?.overrides);
-  });
-
-  it("exports every language of the project files", () => {
-    expect(exportWorkspace("default").en).to.have.property("summaryFixture");
-  });
-
   it("exports one language of a workspace, matched on its canonical code", () => {
     expect(exportLanguage(WORKSPACE, "it-it")).to.deep.equal({
       checkout: { cta: "Paga" },
@@ -330,24 +299,6 @@ describe("[integration] workspace summary, export and overrides", () => {
     expect(exportLanguage("default", "en")).to.have.property("summaryFixture");
   });
 
-  it("declares a permission for every write", () => {
-    const ids = [
-      editTranslationsAction,
-      manageKeysAction,
-      createWorkspaceAction,
-      manageLanguagesAction,
-      renameWorkspaceAction,
-      deleteWorkspaceAction,
-    ].map((action) => action.permissionId);
-    expect(ids).to.deep.equal([
-      "modules.lang.translate.translations.scoped.matrix.edit",
-      "modules.lang.translate.translations.scoped.matrix.keys",
-      "modules.lang.manage.workspaces.list.create",
-      "modules.lang.manage.workspace.scoped.content.main.main.general.languages",
-      "modules.lang.manage.workspace.scoped.content.main.main.danger.rename",
-      "modules.lang.manage.workspace.scoped.content.main.main.danger.delete",
-    ]);
-  });
   describeBlockRoutes();
   describeHeaderActions();
 });

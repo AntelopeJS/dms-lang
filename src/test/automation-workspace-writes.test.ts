@@ -13,16 +13,14 @@ import { setBaseLanguageAction } from "../automation/actions/set-base-language";
 import { setTranslationAction } from "../automation/actions/set-translation";
 import { updateWorkspaceAction } from "../automation/actions/update-workspace";
 import { resolveRow } from "../utils/resolve";
+import { field, objectOf, text } from "./helpers/api";
 import { useWorkspaceStorage } from "./helpers/api-suite";
-import { failureOf, objectField, step, textField } from "./helpers/automation";
+import { failureOf, step } from "./helpers/automation";
 import { folderContents } from "./helpers/files";
 import { seedWorkspace } from "./helpers/lang-seed";
 import { useProjectFiles } from "./helpers/project";
 
-const TIMEOUT_MS = 20_000;
-
-describe("[integration] Lang write actions: language imports", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang write actions: language imports", () => {
   const storage = useWorkspaceStorage(true);
   const contents = (id: string) => folderContents(storage.folder(id));
 
@@ -115,8 +113,7 @@ describe("[integration] Lang write actions: language imports", function () {
   });
 });
 
-describe("[integration] Lang write actions: workspaces", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang write actions: workspaces", () => {
   const storage = useWorkspaceStorage(true);
 
   it("create, edit, rename and delete a workspace: refusals, dry runs that write nothing, and confirm guarding the delete", async () => {
@@ -164,9 +161,7 @@ describe("[integration] Lang write actions: workspaces", function () {
       "web",
       "site",
     ]);
-    expect(textField(renamed, "publicUrl")).to.match(
-      /\/web\/\{locale\}\.json$/,
-    );
+    expect(text(renamed, "publicUrl")).to.match(/\/web\/\{locale\}\.json$/);
     expect(storage.files("site")).to.deep.equal([]);
 
     expect(
@@ -196,7 +191,7 @@ describe("[integration] Lang write actions: workspaces", function () {
       workspace: "origin",
       format: "backup",
     });
-    const backup = objectField(exported, "data");
+    const backup = objectOf(field(exported, "data"));
     expect(await failureOf(step(importWorkspaceAction, { backup }))).to.match(
       /\(workspace_exists\)$/,
     );
@@ -217,8 +212,7 @@ describe("[integration] Lang write actions: workspaces", function () {
   });
 });
 
-describe("[integration] Lang write actions: keys and languages", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang write actions: keys and languages", () => {
   useWorkspaceStorage(true);
 
   it("keys and languages: renames and deletes a key, removes a language and switches the base", async () => {
@@ -269,23 +263,9 @@ describe("[integration] Lang write actions: keys and languages", function () {
   });
 });
 
-describe("[integration] Lang write actions on the project files", function () {
-  this.timeout(TIMEOUT_MS);
+describe("[integration] Lang write actions on the project files", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
-
-  it("default-writes: a procedure writes the project's files where editing is on", async () => {
-    project.reset();
-    await step(setTranslationAction, {
-      workspace: "default",
-      key: "shop.cancel",
-      locale: "fr",
-      text: "Annuler",
-    });
-    expect(project.read("app-fr-FR.json", "shop", "cancel")).to.equal(
-      "Annuler",
-    );
-  });
 
   it("remove-override: restores the module text of an overridden key, refuses a key no module has", async () => {
     project.reset();

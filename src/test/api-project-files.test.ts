@@ -9,8 +9,6 @@ import { type Answer, field, lang, objects, text } from "./helpers/api";
 import { useWorkspaceStorage } from "./helpers/api-suite";
 import { useProjectFiles } from "./helpers/project";
 
-const REQUEST_TIMEOUT_MS = 20_000;
-
 /** A write of a key of the project files. */
 function write(
   method: string,
@@ -28,8 +26,7 @@ async function projectRows(): Promise<Map<string, JsonValue | undefined>> {
   );
 }
 
-describe("[integration] the project files over the HTTP API: reading", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] the project files over the HTTP API: reading", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
 
@@ -114,8 +111,7 @@ describe("[integration] the project files over the HTTP API: reading", function 
   });
 });
 
-describe("[integration] the project files over the HTTP API: writing", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] the project files over the HTTP API: writing", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
 
@@ -175,8 +171,7 @@ describe("[integration] the project files over the HTTP API: writing", function 
   });
 });
 
-describe("[integration] the project files over the HTTP API: changing and dropping", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] the project files over the HTTP API: changing and dropping", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
 
@@ -285,8 +280,7 @@ describe("[integration] the project files over the HTTP API: changing and droppi
   });
 });
 
-describe("[integration] the texts of the installed modules over the HTTP API", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] the texts of the installed modules over the HTTP API", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
   const KEY = "dms.button.save_changes";
@@ -449,8 +443,7 @@ function useLateModule(): LateModule {
   };
 }
 
-describe("[integration] frontend modules registered while the module runs", function () {
-  this.timeout(REQUEST_TIMEOUT_MS);
+describe("[integration] frontend modules registered while the module runs", () => {
   useWorkspaceStorage(true);
   const project = useProjectFiles();
   const late = useLateModule();
