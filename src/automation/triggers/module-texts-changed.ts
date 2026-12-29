@@ -38,21 +38,6 @@ interface Snapshot {
   totalKeys: number;
 }
 
-export interface ModuleTextsPayload {
-  [field: string]: string | string[] | number | boolean;
-  deliveryId: string;
-  modulesAdded: string[];
-  modulesRemoved: string[];
-  keysAdded: string[];
-  keysRemoved: string[];
-  keysChanged: string[];
-  overriddenChanged: string[];
-  keyCount: number;
-  keysTruncated: boolean;
-  totalKeys: number;
-  at: string;
-}
-
 /** An armed watcher: `settle` diffs now against the baseline, `stop` ends it. */
 export interface ModuleTextsHandle {
   stop(): void;
@@ -84,11 +69,7 @@ function snapshot(): Snapshot {
   };
 }
 
-function diffOf(
-  before: Snapshot,
-  after: Snapshot,
-  prefix: string,
-): ModuleTextsPayload | undefined {
+function diffOf(before: Snapshot, after: Snapshot, prefix: string) {
   const inScope = (key: string) => matchesPrefix(key, prefix);
   const added = [...after.texts.keys()].filter(
     (key) => !before.texts.has(key) && inScope(key),
@@ -154,7 +135,7 @@ const STRING_LIST = {
  */
 export const moduleTextsChangedTrigger: TriggerType<
   ModuleTextsChangedConfig,
-  ModuleTextsPayload,
+  NonNullable<ReturnType<typeof diffOf>>,
   ModuleTextsHandle
 > = {
   id: ID,

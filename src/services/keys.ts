@@ -17,11 +17,9 @@ import {
   type ImportMode,
   importTexts,
 } from "../utils/import-texts";
-import { validateKeyPath } from "../utils/json";
 import { findLocale } from "../utils/locale-codes";
 import { assertEditable } from "../utils/workspaces";
 import {
-  announceWrite,
   countsBeforeWrite,
   recordBaseChange,
   recordChange,
@@ -57,10 +55,6 @@ function storeLocales(store: KeyStore, codes: string[]): string[] {
   return codes.flatMap((code) => findLocale(store.locales, code) ?? []);
 }
 
-function keyOf(path: string): string {
-  return validateKeyPath(path).join(".");
-}
-
 export interface CreateKeyRequest {
   workspace: string;
   path: string;
@@ -76,9 +70,8 @@ export function createKeyService(
   const { id, store, target } = editableStore(request.workspace, options);
   const before = countsBeforeWrite(id, options);
   createKey(target, request.path, request.values, request.before);
-  const key = keyOf(request.path);
+  const key = request.path;
   if (!options.dryRun) {
-    announceWrite(writer, id, [key]);
     const locales = Object.entries(request.values)
       .filter(([, text]) => text !== null && text.trim() !== "")
       .map(([code]) => code);
@@ -113,9 +106,8 @@ export function updateKeyService(
     request.values,
     request.expected,
   );
-  const key = keyOf(request.path);
+  const key = request.path;
   if (!options.dryRun) {
-    announceWrite(writer, id, [key]);
     const change = recordChange(
       writer,
       id,
@@ -144,9 +136,8 @@ export function renameKeyService(
 ): KeyWrite {
   const { id, store, target } = editableStore(request.workspace, options);
   const key = renameKey(target, request.path, request.newPath);
-  const previousKey = keyOf(request.path);
+  const previousKey = request.path;
   if (!options.dryRun) {
-    announceWrite(writer, id, [previousKey, key]);
     recordChange(writer, id, "key-renamed", {
       keys: [key],
       previousKey,
@@ -169,9 +160,8 @@ export function deleteKeyService(
   const { id, store, target } = editableStore(request.workspace, options);
   const before = countsBeforeWrite(id, options);
   deleteKey(target, request.path);
-  const key = keyOf(request.path);
+  const key = request.path;
   if (!options.dryRun) {
-    announceWrite(writer, id, [key]);
     recordChange(
       writer,
       id,
@@ -199,9 +189,8 @@ export function removeOverrideService(
   const { id, store, target } = editableStore(request.workspace, options);
   const before = countsBeforeWrite(id, options);
   const removed = removeOverride(target, request.path, request.locales);
-  const key = keyOf(request.path);
+  const key = request.path;
   if (!options.dryRun && removed.locales.length) {
-    announceWrite(writer, id, [key]);
     const change = recordChange(
       writer,
       id,
@@ -225,9 +214,8 @@ export function markReviewedService(
 ): Reviewed {
   const { id, store, target } = editableStore(request.workspace, options, true);
   const reviewed = markReviewed(target, request.path, request.locales);
-  const key = keyOf(request.path);
+  const key = request.path;
   if (!options.dryRun) {
-    announceWrite(writer, id, [key]);
     recordChange(writer, id, "reviewed", { keys: [key], locales: reviewed });
   }
   return { workspace: id, key, store, reviewed };
@@ -264,7 +252,6 @@ export function importLanguageService(
   );
   const keys = [...imported.written, ...imported.cleared];
   if (!options.dryRun && keys.length > 0) {
-    announceWrite(writer, id, keys);
     recordChange(
       writer,
       id,

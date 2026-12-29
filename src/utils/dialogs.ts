@@ -8,9 +8,8 @@ import type {
 } from "@antelopejs/interface-dms/base/types";
 import { findWorkspace } from "./catalog";
 import { LANG_TEXTS, PUBLIC_PATH } from "./constants";
-import { fail } from "./errors";
 import { nativeName } from "./languages";
-import { findLocale } from "./locale-codes";
+import { requireLocale } from "./locale-codes";
 import { publicLocaleUrl } from "./public-url";
 import { type FlatResult, isRowMissing, resolveFlat } from "./resolve";
 
@@ -35,13 +34,6 @@ export interface BaseConfirm extends ConfirmDialogSerialized {
   keys: string[];
 }
 
-/** The workspace's own code for `code`, matched on its canonical form; 404 when it has no such language. */
-function knownLocale(flat: FlatResult, code: string): string {
-  const found = findLocale(flat.locales, code);
-  if (found === undefined) fail("unknown_locale", { locale: code });
-  return found;
-}
-
 function countStrings(flat: FlatResult, code: string): number {
   return flat.totalKeys - (ownValue(flat.localeMissing, code) ?? 0);
 }
@@ -58,7 +50,7 @@ export function removalConfirm(
 ): ConfirmDialogSerialized {
   const summary = findWorkspace(workspace);
   const flat = resolveFlat(summary.id);
-  const code = knownLocale(flat, requested);
+  const code = requireLocale(flat.locales, requested);
   const strings = countStrings(flat, code);
   const impact: ConfirmDialogImpact[] = [
     { icon: "i-ph-file", label: `$${LANG_TEXTS}.language_remove.file` },
@@ -113,7 +105,7 @@ function keyImpact(keys: string[], missing: number): ConfirmDialogImpact[] {
  */
 export function baseConfirm(workspace: string, requested: string): BaseConfirm {
   const flat = resolveFlat(findWorkspace(workspace).id);
-  const code = knownLocale(flat, requested);
+  const code = requireLocale(flat.locales, requested);
   const missingRows = flat.rows.filter((row) => isRowMissing(row, code));
   const keys = missingRows.slice(0, LISTED_KEYS).map((row) => row.key);
   const missing = missingRows.length;

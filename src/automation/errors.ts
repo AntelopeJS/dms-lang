@@ -2,8 +2,8 @@ import { type HTTPResult, IsHTTPResult } from "@antelopejs/interface-api";
 import { isString } from "../utils/guards";
 import {
   isJsonObject,
-  isJsonValue,
   type JsonObject as Details,
+  parseJson,
 } from "../utils/json";
 
 function detail(details: Details, field: string) {
@@ -43,7 +43,6 @@ const SENTENCES = new Map<string, (details: Details) => string>(
     reserved_workspace: (d) =>
       `${named(d, "id")} is a reserved translation workspace id`,
     not_a_key: (d) => `${named(d, "path")} is a namespace, not a key`,
-    read_only: () => "Lang editing is off on this process (editable: false)",
     modules_read_only: () => "the modules translation workspace is read-only",
     review_added_only: () =>
       "review tracking exists in added translation workspaces only",
@@ -78,7 +77,6 @@ const SENTENCES = new Map<string, (details: Details) => string>(
     base_locale: (d) => `${named(d, "locale")} is the base language`,
     invalid_backup: () => "this is not a translation workspace backup",
     newer_backup: () => "the backup was made by a newer version of Lang",
-    backup_too_large: () => "the backup is too large to import",
     backup_message: (d) =>
       `the text of ${named(d, "path")} in ${named(d, "locale")} is not a valid message (${named(d, "problems")})`,
     backup_value: (d) =>
@@ -92,8 +90,8 @@ const SENTENCES = new Map<string, (details: Details) => string>(
 
 function bodyOf(result: HTTPResult): Details {
   try {
-    const parsed: unknown = JSON.parse(result.getBody());
-    return isJsonValue(parsed) && isJsonObject(parsed) ? parsed : {};
+    const parsed = parseJson(result.getBody());
+    return isJsonObject(parsed) ? parsed : {};
   } catch {
     return {};
   }
@@ -104,18 +102,18 @@ function bodyOf(result: HTTPResult): Details {
  * (`HTTPResult`) becomes a readable English message ending with its stable
  * code, e.g. `Lang: key "a.b" not found (key_not_found)`.
  */
-export function stepError(error: Error | HTTPResult, nodeId?: string): Error {
+export function stepError(error: Error | HTTPResult, nodeId: string): Error {
   if (!IsHTTPResult(error)) return error;
   const details = bodyOf(error);
   const rawCode = detail(details, "code");
   const message = detail(details, "message");
   const code = isString(rawCode) ? rawCode : "server_error";
   const reason = isString(message) ? (message.split(".").at(-1) ?? code) : code;
-  const sentence =
-    SENTENCES.get(reason)?.(details) ?? reason.replaceAll("_", " ");
-  if (code === "read_only" && reason === "read_only" && nodeId !== undefined)
+  if (code === "read_only" && reason === "read_only")
     return new Error(
       `Lang editing is off on this process (editable: false); ${nodeId} writes nothing here (read_only)`,
     );
+  const sentence =
+    SENTENCES.get(reason)?.(details) ?? reason.replaceAll("_", " ");
   return new Error(`Lang: ${sentence} (${code})`);
 }

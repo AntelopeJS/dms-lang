@@ -58,7 +58,6 @@ export const workspaceSchema = {
     ...details,
   }),
   addLocale: localeEntry.extend({ workspace: id }),
-  language: z.object({ workspace: id, code }),
 };
 
 export type ImportInput = z.infer<typeof workspaceSchema.import>;

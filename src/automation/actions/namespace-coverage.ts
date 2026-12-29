@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { resolveWorkspaceId } from "../../utils/catalog";
 import { coveragePercent } from "../../utils/coverage";
-import { fail } from "../../utils/errors";
-import { findLocale } from "../../utils/locale-codes";
+import { requireLocale } from "../../utils/locale-codes";
 import { namespaceCoverage } from "../../utils/namespaces";
 import {
   BOOLEAN,
@@ -25,13 +24,7 @@ const MAX_LIMIT = 1000;
 const input = z.object({
   workspace: readWorkspaceField,
   locale: optionalLocaleField,
-  limit: z
-    .number()
-    .int()
-    .min(1)
-    .max(MAX_LIMIT)
-    .optional()
-    .default(DEFAULT_LIMIT),
+  limit: z.number().int().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT),
 });
 
 export const namespaceCoverageAction = readAction({
@@ -65,10 +58,9 @@ export const namespaceCoverageAction = readAction({
   input,
   run(request) {
     const heatmap = namespaceCoverage(resolveWorkspaceId(request.workspace));
-    const wanted = request.locale;
-    const chosen = wanted ? findLocale(heatmap.locales, wanted) : undefined;
-    if (wanted && chosen === undefined)
-      fail("unknown_locale", { locale: wanted });
+    const chosen = request.locale
+      ? requireLocale(heatmap.locales, request.locale)
+      : undefined;
     const locales = chosen === undefined ? heatmap.locales : [chosen];
     const rows =
       chosen === undefined

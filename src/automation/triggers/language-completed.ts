@@ -1,5 +1,6 @@
 import type { TriggerType } from "@antelopejs/interface-dms-automation";
 import { findLocale } from "../../utils/locale-codes";
+import { normalizeWorkspaceId } from "../../utils/workspaces";
 import {
   type CompletionEvent,
   completionChannel,
@@ -7,12 +8,7 @@ import {
 } from "../events";
 import { LOCALE_PORT, WORKSPACE_PORT } from "../fields";
 import { nodeTexts, objectSchema } from "../support";
-import {
-  ORIGIN_OUTPUTS,
-  originFields,
-  type TriggerHandle,
-  watchedWorkspace,
-} from "./shared";
+import { ORIGIN_OUTPUTS, originFields, type TriggerHandle } from "./shared";
 
 const ID = "lang.language-completed";
 const texts = nodeTexts("triggers", ID);
@@ -78,7 +74,7 @@ export const languageCompletedTrigger: TriggerType<
   ),
   async activate(config, emit) {
     const stop = completionChannel.subscribe((event) => {
-      const workspace = watchedWorkspace(config.workspace);
+      const workspace = normalizeWorkspaceId(config.workspace);
       if (workspace !== "" && workspace !== event.change.workspace) return;
       const locale = config.locale?.trim() ?? "";
       if (locale !== "" && findLocale([event.locale], locale) === undefined)

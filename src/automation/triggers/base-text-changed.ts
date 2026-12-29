@@ -1,4 +1,5 @@
 import type { TriggerType } from "@antelopejs/interface-dms-automation";
+import { normalizeWorkspaceId } from "../../utils/workspaces";
 import { type BaseTextEvent, baseTextChannel } from "../events";
 import { KEY_PREFIX_PORT, matchesPrefix, WORKSPACE_PORT } from "../fields";
 import { nodeTexts, objectSchema } from "../support";
@@ -8,7 +9,6 @@ import {
   ORIGIN_OUTPUTS,
   originFields,
   type TriggerHandle,
-  watchedWorkspace,
 } from "./shared";
 
 const ID = "lang.base-text-changed";
@@ -79,7 +79,7 @@ export const baseTextChangedTrigger: TriggerType<
   ),
   async activate(config, emit) {
     const stop = baseTextChannel.subscribe((event) => {
-      const workspace = watchedWorkspace(config.workspace);
+      const workspace = normalizeWorkspaceId(config.workspace);
       if (workspace !== "" && workspace !== event.change.workspace) return;
       if (!matchesPrefix(event.key, config.keyPrefix ?? "")) return;
       if (!admits(event.change, config.includeAutomationWrites)) return;

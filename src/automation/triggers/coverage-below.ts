@@ -5,12 +5,11 @@ import { findLocale } from "../../utils/locale-codes";
 import { resolveFlat } from "../../utils/resolve";
 import {
   MODULES_WORKSPACE,
-  type WorkspaceKind,
+  normalizeWorkspaceId,
   workspaceKind,
 } from "../../utils/workspaces";
 import { LOCALE_PORT, WORKSPACE_PORT } from "../fields";
 import { nodeTexts, objectSchema } from "../support";
-import { watchedWorkspace } from "./shared";
 
 const ID = "lang.coverage-below";
 const texts = nodeTexts("triggers", ID);
@@ -27,20 +26,6 @@ export interface CoverageBelowConfig {
   fireOnStart?: boolean;
 }
 
-export interface CoverageBelowPayload {
-  [field: string]: string | number | undefined;
-  deliveryId: string;
-  workspace: string;
-  workspaceKind: WorkspaceKind;
-  locale: string;
-  coverage: number;
-  previousCoverage?: number;
-  threshold: number;
-  missing: number;
-  totalKeys: number;
-  at: string;
-}
-
 /** An armed poller: `poll` reads the coverage now, `stop` ends it. */
 export interface CoverageHandle {
   stop(): void;
@@ -55,8 +40,28 @@ interface Reading {
   totalKeys: number;
 }
 
+function payloadOf(
+  reading: Reading,
+  threshold: number,
+  at: string,
+  previousCoverage?: number,
+) {
+  return {
+    deliveryId: `${reading.workspace}:${reading.locale}:${threshold}:${at}`,
+    workspace: reading.workspace,
+    workspaceKind: workspaceKind(reading.workspace),
+    locale: reading.locale,
+    coverage: reading.coverage,
+    previousCoverage,
+    threshold,
+    missing: reading.missing,
+    totalKeys: reading.totalKeys,
+    at,
+  };
+}
+
 function watchedIds(config: CoverageBelowConfig): string[] {
-  const named = watchedWorkspace(config.workspace);
+  const named = normalizeWorkspaceId(config.workspace);
   if (named !== "") return [resolveWorkspaceId(named)];
   return listAllWorkspaces()
     .filter((workspace) => workspace.id !== MODULES_WORKSPACE)
@@ -101,7 +106,7 @@ function intervalMsOf(config: CoverageBelowConfig): number {
  */
 export const coverageBelowTrigger: TriggerType<
   CoverageBelowConfig,
-  CoverageBelowPayload,
+  ReturnType<typeof payloadOf>,
   CoverageHandle
 > = {
   id: ID,
@@ -164,20 +169,7 @@ export const coverageBelowTrigger: TriggerType<
     let stopped = false;
     let lastFailure: string | undefined;
     const fire = (reading: Reading, at: string, previousCoverage?: number) => {
-      const payload: CoverageBelowPayload = {
-        deliveryId: `${reading.workspace}:${reading.locale}:${threshold}:${at}`,
-        workspace: reading.workspace,
-        workspaceKind: workspaceKind(reading.workspace),
-        locale: reading.locale,
-        coverage: reading.coverage,
-        threshold,
-        missing: reading.missing,
-        totalKeys: reading.totalKeys,
-        at,
-      };
-      if (previousCoverage !== undefined)
-        payload.previousCoverage = previousCoverage;
-      emit(payload);
+      emit(payloadOf(reading, threshold, at, previousCoverage));
     };
     const poll = () => {
       if (stopped) return;

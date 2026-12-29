@@ -8,19 +8,23 @@ export interface LocaleMessages {
   [locale: string]: JsonObject;
 }
 
-export function deepMerge(target: JsonObject, source: JsonObject): JsonObject {
-  const result: JsonObject = { __proto__: null, ...target };
-
-  for (const key of Object.keys(source)) {
-    const value = source[key];
-    if (isJsonObject(value)) {
-      const current = result[key];
-      result[key] = deepMerge(isJsonObject(current) ? current : {}, value);
-    } else {
-      result[key] = value;
+/** Merges `source` into `target` in place, creating fresh null-prototype namespaces. */
+function mergeInto(target: JsonObject, source: JsonObject): void {
+  for (const [key, value] of Object.entries(source)) {
+    if (!isJsonObject(value)) {
+      target[key] = value;
+      continue;
     }
+    const current = target[key];
+    const namespace = isJsonObject(current) ? current : { __proto__: null };
+    target[key] = namespace;
+    mergeInto(namespace, value);
   }
+}
 
+export function deepMerge(...sources: JsonObject[]): JsonObject {
+  const result: JsonObject = { __proto__: null };
+  for (const source of sources) mergeInto(result, source);
   return result;
 }
 
@@ -50,27 +54,9 @@ export function isMissing(value: JsonValue | undefined): boolean {
   return isString(value) && value.trim() === "";
 }
 
-/** Merges `source` into `target` in place, as {@link deepMerge} does in a copy. */
-function mergeInto(target: JsonObject, source: JsonObject): void {
-  for (const [key, value] of Object.entries(source)) {
-    if (!isJsonObject(value)) {
-      target[key] = value;
-      continue;
-    }
-    const current = target[key];
-    const namespace = isJsonObject(current) ? current : { __proto__: null };
-    target[key] = namespace;
-    mergeInto(namespace, value);
-  }
-}
-
 /** The keys of every locale merged: a key exists as soon as one language file holds it. */
 export function unionKeys(messages: LocaleMessages): JsonObject {
-  const union: JsonObject = { __proto__: null };
-  for (const localeMessages of Object.values(messages)) {
-    mergeInto(union, localeMessages);
-  }
-  return union;
+  return deepMerge(...Object.values(messages));
 }
 
 /** The leaf paths of a key tree, in file order; empty namespaces hold no key. */

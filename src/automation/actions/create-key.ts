@@ -13,6 +13,7 @@ import {
   OBJECT,
   STRING,
   STRINGS,
+  textPort,
   WORKSPACE_PORT,
   workspaceField,
 } from "../fields";
@@ -30,9 +31,8 @@ const input = z.object({
     .refine((value) => Object.keys(value).length <= MAX_LIST_ITEMS, {
       message: `at most ${MAX_LIST_ITEMS} languages`,
     })
-    .optional()
     .default({}),
-  before: z.string().max(MAX_KEY_LENGTH).optional().default(""),
+  before: z.string().max(MAX_KEY_LENGTH).default(""),
 });
 
 export const createKeyAction = writeAction({
@@ -42,17 +42,9 @@ export const createKeyAction = writeAction({
     {
       workspace: WORKSPACE_PORT,
       key: KEY_PORT,
-      baseText: {
-        type: "string",
-        maxLength: MAX_TEXT_LENGTH,
-        description: texts.hint("baseText"),
-      },
+      baseText: textPort(MAX_TEXT_LENGTH, texts.hint("baseText")),
       texts: { ...OBJECT, description: texts.hint("texts") },
-      before: {
-        type: "string",
-        maxLength: MAX_KEY_LENGTH,
-        description: texts.hint("before"),
-      },
+      before: textPort(MAX_KEY_LENGTH, texts.hint("before")),
     },
     ["workspace", "key", "baseText"],
   ),

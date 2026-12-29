@@ -2,7 +2,7 @@ import { z } from "zod";
 import { updateWorkspaceService } from "../../services/workspaces";
 import type { DetailsInput } from "../../utils/workspaces";
 import { WORKSPACE_TYPES } from "../../utils/workspaces";
-import { STRING, WORKSPACE_PORT, workspaceField } from "../fields";
+import { STRING, textPort, WORKSPACE_PORT, workspaceField } from "../fields";
 import { assertAdded, nodeTexts, objectSchema, writeAction } from "../support";
 
 const ID = "lang.update-workspace";
@@ -21,11 +21,7 @@ export const updateWorkspaceAction = writeAction({
   inputSchema: objectSchema(
     {
       workspace: WORKSPACE_PORT,
-      description: {
-        type: "string",
-        maxLength: MAX_DESCRIPTION_LENGTH,
-        description: texts.hint("description"),
-      },
+      description: textPort(MAX_DESCRIPTION_LENGTH, texts.hint("description")),
       type: {
         type: "string",
         enum: [...WORKSPACE_TYPES, ""],

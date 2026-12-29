@@ -10,7 +10,6 @@ import {
   assertEditable,
   checkAddLocale,
   checkBaseLocale,
-  checkManifest,
   checkNewWorkspace,
   checkRemoveLocale,
   checkWorkspace,
@@ -27,7 +26,6 @@ import {
 } from "../utils/workspaces";
 import type { ImportInput } from "../validation/workspace.schema";
 import {
-  announceWrite,
   countsBeforeWrite,
   recordChange,
   type WriteOptions,
@@ -60,15 +58,10 @@ export function createWorkspaceService(
     request.locale,
     request.details,
   );
-  announceWrite(writer, workspace);
   recordChange(writer, workspace, "workspace-created", {
     locales: [baseLocale],
   });
   return { workspace, baseLocale };
-}
-
-function cleaned(value?: string | null): string | undefined {
-  return value?.trim() || undefined;
 }
 
 /** Changes the description and type of an added workspace: an absent field is kept, an empty one cleared. */
@@ -78,23 +71,12 @@ export function updateWorkspaceService(
   options: WriteOptions = {},
 ): WorkspaceSummary {
   assertEditable();
-  if (options.dryRun) {
-    const summary = getWorkspaceSummary(checkManifest(request.id));
-    const { description, type, ...rest } = summary;
-    const next: WorkspaceSummary = { ...rest };
-    const nextDescription =
-      "description" in request.details
-        ? cleaned(request.details.description)
-        : description;
-    const nextType =
-      "type" in request.details ? request.details.type || undefined : type;
-    if (nextDescription !== undefined) next.description = nextDescription;
-    if (nextType !== undefined && nextType !== null) next.type = nextType;
-    return next;
-  }
-  const summary = updateWorkspaceDetails(request.id, request.details);
-  announceWrite(writer, summary.id);
-  recordChange(writer, summary.id, "workspace-updated");
+  const summary = updateWorkspaceDetails(
+    request.id,
+    request.details,
+    options.dryRun,
+  );
+  if (!options.dryRun) recordChange(writer, summary.id, "workspace-updated");
   return summary;
 }
 
@@ -114,8 +96,6 @@ export function renameWorkspaceService(
   if (options.dryRun)
     return { workspace: checkNewWorkspace(request.newId), previousWorkspace };
   const workspace = renameWorkspace(request.id, request.newId);
-  announceWrite(writer, previousWorkspace);
-  announceWrite(writer, workspace);
   recordChange(writer, workspace, "workspace-renamed", { previousWorkspace });
   return { workspace, previousWorkspace };
 }
@@ -131,7 +111,6 @@ export function deleteWorkspaceService(
   if (options.dryRun) return id;
   const locales = getWorkspaceSummary(id).locales.map((locale) => locale.code);
   deleteWorkspace(id);
-  announceWrite(writer, id);
   recordChange(writer, id, "workspace-deleted", { locales });
   return id;
 }
@@ -146,7 +125,6 @@ export function importWorkspaceService(
   const prepared = prepareImport(backup);
   if (options.dryRun) return prepared;
   const id = writeNewWorkspace(prepared.id, prepared.seed);
-  announceWrite(writer, id);
   recordChange(writer, id, "workspace-imported", {
     locales: prepared.seed.locales.map((locale) => locale.code),
   });
@@ -168,7 +146,6 @@ export function addLanguageService(
   if (options.dryRun)
     return { ...checkAddLocale(id, request.locale), workspace: id };
   const added = addLocale(id, request.locale);
-  announceWrite(writer, id);
   recordChange(writer, id, "language-added", { locales: [added.code] });
   return { ...added, workspace: id };
 }
@@ -184,7 +161,6 @@ export function removeLanguageService(
   if (options.dryRun) return { workspace: id, code };
   const before = countsBeforeWrite(id, options);
   removeLocale(id, code);
-  announceWrite(writer, id);
   recordChange(writer, id, "language-removed", { locales: [code] }, before);
   return { workspace: id, code };
 }
@@ -210,7 +186,6 @@ export function setBaseLanguageService(
   };
   if (options.dryRun) return result;
   setWorkspaceDefaultLocale(id, stored);
-  announceWrite(writer, id);
   recordChange(writer, id, "base-language-changed");
   return result;
 }

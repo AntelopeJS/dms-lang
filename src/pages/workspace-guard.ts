@@ -1,9 +1,19 @@
+import { CustomComponent } from "@antelopejs/interface-dms/base/custom";
 import { Guard } from "@antelopejs/interface-dms/base/guard";
 import { LANG_REALTIME_TOPIC } from "./module";
 import { LANG_API, PAGES_URL, PERMISSION_TEXTS } from "../utils/constants";
 import { DEFAULT_WORKSPACE } from "../utils/workspaces";
 
 const TEXTS = "$dms_lang.scope";
+
+/** The workspace scope bar shared by the scoped Lang pages. */
+export function workspaceScope() {
+  return CustomComponent("DmsLangWorkspaceScope").meta({
+    name: `${PERMISSION_TEXTS}.scope`,
+    description: `${PERMISSION_TEXTS}.scope_description`,
+    icon: "i-ph-stack",
+  });
+}
 
 /**
  * The blocks of a page scoped by `?workspace=`, replaced by one "workspace

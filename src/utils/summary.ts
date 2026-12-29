@@ -84,24 +84,11 @@ function describeWorkspace(
   return stats;
 }
 
-function shareOverrides(stats: WorkspaceStats[]): WorkspaceStats[] {
-  const overrides =
-    stats.find((workspace) => workspace.id === MODULES_WORKSPACE)?.overrides ??
-    0;
-  return stats.map((workspace) =>
-    workspace.id === DEFAULT_WORKSPACE
-      ? { ...workspace, overrides }
-      : workspace,
-  );
-}
-
 export function summarizeWorkspaces(
   publicUrlOf?: PublicUrlOf,
 ): WorkspaceStats[] {
-  return shareOverrides(
-    listAllWorkspaces().map((workspace) =>
-      describeWorkspace(workspace, publicUrlOf),
-    ),
+  return listAllWorkspaces().map((workspace) =>
+    workspaceStats(workspace, publicUrlOf),
   );
 }
 

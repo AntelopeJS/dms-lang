@@ -5,20 +5,17 @@ import {
   SetParameterProvider,
 } from "@antelopejs/interface-api";
 import { MakeParameterAndPropertyDecorator } from "@antelopejs/interface-core/decorators";
-import { check, errorStatus, fail } from "./errors";
-import { isJsonValue, type JsonValue } from "./json";
+import { errorStatus, fail } from "./errors";
+import { type JsonValue, parseJson } from "./json";
 
-function parseJson(raw: Buffer): JsonValue {
+function parseBody(raw: Buffer): JsonValue {
   const text = raw.toString().trim();
   if (text === "") return {};
-  let parsed: unknown;
   try {
-    parsed = JSON.parse(text);
+    return parseJson(text);
   } catch {
     return fail("invalid_body", {}, "invalid_json");
   }
-  check(isJsonValue(parsed), "invalid_body", {}, "invalid_json");
-  return parsed;
 }
 
 const MEBIBYTE = 1024 * 1024;
@@ -48,7 +45,7 @@ async function readBody(context: RequestContext, limit?: number) {
 export const JsonBody = MakeParameterAndPropertyDecorator(
   (target, key, index, limit?: number) => {
     SetParameterProvider(target, key, index, (context: RequestContext) =>
-      readBody(context, limit).then(parseJson),
+      readBody(context, limit).then(parseBody),
     );
   },
 );

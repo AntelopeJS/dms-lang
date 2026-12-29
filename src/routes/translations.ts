@@ -255,7 +255,6 @@ export class TranslationsController extends Controller(LANG_API) {
     @Parameter("workspace", "param") workspace: string,
     @Parameter("code", "param") code: string,
   ): DefaultLocaleResult {
-    validated(workspaceSchema.language.safeParse({ workspace, code }));
     const { baseLocale } = setBaseLanguageService(
       { workspace, code },
       userWriter(actor, session),
@@ -270,7 +269,6 @@ export class TranslationsController extends Controller(LANG_API) {
     @Parameter("workspace", "param") workspace: string,
     @Parameter("code", "param") code: string,
   ) {
-    validated(workspaceSchema.language.safeParse({ workspace, code }));
     removeLanguageService({ workspace, code }, userWriter(actor, session));
   }
 

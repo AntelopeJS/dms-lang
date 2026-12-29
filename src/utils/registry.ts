@@ -126,13 +126,9 @@ function readMessages(origin: OriginFilter): LocaleMessages {
   for (const [localeCode, entries] of Object.entries(currentRegistry())) {
     const files = entries.filter((e) => e.origin === origin);
     if (files.length === 0) continue;
-    localeMessages[localeCode] = {};
-    for (const { path } of files) {
-      localeMessages[localeCode] = deepMerge(
-        localeMessages[localeCode],
-        readJson(path),
-      );
-    }
+    localeMessages[localeCode] = deepMerge(
+      ...files.map(({ path }) => readJson(path)),
+    );
   }
 
   return localeMessages;

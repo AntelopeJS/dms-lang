@@ -7,6 +7,7 @@ import {
   NUMBER,
   STRING,
   STRINGS,
+  textPort,
   WORKSPACE_PORT,
   workspaceField,
 } from "../fields";
@@ -31,16 +32,8 @@ export const addLanguageAction = writeAction({
     {
       workspace: WORKSPACE_PORT,
       code: LOCALE_PORT,
-      name: {
-        type: "string",
-        maxLength: MAX_NAME_LENGTH,
-        description: texts.hint("name"),
-      },
-      flag: {
-        type: "string",
-        maxLength: MAX_FLAG_LENGTH,
-        description: texts.hint("flag"),
-      },
+      name: textPort(MAX_NAME_LENGTH, texts.hint("name")),
+      flag: textPort(MAX_FLAG_LENGTH, texts.hint("flag")),
     },
     ["workspace", "code"],
   ),

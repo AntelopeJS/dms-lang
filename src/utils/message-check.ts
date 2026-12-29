@@ -1,7 +1,13 @@
-import { createParser, NodeTypes } from "@intlify/message-compiler";
+import {
+  createParser,
+  type LinkedNode,
+  type MessageNode,
+  NodeTypes,
+  type PluralNode,
+} from "@intlify/message-compiler";
 import { messageIssues } from "./message-syntax";
 import { isMissing, type TranslationValue } from "./tree";
-import { isNumberOrBoolean, isObject, isString } from "./guards";
+import { isNumberOrBoolean, isString } from "./guards";
 
 /** The variables a plural message may use without its base naming them. */
 const IMPLICIT_PLURAL_NAMES = ["count", "n"];
@@ -20,40 +26,24 @@ interface CompiledMessage {
   forms: number;
 }
 
-interface AstNode {
-  type?: number;
-  key?: unknown;
-  index?: number;
-  cases?: unknown[];
-}
-
 const verdicts = new Map<string, boolean>();
 
-function isNode(value: unknown): value is AstNode {
-  return (
-    isObject(value) &&
-    (!("type" in value) || Number.isInteger(value.type)) &&
-    (!("index" in value) || Number.isInteger(value.index)) &&
-    (!("cases" in value) || Array.isArray(value.cases))
-  );
-}
+type MessageItem = MessageNode["items"][number] | LinkedNode["key"];
 
-function nameOf(node: AstNode): string | undefined {
-  if (node.type === NodeTypes.Named && isString(node.key)) return node.key;
-  if (node.type === NodeTypes.List) return String(node.index);
-  return undefined;
+function collectItem(item: MessageItem, names: Set<string>): void {
+  if (item.type === NodeTypes.Named) names.add(item.key);
+  else if (item.type === NodeTypes.List) names.add(String(item.index));
+  else if (item.type === NodeTypes.Linked) collectItem(item.key, names);
 }
 
 /** The variables a message uses, linked keys included. */
-function collectNames(node: AstNode, names: Set<string>): void {
-  if (Array.isArray(node)) {
-    for (const child of node) if (isNode(child)) collectNames(child, names);
-    return;
-  }
-  const name = nameOf(node);
-  if (name !== undefined) names.add(name);
-  for (const child of Object.values(node))
-    if (isNode(child)) collectNames(child, names);
+function collectNames(
+  body: MessageNode | PluralNode,
+  names: Set<string>,
+): void {
+  const messages = body.type === NodeTypes.Plural ? body.cases : [body];
+  for (const message of messages)
+    for (const item of message.items) collectItem(item, names);
 }
 
 function compile(message: string): CompiledMessage {

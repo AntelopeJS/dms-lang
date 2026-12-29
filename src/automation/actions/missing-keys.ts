@@ -1,12 +1,7 @@
 import { z } from "zod";
 import { resolveWorkspaceId } from "../../utils/catalog";
-import { fail } from "../../utils/errors";
-import { findLocale } from "../../utils/locale-codes";
-import {
-  type FlatResult,
-  isRowMissing,
-  resolveFlat,
-} from "../../utils/resolve";
+import { requireLocale } from "../../utils/locale-codes";
+import { isRowMissing, resolveFlat } from "../../utils/resolve";
 import {
   BOOLEAN,
   KEY_PREFIX_PORT,
@@ -28,8 +23,8 @@ const MAX_PAGE = 500;
 const DEFAULT_PAGE = 50;
 
 export const pageFields = {
-  limit: z.number().int().min(1).max(MAX_PAGE).optional().default(DEFAULT_PAGE),
-  offset: z.number().int().min(0).optional().default(0),
+  limit: z.number().int().min(1).max(MAX_PAGE).default(DEFAULT_PAGE),
+  offset: z.number().int().min(0).default(0),
 };
 
 export const PAGE_PORTS = {
@@ -47,13 +42,6 @@ export const PAGE_PORTS = {
     description: "$dms_lang.automation.hints.offset",
   },
 };
-
-/** The stored code of a language of a workspace; `unknown_locale` otherwise. */
-export function workspaceLocale(flat: FlatResult, code: string): string {
-  const locale = findLocale(flat.locales, code);
-  if (locale === undefined) fail("unknown_locale", { locale: code });
-  return locale;
-}
 
 const input = z.object({
   workspace: readWorkspaceField,
@@ -87,7 +75,7 @@ export const missingKeysAction = readAction({
   input,
   run(request) {
     const flat = resolveFlat(resolveWorkspaceId(request.workspace));
-    const locale = workspaceLocale(flat, request.locale);
+    const locale = requireLocale(flat.locales, request.locale);
     const base = flat.defaultLocale;
     const matching = flat.rows.filter(
       (row) =>

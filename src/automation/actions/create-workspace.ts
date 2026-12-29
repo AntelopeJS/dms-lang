@@ -7,6 +7,7 @@ import {
   localeField,
   MAX_WORKSPACE_LENGTH,
   STRING,
+  textPort,
   workspaceField,
 } from "../fields";
 import { nodeTexts, objectSchema, writeAction } from "../support";
@@ -29,22 +30,13 @@ export const createWorkspaceAction = writeAction({
   icon: "i-ph-folder-plus",
   inputSchema: objectSchema(
     {
-      id: {
-        type: "string",
-        maxLength: MAX_WORKSPACE_LENGTH,
-        description: texts.hint("id"),
-      },
+      id: textPort(MAX_WORKSPACE_LENGTH, texts.hint("id")),
       baseLocale: LOCALE_PORT,
-      baseLanguageName: {
-        type: "string",
-        maxLength: MAX_NAME_LENGTH,
-        description: texts.hint("baseLanguageName"),
-      },
-      description: {
-        type: "string",
-        maxLength: MAX_DESCRIPTION_LENGTH,
-        description: texts.hint("description"),
-      },
+      baseLanguageName: textPort(
+        MAX_NAME_LENGTH,
+        texts.hint("baseLanguageName"),
+      ),
+      description: textPort(MAX_DESCRIPTION_LENGTH, texts.hint("description")),
       type: {
         type: "string",
         enum: [...WORKSPACE_TYPES],

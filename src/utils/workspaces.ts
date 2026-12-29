@@ -24,6 +24,7 @@ import {
   findLocale,
   LOCALE_CODE_RE,
   languageOf,
+  requireLocale,
   storedLocale,
   validateLocaleEntry,
   type WorkspaceLocale,
@@ -80,7 +81,6 @@ export interface WorkspaceSummary extends WorkspaceDetails {
 const MANIFEST_FILE = ".workspace.json";
 const JSON_EXTENSION = ".json";
 const WORKSPACE_ID_RE = /^[a-z0-9][\w-]{0,63}$/;
-const RESERVED_IDS = new Set([DEFAULT_WORKSPACE, MODULES_WORKSPACE]);
 
 export function assertEditable(): void {
   check(getTranslationConfig().editable, "read_only");
@@ -117,7 +117,7 @@ function workspaceFolders(): Map<string, string> {
   const folders = new Map<string, string>();
   for (const name of folderNames()) {
     const id = name.toLowerCase();
-    if (!WORKSPACE_ID_RE.test(id) || RESERVED_IDS.has(id) || folders.has(id))
+    if (!WORKSPACE_ID_RE.test(id) || RESERVED_KINDS.has(id) || folders.has(id))
       continue;
     folders.set(id, name);
   }
@@ -138,7 +138,7 @@ interface NewWorkspaceFolder {
 
 function newWorkspaceDir(id: string): NewWorkspaceFolder {
   const normalized = validateWorkspaceId(id);
-  check(!RESERVED_IDS.has(normalized), "reserved_workspace", {
+  check(!RESERVED_KINDS.has(normalized), "reserved_workspace", {
     id: normalized,
   });
   check(!workspaceFolders().has(normalized), "workspace_exists", {
@@ -163,16 +163,10 @@ export function checkWorkspace(id: string): string {
   return normalizeWorkspaceId(id);
 }
 
-/** {@link checkWorkspace} for a write to the manifest: 500 when it is not valid JSON, nothing written. */
-export function checkManifest(id: string): string {
-  manifestForWrite(workspaceDir(id));
-  return normalizeWorkspaceId(id);
-}
-
 /** The folder of an existing added workspace; 403 for the project files and the modules, else 404 without any disk path. */
 function workspaceDir(id: string): string {
   const normalized = normalizeWorkspaceId(id);
-  if (RESERVED_IDS.has(normalized))
+  if (RESERVED_KINDS.has(normalized))
     fail("read_only", { id: normalized }, "added_only");
   const folder = workspaceFolders().get(normalized);
   if (folder === undefined) fail("unknown_workspace", { id });
@@ -404,10 +398,12 @@ function cleanType(
 
 /** The description and type of a validated request; empty fields are left out. */
 function cleanDetails(input: DetailsInput): WorkspaceDetails {
-  return storedDetails({
-    description: cleanDescription(input.description),
-    type: cleanType(input.type),
-  });
+  const details: WorkspaceDetails = {};
+  const description = cleanDescription(input.description);
+  const type = cleanType(input.type);
+  if (description !== undefined) details.description = description;
+  if (type !== undefined) details.type = type;
+  return details;
 }
 
 export interface WorkspaceSeed extends DetailsInput {
@@ -451,13 +447,14 @@ export function createWorkspace(
 export function updateWorkspaceDetails(
   id: string,
   details: DetailsInput,
+  dryRun = false,
 ): WorkspaceSummary {
-  const manifest = updateManifest(id, (current) => {
-    if ("description" in details)
-      current.description = cleanDescription(details.description);
-    if ("type" in details) current.type = cleanType(details.type);
-    return true;
-  });
+  const dir = workspaceDir(id);
+  const manifest = manifestForWrite(dir);
+  if ("description" in details)
+    manifest.description = cleanDescription(details.description);
+  if ("type" in details) manifest.type = cleanType(details.type);
+  if (!dryRun) writeManifestAt(dir, manifest);
   return summaryOf(normalizeWorkspaceId(id), manifest);
 }
 
@@ -522,21 +519,10 @@ export function addLocale(id: string, locale: WorkspaceLocale): AddedLocale {
   return added;
 }
 
-/** The stored code of a locale of a workspace, matched on its canonical form; 404 when absent. */
-function workspaceLocaleCode(
-  manifest: WorkspaceManifest,
-  code: string,
-): string {
-  const codes = manifest.locales.map((locale) => locale.code);
-  const found = findLocale(codes, code);
-  if (found === undefined) fail("unknown_locale", { locale: code });
-  return found;
-}
-
 /** The stored code {@link removeLocale} would remove, with every refusal it makes, writing nothing. */
 export function checkRemoveLocale(id: string, code: string): string {
   const manifest = manifestForWrite(workspaceDir(id));
-  const stored = workspaceLocaleCode(manifest, code);
+  const stored = requireLocale(codesOf(manifest), code);
   check(stored !== manifest.defaultLocale, "base_locale", { locale: stored });
   return stored;
 }
@@ -561,7 +547,7 @@ export interface BaseLocaleChoice {
 export function checkBaseLocale(id: string, code: string): BaseLocaleChoice {
   const manifest = manifestForWrite(workspaceDir(id));
   return {
-    stored: workspaceLocaleCode(manifest, code),
+    stored: requireLocale(codesOf(manifest), code),
     previous: manifest.defaultLocale,
   };
 }
@@ -569,7 +555,7 @@ export function checkBaseLocale(id: string, code: string): BaseLocaleChoice {
 export function setWorkspaceDefaultLocale(id: string, code: string): string {
   const dir = workspaceDir(id);
   const manifest = manifestForWrite(dir);
-  const stored = workspaceLocaleCode(manifest, code);
+  const stored = requireLocale(codesOf(manifest), code);
   if (stored !== manifest.defaultLocale) {
     manifest.defaultLocale = stored;
     delete manifest.sources;

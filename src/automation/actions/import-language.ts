@@ -38,8 +38,8 @@ const input = z.object({
   workspace: workspaceField,
   locale: localeField,
   messages: messageTree,
-  mode: z.enum(MODES).optional().default("merge"),
-  createKeys: z.boolean().optional().default(false),
+  mode: z.enum(MODES).default("merge"),
+  createKeys: z.boolean().default(false),
 });
 
 /** The texts of a nested or flat tree as `[path, text]` pairs. */

@@ -6,13 +6,13 @@ import {
   isKeyDepth,
   type JsonObject,
   type JsonValue,
-  leafPrefixOf,
-  nodeKindAt,
   validateKeyPath,
 } from "./json";
+import { hasBranch, leafPrefix } from "./keys";
 import { assertMessageSyntax } from "./message-syntax";
 import {
   findLocale,
+  requireLocale,
   validateLocaleEntry,
   type WorkspaceLocale,
 } from "./locale-codes";
@@ -25,7 +25,6 @@ import {
   type WorkspaceKind,
   workspaceKind,
   type WorkspaceSeed,
-  writeNewWorkspace,
 } from "./workspaces";
 import { isString } from "./guards";
 
@@ -55,9 +54,7 @@ export function exportWorkspace(workspace: string): LocaleMessages {
 /** The texts of one language of a workspace, as its language file holds them; 404 when it has no such language. */
 export function exportLanguage(workspace: string, code: string): JsonObject {
   const messages = exportWorkspace(workspace);
-  const found = findLocale(Object.keys(messages), code);
-  if (found === undefined) fail("unknown_locale", { locale: code });
-  return messages[found] ?? {};
+  return messages[requireLocale(Object.keys(messages), code)] ?? {};
 }
 
 /** Everything needed to recreate a workspace: its languages, its base, its details and its texts. */
@@ -128,13 +125,7 @@ function cleanMessages(locale: string, tree: JsonValue): JsonObject {
 /** A key of one language that is a namespace, or under a key, in another: what `PUT /key` refuses. */
 function clashOf(messages: LocaleMessages, path: string): string | undefined {
   const segments = path.split(".");
-  return Object.values(messages)
-    .map((data) =>
-      nodeKindAt(data, segments) === "branch"
-        ? path
-        : leafPrefixOf(data, segments),
-    )
-    .find((clash) => clash !== undefined);
+  return hasBranch(messages, segments) ? path : leafPrefix(messages, segments);
 }
 
 function assertNoClash(messages: LocaleMessages): void {
@@ -198,8 +189,8 @@ export interface PreparedImport {
 }
 
 /**
- * Validates a backup as {@link importWorkspace} does, every refusal included
- * (the id taken among them), and answers what it would write, writing nothing.
+ * Validates a backup, every refusal included (the id taken among them), and
+ * answers what it would write, writing nothing.
  */
 export function prepareImport(backup: ImportInput): PreparedImport {
   const locales = importedLocales(backup);
@@ -222,13 +213,4 @@ export function prepareImport(backup: ImportInput): PreparedImport {
     type: backup.type,
   };
   return { id: checkNewWorkspace(backup.id), seed };
-}
-
-/**
- * Creates an added workspace from a backup (or from an older export `{ <locale>: messages }`
- * passed as `messages`). Returns the id of the new workspace.
- */
-export function importWorkspace(backup: ImportInput): string {
-  const { id, seed } = prepareImport(backup);
-  return writeNewWorkspace(id, seed);
 }

@@ -103,6 +103,7 @@ function trackPlanned(
   locale: string,
   planned: PlannedText[],
 ): void {
+  if (!store.trackAll) return;
   const next = structuredClone(store.messages);
   const target = ownValue(next, locale) ?? {};
   next[locale] = target;
@@ -110,13 +111,13 @@ function trackPlanned(
     if (text === null) deleteAtPath(target, key.split("."));
     else setAtPath(target, key.split("."), text);
   }
-  const changes = planned.map(([path, text]): KeyChange => ({
-    path,
-    texts: { [locale]: text },
-    messages: next,
-  }));
-  if (store.trackAll) store.trackAll(changes);
-  else for (const change of changes) store.track?.(change);
+  store.trackAll(
+    planned.map(([path, text]): KeyChange => ({
+      path,
+      texts: { [locale]: text },
+      messages: next,
+    })),
+  );
 }
 
 /**

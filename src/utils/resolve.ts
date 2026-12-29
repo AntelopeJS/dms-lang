@@ -155,23 +155,14 @@ function addOverrides(row: FlatRow, context: FlatContext): void {
   if (row.overridden) row.overrides = overrides;
 }
 
-function own<T>(
-  table: Record<string, T> | undefined,
-  key: string,
-): T | undefined {
-  return table !== undefined && Object.hasOwn(table, key)
-    ? table[key]
-    : undefined;
-}
-
 function issueLocales(context: FlatContext, row: FlatRow): string[] {
   const base =
-    own(row.values, context.defaultLocale) ??
-    own(row.inherited, context.defaultLocale);
+    ownValue(row.values, context.defaultLocale) ??
+    ownValue(row.inherited, context.defaultLocale);
   return context.locales.filter((locale) =>
     hasMessageIssue(
       locale === context.defaultLocale ? "" : base,
-      own(row.values, locale),
+      ownValue(row.values, locale),
     ),
   );
 }
@@ -211,7 +202,8 @@ export function needsReview(row: FlatRow, locale: string): boolean {
 
 export function isRowMissing(row: FlatRow, locale: string): boolean {
   return (
-    isMissing(own(row.values, locale)) && isMissing(own(row.inherited, locale))
+    isMissing(ownValue(row.values, locale)) &&
+    isMissing(ownValue(row.inherited, locale))
   );
 }
 
@@ -361,9 +353,7 @@ export interface KeyTexts {
 }
 
 function shownText(value: TranslationValue): string | undefined {
-  return isMissing(value) || value === undefined || value === null
-    ? undefined
-    : String(value);
+  return isMissing(value) ? undefined : String(value);
 }
 
 /** The texts a key shows in each language of a workspace, without computing its rows. */

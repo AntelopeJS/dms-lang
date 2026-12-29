@@ -9,8 +9,8 @@ const texts = nodeTexts("actions", ID);
 const KINDS = ["default", "added", "modules"] as const;
 
 const input = z.object({
-  kinds: z.array(z.enum(KINDS)).max(KINDS.length).optional().default([]),
-  includeStats: z.boolean().optional().default(false),
+  kinds: z.array(z.enum(KINDS)).max(KINDS.length).default([]),
+  includeStats: z.boolean().default(false),
 });
 
 export const listWorkspacesAction = readAction({

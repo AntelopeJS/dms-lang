@@ -2,6 +2,12 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect } from "chai";
+import {
+  getTranslationConfig,
+  setTranslationConfig,
+  type TranslationConfig,
+} from "../utils/config";
+import { prepareImport } from "../utils/export";
 import { writeJson } from "../utils/json";
 import {
   createKey,
@@ -416,5 +422,51 @@ describe("[integration] file layout", () => {
     const fresh = join(directory, "fresh.json");
     writeJson(fresh, { a: "1" });
     expect(readText(fresh)).to.equal('{\n\t"a": "1"\n}\n');
+  });
+});
+
+describe("[unit] backup import conflict checks", () => {
+  let directory: string;
+  let previous: TranslationConfig | undefined;
+
+  before(() => {
+    try {
+      previous = getTranslationConfig();
+    } catch {
+      previous = undefined;
+    }
+    directory = mkdtempSync(join(tmpdir(), "dms-lang-import-check-"));
+    setTranslationConfig({ workspacesDir: directory, editable: true });
+  });
+
+  after(() => {
+    if (previous) setTranslationConfig(previous);
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  it("refuses both a key that collides with a namespace and a key nested under a leaf across locales", () => {
+    expectError(
+      () =>
+        prepareImport({
+          id: "branch-first",
+          messages: { en: { a: "A" }, fr: { a: { b: "B" } } },
+        }),
+      409,
+      "key_conflict",
+    );
+    expectError(
+      () =>
+        prepareImport({
+          id: "leaf-prefix-first",
+          messages: { fr: { a: { b: "B" } }, en: { a: "A" } },
+        }),
+      409,
+      "key_conflict",
+    );
+    const prepared = prepareImport({
+      id: "clean-siblings",
+      messages: { en: { a: { one: "One" } }, fr: { a: { two: "Deux" } } },
+    });
+    expect(prepared.id).to.equal("clean-siblings");
   });
 });

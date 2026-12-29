@@ -15,7 +15,12 @@ import {
 } from "./json";
 import { findLocale } from "./locale-codes";
 import { assertMessageSyntax } from "./message-syntax";
-import { getValueAtPath, isMissing, type LocaleMessages } from "./tree";
+import {
+  getValueAtPath,
+  isMissing,
+  leafPaths,
+  type LocaleMessages,
+} from "./tree";
 import { isString } from "./guards";
 import { ownValue } from "./own-value";
 
@@ -52,7 +57,7 @@ export interface KeyStore {
   /** What another file of the locale shows for a key once the file it is written to loses it. */
   uncovered?: (locale: string, segments: string[]) => JsonValue | undefined;
   track?(change: KeyChange): void;
-  /** Records several changes at once; {@link KeyStore.track} each otherwise. */
+  /** Records several changes at once. */
   trackAll?(changes: KeyChange[]): void;
 }
 
@@ -97,23 +102,19 @@ export function hasBranch(
   return kindsAt(messages, segments).includes("branch");
 }
 
-function namespaceSize(messages: LocaleMessages, path: string): number {
+function namespaceSize(layers: LocaleMessages[], path: string): number {
   const keys = new Set<string>();
-  const collect = (node: JsonValue, prefix: string): void => {
-    if (!isJsonObject(node)) {
-      keys.add(prefix);
-      return;
+  for (const messages of layers) {
+    for (const data of layersOf(messages)) {
+      const branch = getValueAtPath(data, path);
+      if (isJsonObject(branch))
+        for (const key of leafPaths(branch)) keys.add(key);
     }
-    for (const [key, child] of Object.entries(node))
-      collect(child, `${prefix}.${key}`);
-  };
-  for (const data of layersOf(messages))
-    collect(getValueAtPath(data, path) ?? {}, path);
-  keys.delete(path);
+  }
   return keys.size;
 }
 
-function leafPrefix(
+export function leafPrefix(
   messages: LocaleMessages,
   segments: string[],
 ): string | undefined {
@@ -131,22 +132,13 @@ export function assertFreePath(
   const path = segments.join(".");
   check(!hasLeaf(messages, segments), "key_exists", { path });
   check(!hasLeaf(reference, segments), "module_key", { path });
-  const both = { ...prefixed(messages, "own"), ...prefixed(reference, "ref") };
-  if (hasBranch(both, segments)) {
-    const size = namespaceSize(both, path);
+  if (hasBranch(messages, segments) || hasBranch(reference, segments)) {
+    const size = namespaceSize([messages, reference], path);
     fail("key_conflict", { path, size, conflicts: [path] });
   }
-  const prefix = leafPrefix(both, segments);
+  const prefix =
+    leafPrefix(messages, segments) ?? leafPrefix(reference, segments);
   if (prefix !== undefined) fail("key_conflict", { path, conflicts: [prefix] });
-}
-
-function prefixed(messages: LocaleMessages, tag: string): LocaleMessages {
-  return Object.fromEntries(
-    Object.entries(messages).map(([locale, data]): [string, JsonObject] => [
-      `${tag}:${locale}`,
-      data,
-    ]),
-  );
 }
 
 export function storeLocale(store: KeyStore, code: string): string {
@@ -462,17 +454,12 @@ export function removeOverride(
   const removed = targetLocales(store, locales).filter(
     (locale) => nodeKindAt(store.messages[locale], segments) === "leaf",
   );
-  const next = applyInMemory(
-    store,
-    segments,
-    Object.fromEntries(removed.map((locale) => [locale, null])),
+  const cleared: LocaleTexts = Object.fromEntries(
+    removed.map((locale) => [locale, null]),
   );
+  const next = applyInMemory(store, segments, cleared);
   const change = baseChange(store, next, key);
-  for (const locale of removed) {
-    const data = store.load(locale, segments);
-    deleteAtPath(data, segments);
-    store.save(locale, data, segments);
-  }
+  applyTexts(store, segments, cleared);
   return change
     ? { locales: removed, baseChange: change }
     : { locales: removed };

@@ -1,5 +1,5 @@
 import { HTTPResult } from "@antelopejs/interface-api";
-import type { ZodError } from "zod";
+import type { ZodError, ZodSafeParseResult } from "zod";
 import { errorBody, errorMessage, errorStatus } from "../utils/errors";
 import { zodIssuesJson } from "../utils/zod-json";
 
@@ -23,13 +23,8 @@ function refusal(error: ZodError) {
   };
 }
 
-/** What a zod `safeParse` returns: the parsed value, or the error that refused the input. */
-type Parsed<Output> =
-  | { success: true; data: Output }
-  | { success: false; error: ZodError };
-
 /** The value a route's schema parsed, or 400 `invalid_body` with the issues. */
-export function validated<Output>(result: Parsed<Output>): Output {
+export function validated<Output>(result: ZodSafeParseResult<Output>): Output {
   if (result.success) {
     return result.data;
   }
