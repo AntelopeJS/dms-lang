@@ -90,10 +90,6 @@ async function addLanguage(context: LanguageActionsContext): Promise<boolean> {
   return true
 }
 
-function languageRoute(context: LanguageActionsContext, code: string): string {
-  return languageUrl(context.workspaces.selectedWorkspace.value, code)
-}
-
 /**
  * Asks with the server's dialog, then removes a language. `afterRemove`
  * runs once the dialog has left the screen (the Language page leaves for
@@ -105,7 +101,7 @@ async function removeLanguage<AfterResult>(
   afterRemove?: () => Promise<AfterResult>,
 ): Promise<boolean> {
   const workspace = context.workspaces.selectedWorkspace.value
-  const route = languageRoute(context, code)
+  const route = languageUrl(workspace, code)
   const removed = await context.confirmFrom(`${route}/${REMOVAL_CONFIRM}`, {
     onConfirm: async () => {
       await context.workspaces.removeLocale(workspace, code)
@@ -129,7 +125,7 @@ async function makeBase(
   code: string,
 ): Promise<boolean> {
   const workspace = context.workspaces.selectedWorkspace.value
-  const route = languageRoute(context, code)
+  const route = languageUrl(workspace, code)
   const confirmed = await context.confirmFrom(`${route}/${BASE_CONFIRM}`, {
     onConfirm: async () => {
       await context.workspaces.setDefaultLocale(workspace, code)

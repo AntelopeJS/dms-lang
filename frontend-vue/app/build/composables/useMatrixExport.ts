@@ -34,9 +34,7 @@ export function useMatrixExport({
     const base = flat.value.defaultLocale
     const ordered = isView
       ? columnCodes.value
-      : [...new Set([...order.value, ...flat.value.locales])].filter((code) =>
-          flat.value.locales.includes(code),
-        )
+      : [...new Set([...order.value, ...flat.value.locales])]
     return [base, ...ordered.filter((code) => code !== base)]
   }
 

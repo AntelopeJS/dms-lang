@@ -113,9 +113,7 @@ const failureAction = computed<FailureAction>(() => {
   if (isFailureInvalid.value) return 'fix'
   return props.failure?.isConflict ? 'overwrite' : 'retry'
 })
-const hasError = computed(() =>
-  issues.value.some((issue) => issue.severity === 'error'),
-)
+const hasError = computed(() => hasBlockingIssue(issues.value))
 const suggestsPanel = computed(
   () =>
     props.baseValue.length > LONG_TEXT ||

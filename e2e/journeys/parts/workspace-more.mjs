@@ -1,5 +1,6 @@
 import { currentUrl, directionOf, namesInOrder } from "../../files.mjs";
-import { eventually, freshId, lang, list, pick, seedWorkspace } from "../../lang.mjs";
+import { eventually, freshId, lang, pick, seedWorkspace } from "../../lang.mjs";
+import { deleteCreated } from "./workspace-pages.mjs";
 
 /** @typedef {import("../../lang.mjs").Ctx} Ctx */
 
@@ -10,10 +11,7 @@ export const moreWorkspaceJourneys = [
     title: "the sort menu orders the cards by name or least translated first, and the search matches the id, the description and the type",
     entryPoint: "/modules/lang/workspaces",
     async run(/** @type {Ctx} */ ctx) {
-      const before = await lang(ctx, "list the workspaces", "GET", "/workspaces");
-      for (const workspace of list(before.body, "workspaces")) {
-        if (workspace.kind === "added") await lang(ctx, `delete ${String(workspace.id)}`, "DELETE", "/workspace", { id: workspace.id });
-      }
+      await deleteCreated(ctx);
       const alpha = freshId(ctx, "zz-alpha").replace(/^zz-alpha/, "sa");
       const beta = freshId(ctx, "zz-beta").replace(/^zz-beta/, "sb");
       await seedWorkspace(ctx, alpha, { locales: ["en", "fr"], keys: { "a.one": { en: "One", fr: "Un" } } });

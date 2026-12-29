@@ -47,10 +47,6 @@ const { nativeName } = useLocaleNames()
 const { addLanguage } = useLanguageActions()
 const { typeIcon, typeLabel, kindIcon } = useWorkspaceTypes()
 
-function workspaceLabel(workspace: WorkspaceSummary | null): string {
-  return workspace ? labelOf(workspace) : ''
-}
-
 function trailingIconOf(workspace: WorkspaceSummary): string | undefined {
   if (workspace.id === current.value?.id) return CURRENT_ICON
   return workspace.editable ? undefined : 'i-ph-lock-simple'
@@ -68,7 +64,7 @@ function workspaceDetail(workspace: WorkspaceSummary): string {
 const switchItems = computed<DropdownMenuItem[]>(() => [
   { type: 'label', label: t('dms_lang.scope.switch') },
   ...workspaces.value.map((workspace) => ({
-    label: workspaceLabel(workspace),
+    label: labelOf(workspace),
     description: workspaceDetail(workspace),
     icon: workspace.type ? typeIcon(workspace.type) : kindIcon(workspace.kind),
     slot: 'workspace' as const,
@@ -90,7 +86,7 @@ const manageItems = computed<DropdownMenuItem[]>(() => [
     ? [
         {
           label: t('dms_lang.scope.settings', {
-            name: workspaceLabel(current.value),
+            name: labelOf(current.value),
           }),
           icon: 'i-ph-sliders-horizontal',
           to: links.workspaceSettings(),
@@ -257,7 +253,7 @@ watch(
               v-else
               class="text-highlighted text-sm leading-tight font-semibold"
             >
-              {{ workspaceLabel(current) }}
+              {{ labelOf(current) }}
             </span>
           </span>
           <UIcon

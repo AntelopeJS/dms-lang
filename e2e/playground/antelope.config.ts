@@ -72,8 +72,6 @@ export default defineConfig({
         url: process.env.MONGO_URL ?? "mongodb://localhost:27017",
         database: process.env.MONGO_DATABASE ?? "dms_lang_e2e",
       },
-      importOverrides: [],
-      disabledExports: [],
     },
     "event-store-database": {
       source: {

@@ -2,29 +2,11 @@ import { roundTwelveMac } from "./parts/round12.mjs";
 import { roundElevenQueue } from "./parts/round11.mjs";
 import { roundTenQueue } from "./parts/round10.mjs";
 import { roundNineQueue } from "./parts/round9.mjs";
-import { queueKeyJourneys } from "./parts/queue-keys.mjs";
+import { queueKeyJourneys, queueWorkspace } from "./parts/queue-keys.mjs";
 import { moreQueueJourneys } from "./parts/queue-more.mjs";
-import { clickUntil, freshId, guarded, lang, pick, readLocaleFile, seedWorkspace } from "../lang.mjs";
+import { clickUntil, guarded, lang, pick, readLocaleFile } from "../lang.mjs";
 
 /** @typedef {import("../lang.mjs").Ctx} Ctx */
-
-/**
- * @param {Ctx} ctx The journey
- * @returns {Promise<string>} A workspace where French lacks two of four keys and has one placeholder issue
- */
-async function queueWorkspace(ctx) {
-  const id = freshId(ctx, "queue");
-  await seedWorkspace(ctx, id, {
-    locales: ["en", "fr", "de"],
-    keys: {
-      "shop.title": { en: "Shop", fr: "Boutique", de: "Laden" },
-      "shop.pay": { en: "Pay {price}", de: "Zahle {price}" },
-      "auth.login": { en: "Hello {name}", fr: "Salut {nom}" },
-      "auth.logout": { en: "Bye" },
-    },
-  });
-  return id;
-}
 
 /** The translation queue: one language, one key at a time. */
 export const journeys = guarded([

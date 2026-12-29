@@ -56,9 +56,6 @@ export function useMatrixColumns(sources: MatrixColumnSources) {
       .map((code) => languageByCode.value.get(code))
       .filter((entry): entry is LanguageCoverage => Boolean(entry)),
   )
-  const columnSiblings = computed(() =>
-    columns.value.map((entry) => entry.code),
-  )
   const compactColumn = computed(() => columns.value.at(-1))
   const tableMinWidth = computed(() => {
     const column = todoLanguage.value ? TODO_COLUMN_REM : LANGUAGE_COLUMN_REM
@@ -71,7 +68,6 @@ export function useMatrixColumns(sources: MatrixColumnSources) {
     todoLanguage,
     columnCodes,
     columns,
-    columnSiblings,
     compactColumn,
     tableMinWidth,
   }

@@ -111,7 +111,6 @@ const {
   todoLanguage,
   columnCodes,
   columns,
-  columnSiblings,
   compactColumn,
   tableMinWidth,
 } = useMatrixColumns({ flat, filters, order, isCompact, nameAmong, fullName })
@@ -475,7 +474,7 @@ onBeforeUnmount(() => {
         <div class="border-default border-b-thin bg-(--dms-bg-muted) px-4 py-2">
           <MatrixGroupHeader
             :namespace="group.namespace"
-            :keys="group.keys"
+            :keys="group.rows.length"
             :missing="group.missing"
             :collapsed="group.collapsed"
             @toggle="view.toggle(group.namespace)"
@@ -561,7 +560,7 @@ onBeforeUnmount(() => {
               >
                 <MatrixLanguageHeader
                   :column="column"
-                  :column-siblings="columnSiblings"
+                  :column-siblings="columnCodes"
                   :format-count="formatCount"
                 />
               </div>
@@ -581,7 +580,7 @@ onBeforeUnmount(() => {
                 <div class="sticky left-0 inline-block px-4">
                   <MatrixGroupHeader
                     :namespace="group.namespace"
-                    :keys="group.keys"
+                    :keys="group.rows.length"
                     :missing="group.missing"
                     :collapsed="group.collapsed"
                     @toggle="view.toggle(group.namespace)"

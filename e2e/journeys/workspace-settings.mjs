@@ -3,7 +3,7 @@ import { downloadOf } from "../files.mjs";
 import { inputJourneys } from "./parts/workspace-input.mjs";
 import { pageJourneys } from "./parts/workspace-pages.mjs";
 import { moreWorkspaceJourneys } from "./parts/workspace-more.mjs";
-import { clickUntil, eventually, freshId, guarded, lang, list, pick, raw, readLocaleFile, recordRaw, seedWorkspace, workspaceFiles } from "../lang.mjs";
+import { clickUntil, eventually, freshId, guarded, lang, list, parseJson, pick, raw, readLocaleFile, seedWorkspace, workspaceFiles } from "../lang.mjs";
 
 /** @typedef {import("../lang.mjs").Ctx} Ctx */
 
@@ -204,8 +204,8 @@ export const journeys = guarded([
       await tab.click({ role: "button", name: "Rename workspace" });
       const oldUrl = await raw(ctx, "read the old URL", { path: `/i18n/${id}/fr.json` });
       const newUrl = await raw(ctx, "read the new URL", { path: `/i18n/${target}/fr.json` });
-      recordRaw(ctx, oldUrl, [ctx.equal("the old URL answers 404", oldUrl.status, 404)]);
-      recordRaw(ctx, newUrl, [ctx.equal("the new URL serves the texts", newUrl.json, { a: { b: "Salut" } })]);
+      ctx.record(oldUrl.folder, [ctx.equal("the old URL answers 404", oldUrl.status, 404)]);
+      ctx.record(newUrl.folder, [ctx.equal("the new URL serves the texts", newUrl.json, { a: { b: "Salut" } })]);
       await ctx.verify("the files moved", [ctx.equal("old folder", workspaceFiles(ctx, id), []), ctx.equal("new folder", readLocaleFile(ctx, target, "fr"), { a: { b: "Salut" } })]);
     },
   },
@@ -220,13 +220,7 @@ export const journeys = guarded([
       await tab.signIn("admin");
       await tab.goto(`/modules/lang/workspace?workspace=${id}`);
       const file = await downloadOf(ctx, tab, { role: "button", name: "Download backup (.json)" });
-      /** @type {unknown} */
-      let saved = null;
-      try {
-        saved = JSON.parse(file?.text ?? "");
-      } catch {
-        saved = null;
-      }
+      const saved = parseJson(file?.text ?? "");
       await ctx.verify("the file is named after the workspace", [ctx.equal("file name", file?.name, `${id}.json`)]);
       await ctx.verify("the file is the workspace backup with every language", [
         ctx.equal("format and id", [pick(saved, "format"), pick(saved, "id"), pick(saved, "defaultLocale")], ["dms-lang.workspace", id, "en"]),

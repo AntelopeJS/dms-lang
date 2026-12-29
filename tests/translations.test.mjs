@@ -138,6 +138,9 @@ const issueSummary = (base, value) =>
     return summary;
   });
 
+/** @param {string} value */
+const syntax = (value) => issueSummary("", value).map((issue) => issue.kind);
+
 void test("variables a translation drops or invents are reported", () => {
   assert.deepEqual(issueSummary("Hello {name}", "Bonjour {nmae}"), [
     { kind: "missing", tokens: ["name"], count: 1 },
@@ -154,8 +157,6 @@ void test("variables a translation drops or invents are reported", () => {
 });
 
 void test("a variable name follows the vue-i18n rule the server applies", () => {
-  /** @param {string} value */
-  const syntax = (value) => issueSummary("", value).map((issue) => issue.kind);
   for (const name of ["prénom", "user.name", "名前", "$amount", "1a", "a b"])
     assert.deepEqual(syntax(`Hi {${name}}`), ["invalidPlaceholder"], name);
   for (const name of [
@@ -192,8 +193,6 @@ void test("a translation keeps the number of plural forms of the base", () => {
 });
 
 void test("syntax vue-i18n cannot compile is an error", () => {
-  /** @param {string} value */
-  const syntax = (value) => issueSummary("", value).map((issue) => issue.kind);
   assert.deepEqual(syntax("Écrivez à contact@exemple.com"), ["bareAt"]);
   assert.deepEqual(syntax("Mail {email} @ ons"), ["bareAt"]);
   assert.deepEqual(syntax("Total {amount"), ["unclosedBrace"]);
@@ -353,8 +352,6 @@ void test("a key path is dot-separated safe segments", () => {
 });
 
 void test("the vue-i18n compiler decides what does not compile", () => {
-  /** @param {string} value */
-  const syntax = (value) => issueSummary("", value).map((issue) => issue.kind);
   assert.deepEqual(syntax("a | | b"), ["emptyPlural"]);
   assert.deepEqual(syntax("{'a\\q'}"), ["invalidEscape"]);
   assert.deepEqual(syntax("{first-name} | {count} items @.upper:{x}"), []);

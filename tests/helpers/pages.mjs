@@ -18,6 +18,7 @@ const LIBRARY = [
   "DmsContainerFooter",
   "DmsEmptyState",
   "DmsFieldRow",
+  "DmsFormRequiredLegend",
   "DmsInputCheckbox",
   "DmsInputText",
   "DmsInputTextarea",

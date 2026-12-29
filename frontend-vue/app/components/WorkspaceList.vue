@@ -108,10 +108,6 @@ function isWorkspaceSort(value: unknown): value is WorkspaceSort {
   return typeof value === 'string' && Object.hasOwn(SORT_LABELS, value)
 }
 
-function load() {
-  void summaryRead.refresh()
-}
-
 function statsOf(workspace: WorkspaceStats): WorkspaceStat[] {
   const last =
     workspace.kind === 'added'
@@ -189,10 +185,6 @@ async function open(workspace: WorkspaceStats) {
   })
 }
 
-function create() {
-  return createWorkspace()
-}
-
 usePageHeaderActions(
   () =>
     canCreate.value
@@ -212,7 +204,7 @@ watch(
   async ([action, loaded]) => {
     if (action !== PAGE_ACTIONS.newWorkspace || !loaded) return
     await clearPageAction()
-    if (canCreate.value) await create()
+    if (canCreate.value) await createWorkspace()
   },
   { immediate: true },
 )
@@ -246,7 +238,7 @@ watch(
           color: 'neutral',
           variant: 'outline',
           loading: isLoading,
-          onClick: () => load(),
+          onClick: () => void summaryRead.refresh(),
         },
       ]"
     />
@@ -453,7 +445,7 @@ watch(
         color="neutral"
         variant="ghost"
         class="border-default text-muted hover:border-primary/50 hover:text-highlighted flex min-h-56 flex-col items-center justify-center gap-3 rounded-(--dms-radius-card) border-(length:--dms-card-border-width) border-dashed p-6 text-center font-normal hover:bg-transparent"
-        @click="create"
+        @click="createWorkspace"
       >
         <DmsIconWell
           icon="i-ph-plus"

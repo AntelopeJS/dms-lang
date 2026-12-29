@@ -15,10 +15,14 @@ import {
   messageIssueText,
   namespaceOf,
   stringValue,
-  type KeyPathConflict,
   type MessageIssue,
   type MessageIssueSeverity,
 } from '../../utils/translations'
+import {
+  KEY_CONFLICT_LABELS,
+  MODULE_CONFLICT_LABELS,
+  keyConflictText,
+} from './keyConflictText'
 import FormFieldRow from './form/FormFieldRow.vue'
 import FormRows from './form/FormRows.vue'
 
@@ -41,18 +45,6 @@ interface Emits {
 const VISIBLE_LOCALES = 3
 const ISSUE_SEPARATOR = ' · '
 
-const CONFLICT_LABELS: Record<KeyPathConflict['kind'], string> = {
-  exists: 'dms_lang.key_add.path_taken',
-  namespace: 'dms_lang.key_add.path_namespace_conflict',
-  leafParent: 'dms_lang.key_add.path_parent_conflict',
-}
-
-const MODULE_CONFLICT_LABELS: Record<KeyPathConflict['kind'], string> = {
-  exists: 'dms_lang.key_add.module_override',
-  namespace: 'dms_lang.key_add.module_namespace',
-  leafParent: 'dms_lang.key_add.module_parent',
-}
-
 const props = withDefaults(defineProps<Props>(), {
   locales: undefined,
   moduleRows: undefined,
@@ -68,7 +60,6 @@ const { updateKey, createKey } = useI18nWorkspaces()
 const { nativeName } = useLocaleNames()
 const { applyRow } = useWorkspaceFlat()
 
-const isOpen = ref(true)
 const path = ref(props.initialPath)
 const values = ref<Record<string, string>>({})
 const addAnother = ref(false)
@@ -115,10 +106,20 @@ const pathProblem = computed(() => {
   if (!trimmedPath.value) return ''
   if (!isValidKeyPath(trimmedPath.value))
     return t('dms_lang.key_add.path_invalid')
-  if (conflict.value) return conflictText(conflict.value, CONFLICT_LABELS)
-  if (moduleConflict.value)
-    return conflictText(moduleConflict.value, MODULE_CONFLICT_LABELS)
-  return ''
+  return (
+    keyConflictText(
+      trimmedPath.value,
+      conflict.value,
+      KEY_CONFLICT_LABELS,
+      t,
+    ) ||
+    keyConflictText(
+      trimmedPath.value,
+      moduleConflict.value,
+      MODULE_CONFLICT_LABELS,
+      t,
+    )
+  )
 })
 const pathError = computed(() => pathProblem.value || submitError.value)
 const pathHelp = computed(() => {
@@ -155,22 +156,6 @@ const isValid = computed(
 
 watch(trimmedPath, () => (submitError.value = ''))
 
-function conflictText(
-  found: KeyPathConflict,
-  labels: Record<KeyPathConflict['kind'], string>,
-): string {
-  return t(
-    labels[found.kind],
-    {
-      path: trimmedPath.value,
-      parent: found.keys[0],
-      example: found.keys[0],
-      count: found.keys.length,
-    },
-    found.keys.length,
-  )
-}
-
 function moduleTextOf(code: string): string {
   return stringValue(ownValue(moduleRow.value?.values, code))
 }
@@ -200,11 +185,6 @@ function valueHelp(code: string, index: number): string | undefined {
   if (warnings) return warnings
   const needsText = index === 0 && !Object.keys(written.value).length
   return needsText ? t('dms_lang.key_add.texts_required') : undefined
-}
-
-function close() {
-  isOpen.value = false
-  emit('close', added.value)
 }
 
 function resetForNext() {
@@ -238,19 +218,18 @@ async function submit() {
     icon: 'i-ph-check-circle',
   })
   if (addAnother.value) resetForNext()
-  else close()
+  else emit('close', added.value)
 }
 </script>
 
 <template>
   <UModal
-    v-model:open="isOpen"
     :title="$t('dms_lang.key_add.title')"
     :description="
       $t('dms_lang.key_add.description', { workspace: workspaceLabel })
     "
     :ui="{ content: 'sm:max-w-lg' }"
-    @update:open="(open: boolean) => !open && close()"
+    @update:open="(open: boolean) => !open && emit('close', added)"
   >
     <template #body>
       <form
@@ -346,7 +325,7 @@ async function submit() {
           color="neutral"
           variant="outline"
           :label="$t('dms_lang.actions.cancel')"
-          @click="close()"
+          @click="emit('close', added)"
         />
         <UButton
           :icon="isOverride ? 'i-ph-git-fork' : 'i-ph-plus'"
