@@ -1,7 +1,9 @@
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { expect } from "chai";
+import { createInstance, type BackendModule, type i18n } from "i18next";
 import { isString } from "../utils/guards";
+import { isJsonObject, isJsonValue } from "../utils/json";
 import { failure, field, lang, objects, send, text } from "./helpers/api";
 import { seed, useWorkspaceStorage } from "./helpers/api-suite";
 import { readJson } from "./helpers/files";
@@ -29,6 +31,27 @@ async function i18nextUrl(snippet: string, language: string): Promise<string> {
   const loadPath = given[0]?.backend.loadPath ?? "";
   const template = isString(loadPath) ? loadPath : loadPath([language]);
   return template.replaceAll("{{lng}}", language);
+}
+
+/** An i18next app that ran `snippet`, loading the files this server serves. */
+async function i18nextApp(snippet: string, language: string): Promise<i18n> {
+  const app = createInstance();
+  const loads = /\/i18n\/[^/]+\//.exec(snippet)?.[0] ?? "";
+  const HttpBackend: BackendModule = {
+    type: "backend",
+    init: () => undefined,
+    read: async (code, _namespace, done) => {
+      const served = (await send(`${loads}${code}.json`)).body;
+      done(null, isJsonValue(served) && isJsonObject(served) ? served : false);
+    },
+  };
+  const body = snippet.replace(IMPORT_LINE_RE, "");
+  await runInNewContext(`(async () => {${body}})()`, {
+    i18next: app,
+    HttpBackend,
+    navigator: { language },
+  });
+  return app;
 }
 
 describe("[integration] languages over the HTTP API", function () {
@@ -214,6 +237,25 @@ describe("[integration] language confirmations and app snippets over the HTTP AP
       200,
       { app: { title: "Olá" } },
     ]);
+  });
+
+  it("i18next-reads-the-literals: shows an escaped @ and escaped braces as their characters around a filled placeholder", async () => {
+    await seed("literals", {
+      locales: ["en"],
+      keys: {
+        "contact.mail": { en: "jane{'@'}example.com" },
+        "contact.hint": { en: "{'{'}{name}{'}'}" },
+      },
+    });
+    const answer = await lang(
+      "GET",
+      "/snippet?workspace=literals&kind=i18next",
+    );
+    const app = await i18nextApp(text(answer.body, "code"), "en");
+    expect([
+      app.t("contact.mail"),
+      app.t("contact.hint", { name: "id" }),
+    ]).to.deep.equal(["jane@example.com", "{id}"]);
   });
 
   it("fetch-snippet-loads-the-base-first: merges the base, then the language, then the region, so the region wins over the base", async () => {
