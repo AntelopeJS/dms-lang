@@ -56,7 +56,7 @@ This package requires Node.js `>=24`.
 | Package                                | Supported | Tested with |
 | -------------------------------------- | --------- | ----------- |
 | `@antelopejs/interface-api`            | `~0.5.0`  | `0.5.0`     |
-| `@antelopejs/interface-core`           | `~0.5.2`  | `0.5.7`     |
+| `@antelopejs/interface-core`           | `~0.5.2`  | `0.5.8`     |
 | `@antelopejs/interface-dms`            | `~0.24.0` | `0.24.0`    |
 | `@antelopejs/interface-dms-automation` | `~0.8.0`  | `0.8.0`     |
 
