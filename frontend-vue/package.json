@@ -27,7 +27,7 @@
     "@nuxt/eslint-config": "^1.17.0",
     "@vueuse/core": "^15.0.0",
     "eslint": "^10.0.0",
-    "globals": "^15",
+    "globals": "^17.0.0",
     "prettier": "^3.5.3",
     "prettier-plugin-tailwindcss": "^0.8.0",
     "typescript": "^6.0.3",
