@@ -162,8 +162,8 @@ importers:
         specifier: ^10.0.0
         version: 10.17.0(jiti@2.7.0)
       globals:
-        specifier: ^15
-        version: 15.15.0
+        specifier: ^17.0.0
+        version: 17.14.0
       prettier:
         specifier: ^3.5.3
         version: 3.10.3
@@ -3818,10 +3818,6 @@ packages:
   glob@15.0.15:
     resolution: {integrity: sha512-pCsvw1D5SH+xXpdQlJvTeWpC7KaiRK0B5odOKqhtRa5UgOOWlsfdT62vjwNqALiNhRpsy9EY9WhlkTmdtE2lZg==}
     engines: {node: 20 || >=22}
-
-  globals@15.15.0:
-    resolution: {integrity: sha512-7ACyT3wmyp3I61S4fG682L0VA2RGD9otkqGJIwNUMF1SWUombIIk+af1unuDYgMm082aHYwD+mzJvv9Iu8dsgg==}
-    engines: {node: '>=18'}
 
   globals@17.14.0:
     resolution: {integrity: sha512-UtdkTVyAJePQv0J2M9Xe4L0ruNSDV314XiIJsADI2Zf40bcdAonE/D/OhAU8AT99oij9mhLByb+NvA3QWZYgCg==}
@@ -9155,8 +9151,6 @@ snapshots:
     dependencies:
       minimatch: 11.0.27
       path-scurry: 4.1.6
-
-  globals@15.15.0: {}
 
   globals@17.14.0: {}
 
